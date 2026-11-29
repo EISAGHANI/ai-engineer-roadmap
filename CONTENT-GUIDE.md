@@ -41,6 +41,7 @@ It warns when no everyday noun from `scripts/everyday.json` appears. The same ru
 ## Other fields
 
 - `related`: 2–4 ids of other concepts, cross-area allowed (e.g. `llm-05` KV Cache → `system-design-11` PagedAttention). A test checks every id resolves.
+- `readMore`: 2–4 curated external links per concept (`geeksforgeeks`, `docs`, `article`, `paper`), stored in `src/content/reading/<area>.ts` and merged into each concept. Run `npm run check:links` after editing to verify every URL resolves.
 - `projects`: project ids from `projects.ts` that use this concept.
 - `keywords`: 3–8 search words a learner might type ("word pieces", "price", "count").
 - `demo`: the key of a component registered in `src/components/demos/index.tsx`. Required for concepts 01–10 before an area is called done.

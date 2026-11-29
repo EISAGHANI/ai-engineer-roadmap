@@ -2,7 +2,16 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Baby, Globe, Code2, ExternalLink, AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  Baby,
+  Globe,
+  Code2,
+  ExternalLink,
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+  BookOpen,
+} from "lucide-react";
 import { Tabs, TabPanel } from "@/components/ui/Tabs";
 import { Badge } from "@/components/ui/Badge";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -53,8 +62,20 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav }: ConceptBodyP
 
   const tabs = [
     { id: "kid", label: t.concept.tabKid, icon: <Baby className="h-4 w-4" aria-hidden="true" /> },
-    { id: "real", label: t.concept.tabReal, icon: <Globe className="h-4 w-4" aria-hidden="true" /> },
-    ...(simple ? [] : [{ id: "eng", label: t.concept.tabEng, icon: <Code2 className="h-4 w-4" aria-hidden="true" /> }]),
+    {
+      id: "real",
+      label: t.concept.tabReal,
+      icon: <Globe className="h-4 w-4" aria-hidden="true" />,
+    },
+    ...(simple
+      ? []
+      : [
+          {
+            id: "eng",
+            label: t.concept.tabEng,
+            icon: <Code2 className="h-4 w-4" aria-hidden="true" />,
+          },
+        ]),
   ];
 
   return (
@@ -75,19 +96,31 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav }: ConceptBodyP
           </p>
           {c.officialTranslation && (
             <p className="mt-1 text-sm text-muted/80">
-              {t.concept.officialNote && <span className="font-medium">{t.concept.officialNote} </span>}
+              {t.concept.officialNote && (
+                <span className="font-medium">{t.concept.officialNote} </span>
+              )}
               {c.officialTranslation}
             </p>
           )}
         </div>
         <label className="flex shrink-0 flex-col items-center gap-1 text-[11px] text-muted">
-          <Checkbox checked={isUsed} onChange={(v) => setUsed(c.id, v)} label={t.concept.usedLabel(c.name)} color={color} />
+          <Checkbox
+            checked={isUsed}
+            onChange={(v) => setUsed(c.id, v)}
+            label={t.concept.usedLabel(c.name)}
+            color={color}
+          />
           {t.concept.usedIt}
         </label>
       </header>
 
       <div className="mt-5">
-        <Tabs tabs={tabs} value={layer} onChange={(id) => setLayer(id as Layer)} idPrefix={idPrefix} />
+        <Tabs
+          tabs={tabs}
+          value={layer}
+          onChange={(id) => setLayer(id as Layer)}
+          idPrefix={idPrefix}
+        />
         <TabPanel id="kid" idPrefix={idPrefix} active={layer === "kid"} className="mt-4">
           {c.kid ? (
             <p className="prose-max text-lg leading-relaxed">{c.kid}</p>
@@ -117,11 +150,14 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav }: ConceptBodyP
                     <code>{c.engineering.code.source}</code>
                   </pre>
                 ) : null}
-                {c.engineering.code && t.concept.codeNote && <p className="text-xs text-muted">{t.concept.codeNote}</p>}
+                {c.engineering.code && t.concept.codeNote && (
+                  <p className="text-xs text-muted">{t.concept.codeNote}</p>
+                )}
                 {c.engineering.pitfalls && c.engineering.pitfalls.length > 0 && (
                   <div className="rounded-lg border border-border bg-surface-2 p-3 text-sm">
                     <div className="mb-1 flex items-center gap-1 font-medium">
-                      <AlertTriangle className="h-4 w-4 text-warn" aria-hidden="true" /> {t.concept.pitfalls}
+                      <AlertTriangle className="h-4 w-4 text-warn" aria-hidden="true" />{" "}
+                      {t.concept.pitfalls}
                     </div>
                     <ul className="list-disc space-y-1 pl-5 text-muted">
                       {c.engineering.pitfalls.map((p) => (
@@ -148,6 +184,51 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav }: ConceptBodyP
           </TabPanel>
         )}
       </div>
+
+      {c.readMore.length > 0 && (
+        <section className="mt-6" aria-labelledby={`${idPrefix}-reading`}>
+          <h3
+            id={`${idPrefix}-reading`}
+            className="mb-2 flex items-center gap-1.5 text-sm font-medium text-muted"
+          >
+            <BookOpen className="h-4 w-4" aria-hidden="true" /> {t.concept.readMore}
+          </h3>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {c.readMore.map((link) => (
+              <li key={link.url}>
+                <a
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  hrefLang="en"
+                  className="group flex h-full items-start gap-3 rounded-lg border border-border bg-surface-2 p-3 text-sm transition-colors hover:border-[var(--link-color)]"
+                  style={{ "--link-color": color } as React.CSSProperties}
+                >
+                  <span className="flex-1">
+                    <span
+                      className="mb-1 block font-mono text-[11px] uppercase tracking-wide"
+                      style={{ color }}
+                    >
+                      {t.concept.readMoreKinds[link.kind]} · {hostname(link.url)}
+                    </span>
+                    <span className="font-medium leading-snug group-hover:underline" lang="en">
+                      {link.label}
+                    </span>
+                    <span className="sr-only"> ({t.concept.newTab})</span>
+                  </span>
+                  <ExternalLink
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted"
+                    aria-hidden="true"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+          {t.concept.readMoreNote && (
+            <p className="mt-2 text-xs text-muted">{t.concept.readMoreNote}</p>
+          )}
+        </section>
+      )}
 
       <section className="mt-6" aria-label={t.concept.tryIt}>
         <h3 className="mb-2 text-sm font-medium text-muted">{t.concept.tryIt}</h3>
@@ -216,16 +297,25 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav }: ConceptBodyP
       )}
 
       {showNav && (prev || next) && (
-        <nav className="mt-8 flex justify-between gap-3 border-t border-border pt-4 text-sm" aria-label={t.concept.prevNext}>
+        <nav
+          className="mt-8 flex justify-between gap-3 border-t border-border pt-4 text-sm"
+          aria-label={t.concept.prevNext}
+        >
           {prev ? (
-            <Link href={prev.href} className="inline-flex items-center gap-1 text-muted hover:text-text">
+            <Link
+              href={prev.href}
+              className="inline-flex items-center gap-1 text-muted hover:text-text"
+            >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" /> {prev.name}
             </Link>
           ) : (
             <span />
           )}
           {next ? (
-            <Link href={next.href} className="inline-flex items-center gap-1 text-muted hover:text-text">
+            <Link
+              href={next.href}
+              className="inline-flex items-center gap-1 text-muted hover:text-text"
+            >
               {next.name} <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           ) : (
@@ -238,5 +328,18 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav }: ConceptBodyP
 }
 
 function ComingSoon({ text }: { text: string }) {
-  return <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted">{text}</p>;
+  return (
+    <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted">
+      {text}
+    </p>
+  );
+}
+
+/** "www.geeksforgeeks.org" -> "geeksforgeeks.org", for the small source line on a reading link. */
+function hostname(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
 }

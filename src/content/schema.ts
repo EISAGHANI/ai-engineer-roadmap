@@ -41,6 +41,20 @@ export const Quiz = z.object({
 });
 export type Quiz = z.infer<typeof Quiz>;
 
+/**
+ * A hand-picked link for reading more about one concept, shown in the
+ * "Further reading" section under the explanation tabs. Every URL is checked
+ * with `npm run check:links` before it is added.
+ */
+export const READING_KINDS = ["geeksforgeeks", "docs", "article", "paper"] as const;
+export const ReadingLink = z.object({
+  kind: z.enum(READING_KINDS),
+  /** The page's own title, shortened if needed. Not translated. */
+  label: z.string().min(1).max(120),
+  url: z.string().url().startsWith("https://"),
+});
+export type ReadingLink = z.infer<typeof ReadingLink>;
+
 export const CodeSample = z.object({
   lang: z.string().min(1),
   source: z.string().min(1),
@@ -78,6 +92,8 @@ export const Concept = z.object({
     .optional(),
   demo: z.string().optional(),
   illustration: z.string().optional(),
+  /** Further reading: 2-4 links (GeeksforGeeks, official docs, well-known articles, papers). */
+  readMore: z.array(ReadingLink).max(4).default([]),
   related: z.array(z.string()).max(4).default([]),
   projects: z.array(z.string()).default([]),
   keywords: z.array(z.string()).default([]),

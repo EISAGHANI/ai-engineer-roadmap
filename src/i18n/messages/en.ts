@@ -15,7 +15,12 @@ const en = {
   },
   header: {
     areas: "Areas",
-    nav: { start: "Start here", projects: "Projects", portfolio: "Portfolio", progress: "My progress" },
+    nav: {
+      start: "Start here",
+      projects: "Projects",
+      portfolio: "Portfolio",
+      progress: "My progress",
+    },
     mainNav: "Main",
     mobileNav: "Mobile",
     searchAria: "Search concepts (Ctrl+K)",
@@ -66,7 +71,8 @@ const en = {
   },
   start: {
     metaTitle: "Start here",
-    metaDescription: "How to use the AI Engineer Roadmap: prerequisites, the 8 phases over 26 weeks, and the three rules.",
+    metaDescription:
+      "How to use the AI Engineer Roadmap: prerequisites, the 8 phases over 26 weeks, and the three rules.",
     eyebrow: "Start here",
     title: "How to use this roadmap",
     lead: "Each of the 8 areas has 20 concepts, each explained in one line. Learn a concept, then use it in code the same day. Tick the box only when you have used it, not when you have watched a video about it.",
@@ -135,6 +141,15 @@ const en = {
     usedLabel: (name: string) => `I used ${name} in code`,
     pitfalls: "Pitfalls",
     docs: "Official docs",
+    readMore: "Further reading",
+    readMoreNote: "",
+    readMoreKinds: {
+      geeksforgeeks: "GeeksforGeeks",
+      docs: "Docs",
+      article: "Article",
+      paper: "Paper",
+    },
+    newTab: "opens in a new tab",
     tryIt: "Try it",
     demoSoon: "Interactive demo coming soon.",
     whereBuild: "Where you'll build it",
@@ -164,17 +179,24 @@ const en = {
     answered: (n: number, total: number) => `${n} of ${total} answered`,
     ready: "All answered. Submit to see your score.",
     perfect: "Perfect score. You know this one.",
-    keepGoing: (score: number, total: number) => `${score} of ${total} right. Read the explanations, then try a new set.`,
+    keepGoing: (score: number, total: number) =>
+      `${score} of ${total} right. Read the explanations, then try a new set.`,
     languageNote: "",
   },
   projects: {
     metaTitle: "Projects",
-    metaDescription: "The eight build-this projects from the roadmap, the three portfolio projects, and the author's own repositories.",
+    metaDescription:
+      "The eight build-this projects from the roadmap, the three portfolio projects, and the author's own repositories.",
     eyebrow: "Build after every area",
     title: "Projects",
     lead: "Six small shipped projects beat sixty tutorials. Each project lives in its own GitHub repository; this page shows what it proves and pulls its stars and last push live from GitHub.",
     kindAria: "Project kind",
-    kinds: { all: "All", "build-this": "Build this", portfolio: "Portfolio", author: "Own projects" },
+    kinds: {
+      all: "All",
+      "build-this": "Build this",
+      portfolio: "Portfolio",
+      author: "Own projects",
+    },
     area: "Area",
     allAreas: "All areas",
     none: "No projects match this filter.",
@@ -198,7 +220,8 @@ const en = {
   },
   portfolio: {
     metaTitle: "Your portfolio at the end",
-    metaDescription: "The three complete projects the roadmap recommends, and what each should show.",
+    metaDescription:
+      "The three complete projects the roadmap recommends, and what each should show.",
     eyebrow: "Finish line",
     title: "Your portfolio at the end",
     lead: "After the 8 areas, turn your small builds into one or two complete projects. Recruiters and clients look for a live link, a README that explains your choices, and numbers from your evals.",
@@ -215,7 +238,8 @@ const en = {
   },
   progress: {
     metaTitle: "My progress",
-    metaDescription: "Your progress across the 160 concepts, stored in this browser. Export it as JSON to keep a backup.",
+    metaDescription:
+      "Your progress across the 160 concepts, stored in this browser. Export it as JSON to keep a backup.",
     title: "My progress",
     lead: "Synced with your Neon Postgres database and cached locally in this browser. You can also export a JSON backup anytime.",
     conceptsUsed: "Concepts used",
@@ -240,7 +264,8 @@ const en = {
     checking: "Checking account status…",
     synced: "Synced to Neon Postgres",
     signedInAsBefore: "Signed in as ",
-    signedInAsAfter: " — your roadmap progress and prerequisites are automatically saved to your account.",
+    signedInAsAfter:
+      " — your roadmap progress and prerequisites are automatically saved to your account.",
     signOut: "Sign out",
     saveTitle: "Save your progress in the cloud",
     saveText:
@@ -279,7 +304,8 @@ const en = {
     languageText: "",
     whoTitle: "Who",
     whoBefore: "Built by ",
-    whoAfter: ", a software developer in Berlin moving into AI engineering, while working through the roadmap himself.",
+    whoAfter:
+      ", a software developer in Berlin moving into AI engineering, while working through the roadmap himself.",
   },
   ui: {
     close: "Close",
