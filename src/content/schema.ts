@@ -43,7 +43,7 @@ export type Quiz = z.infer<typeof Quiz>;
 
 /**
  * A hand-picked link for reading more about one concept, shown in the
- * "Further reading" section under the explanation tabs. Every URL is checked
+ * "Further reading" tab alongside the explanation layers. Every URL is checked
  * with `npm run check:links` before it is added.
  */
 export const READING_KINDS = ["geeksforgeeks", "docs", "article", "paper"] as const;

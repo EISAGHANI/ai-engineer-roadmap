@@ -37,7 +37,13 @@ export function Tabs({ tabs, value, onChange, idPrefix, className }: TabsProps) 
   }
 
   return (
-    <div role="tablist" className={cn("flex flex-wrap gap-1 rounded-full bg-surface-2 p-1", className)}>
+    <div
+      role="tablist"
+      className={cn(
+        "flex max-w-full flex-nowrap gap-1 overflow-x-auto rounded-full bg-surface-2 p-1",
+        className,
+      )}
+    >
       {tabs.map((t, i) => {
         const selected = t.id === value;
         return (
@@ -56,7 +62,7 @@ export function Tabs({ tabs, value, onChange, idPrefix, className }: TabsProps) 
             onClick={() => onChange(t.id)}
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors",
+              "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-sm transition-colors",
               selected ? "bg-surface text-text shadow-sm" : "text-muted hover:text-text",
               t.disabled && "opacity-40",
             )}

@@ -25,7 +25,7 @@ import type { ConceptView } from "./types";
 import type { Quiz } from "@/content/schema";
 import { useLocalePath, useT } from "@/i18n/client";
 
-type Layer = "kid" | "real" | "eng";
+type Layer = "kid" | "real" | "eng" | "read";
 
 interface ConceptBodyProps {
   view: ConceptView;
@@ -76,6 +76,15 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav }: ConceptBodyP
             icon: <Code2 className="h-4 w-4" aria-hidden="true" />,
           },
         ]),
+    ...(c.readMore.length > 0
+      ? [
+          {
+            id: "read",
+            label: t.concept.readMore,
+            icon: <BookOpen className="h-4 w-4" aria-hidden="true" />,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -183,52 +192,45 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav }: ConceptBodyP
             )}
           </TabPanel>
         )}
+        {c.readMore.length > 0 && (
+          <TabPanel id="read" idPrefix={idPrefix} active={layer === "read"} className="mt-4">
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {c.readMore.map((link) => (
+                <li key={link.url}>
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    hrefLang="en"
+                    className="group flex h-full items-start gap-3 rounded-lg border border-border bg-surface-2 p-3 text-sm transition-colors hover:border-[var(--link-color)]"
+                    style={{ "--link-color": color } as React.CSSProperties}
+                  >
+                    <span className="flex-1">
+                      <span
+                        className="mb-1 block font-mono text-[11px] uppercase tracking-wide"
+                        style={{ color }}
+                      >
+                        {t.concept.readMoreKinds[link.kind]} · {hostname(link.url)}
+                      </span>
+                      <span className="font-medium leading-snug group-hover:underline" lang="en">
+                        {link.label}
+                      </span>
+                      <span className="sr-only"> ({t.concept.newTab})</span>
+                    </span>
+                    <ExternalLink
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted"
+                      aria-hidden="true"
+                    />
+                  </a>
+                </li>
+              ))}
+            </ul>
+            {t.concept.readMoreNote && (
+              <p className="mt-2 text-xs text-muted">{t.concept.readMoreNote}</p>
+            )}
+          </TabPanel>
+        )}
       </div>
-
-      {c.readMore.length > 0 && (
-        <section className="mt-6" aria-labelledby={`${idPrefix}-reading`}>
-          <h3
-            id={`${idPrefix}-reading`}
-            className="mb-2 flex items-center gap-1.5 text-sm font-medium text-muted"
-          >
-            <BookOpen className="h-4 w-4" aria-hidden="true" /> {t.concept.readMore}
-          </h3>
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {c.readMore.map((link) => (
-              <li key={link.url}>
-                <a
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  hrefLang="en"
-                  className="group flex h-full items-start gap-3 rounded-lg border border-border bg-surface-2 p-3 text-sm transition-colors hover:border-[var(--link-color)]"
-                  style={{ "--link-color": color } as React.CSSProperties}
-                >
-                  <span className="flex-1">
-                    <span
-                      className="mb-1 block font-mono text-[11px] uppercase tracking-wide"
-                      style={{ color }}
-                    >
-                      {t.concept.readMoreKinds[link.kind]} · {hostname(link.url)}
-                    </span>
-                    <span className="font-medium leading-snug group-hover:underline" lang="en">
-                      {link.label}
-                    </span>
-                    <span className="sr-only"> ({t.concept.newTab})</span>
-                  </span>
-                  <ExternalLink
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted"
-                    aria-hidden="true"
-                  />
-                </a>
-              </li>
-            ))}
-          </ul>
-          {t.concept.readMoreNote && (
-            <p className="mt-2 text-xs text-muted">{t.concept.readMoreNote}</p>
-          )}
-        </section>
-      )}
 
       <section className="mt-6" aria-label={t.concept.tryIt}>
         <h3 className="mb-2 text-sm font-medium text-muted">{t.concept.tryIt}</h3>
