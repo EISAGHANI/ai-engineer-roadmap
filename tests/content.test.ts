@@ -10,6 +10,7 @@ import {
 } from "@/content";
 import { buildQuizFromRows } from "@/lib/db";
 import { AREA_IDS } from "@/content/schema";
+import reading from "@/content/reading";
 
 describe("roadmap content", () => {
   it("has 8 areas with 20 concepts each (160 total)", () => {
@@ -59,6 +60,18 @@ describe("roadmap content", () => {
     }
   });
 
+  it("gives every concept 2-4 further-reading links with unique URLs", () => {
+    for (const c of concepts) {
+      expect(c.readMore.length, `${c.id} reading links`).toBeGreaterThanOrEqual(2);
+      expect(c.readMore.length, `${c.id} reading links`).toBeLessThanOrEqual(4);
+      const urls = c.readMore.map((l) => l.url.replace(/\/$/, ""));
+      expect(new Set(urls).size, `${c.id} has a duplicate link`).toBe(urls.length);
+    }
+    const known = new Set(concepts.map((c) => c.id));
+    for (const id of Object.keys(reading))
+      expect(known.has(id), `unknown id ${id} in src/content/reading`).toBe(true);
+  });
+
   it("gives every area a build-this project", () => {
     for (const a of areas) {
       const p = getProject(a.buildThis);
@@ -106,7 +119,9 @@ describe("roadmap content", () => {
       const own = c.name.toLowerCase();
       for (const word of jargon) {
         if (own.includes(word)) continue;
-        expect(new RegExp(`\\b${word}s?\\b`, "i").test(c.kid), `${c.id} uses "${word}"`).toBe(false);
+        expect(new RegExp(`\\b${word}s?\\b`, "i").test(c.kid), `${c.id} uses "${word}"`).toBe(
+          false,
+        );
       }
     }
   });

@@ -3,7 +3,8 @@ import type { Messages } from "./en";
 /** UI-Texte auf Deutsch. Gleiche Struktur wie en.ts. */
 const de: Messages = {
   site: {
-    tagline: "8 Bereiche · je 20 Konzepte · 160 Dinge zum Meistern, so erklärt, dass alle mitkommen.",
+    tagline:
+      "8 Bereiche · je 20 Konzepte · 160 Dinge zum Meistern, so erklärt, dass alle mitkommen.",
     edition: "Ausgabe · November 2026",
   },
   language: {
@@ -13,7 +14,12 @@ const de: Messages = {
   },
   header: {
     areas: "Bereiche",
-    nav: { start: "Hier starten", projects: "Projekte", portfolio: "Portfolio", progress: "Mein Fortschritt" },
+    nav: {
+      start: "Hier starten",
+      projects: "Projekte",
+      portfolio: "Portfolio",
+      progress: "Mein Fortschritt",
+    },
     mainNav: "Hauptnavigation",
     mobileNav: "Mobile Navigation",
     searchAria: "Konzepte durchsuchen (Strg+K)",
@@ -64,7 +70,8 @@ const de: Messages = {
   },
   start: {
     metaTitle: "Hier starten",
-    metaDescription: "So nutzt du die AI Engineer Roadmap: Voraussetzungen, die 8 Phasen über 26 Wochen und die drei Regeln.",
+    metaDescription:
+      "So nutzt du die AI Engineer Roadmap: Voraussetzungen, die 8 Phasen über 26 Wochen und die drei Regeln.",
     eyebrow: "Hier starten",
     title: "So nutzt du diese Roadmap",
     lead: "Jeder der 8 Bereiche hat 20 Konzepte, jedes in einem Satz erklärt. Lerne ein Konzept und nutze es noch am selben Tag im Code. Hake es erst ab, wenn du es wirklich benutzt hast, nicht schon nach einem Video darüber.",
@@ -133,6 +140,15 @@ const de: Messages = {
     usedLabel: (name) => `Ich habe ${name} im Code genutzt`,
     pitfalls: "Stolperfallen",
     docs: "Offizielle Doku",
+    readMore: "Weiterlesen",
+    readMoreNote: "Die verlinkten Seiten sind auf Englisch.",
+    readMoreKinds: {
+      geeksforgeeks: "GeeksforGeeks",
+      docs: "Doku",
+      article: "Artikel",
+      paper: "Paper",
+    },
+    newTab: "öffnet in einem neuen Tab",
     tryIt: "Ausprobieren",
     demoSoon: "Interaktive Demo folgt bald.",
     whereBuild: "Wo du es baust",
@@ -146,7 +162,8 @@ const de: Messages = {
     tryBadge: "ausprobieren",
     openPage: (name) => `${name} auf eigener Seite öffnen`,
     openPageTitle: "Auf eigener Seite öffnen",
-    codeNote: "Der Code und die Demos sind auf Englisch, so wie du sie in Bibliotheken und Doku findest.",
+    codeNote:
+      "Der Code und die Demos sind auf Englisch, so wie du sie in Bibliotheken und Doku findest.",
   },
   quiz: {
     title: "Themen-Check",
@@ -162,17 +179,24 @@ const de: Messages = {
     answered: (n, total) => `${n} von ${total} beantwortet`,
     ready: "Alles beantwortet. Schick den Test ab, um dein Ergebnis zu sehen.",
     perfect: "Volle Punktzahl. Das sitzt.",
-    keepGoing: (score, total) => `${score} von ${total} richtig. Lies die Erklärungen und versuch dann neue Fragen.`,
+    keepGoing: (score, total) =>
+      `${score} von ${total} richtig. Lies die Erklärungen und versuch dann neue Fragen.`,
     languageNote: "Die Quizfragen gibt es bisher nur auf Englisch.",
   },
   projects: {
     metaTitle: "Projekte",
-    metaDescription: "Die acht Bau-Projekte aus der Roadmap, die drei Portfolio-Projekte und die eigenen Repositories des Autors.",
+    metaDescription:
+      "Die acht Bau-Projekte aus der Roadmap, die drei Portfolio-Projekte und die eigenen Repositories des Autors.",
     eyebrow: "Nach jedem Bereich etwas bauen",
     title: "Projekte",
     lead: "Sechs kleine fertige Projekte schlagen sechzig Tutorials. Jedes Projekt hat sein eigenes GitHub-Repository; diese Seite zeigt, was es beweist, und holt Sterne und letzten Push live von GitHub.",
     kindAria: "Projektart",
-    kinds: { all: "Alle", "build-this": "Bau das", portfolio: "Portfolio", author: "Eigene Projekte" },
+    kinds: {
+      all: "Alle",
+      "build-this": "Bau das",
+      portfolio: "Portfolio",
+      author: "Eigene Projekte",
+    },
     area: "Bereich",
     allAreas: "Alle Bereiche",
     none: "Kein Projekt passt zu diesem Filter.",
@@ -196,7 +220,8 @@ const de: Messages = {
   },
   portfolio: {
     metaTitle: "Dein Portfolio am Ende",
-    metaDescription: "Die drei vollständigen Projekte, die die Roadmap empfiehlt, und was jedes zeigen sollte.",
+    metaDescription:
+      "Die drei vollständigen Projekte, die die Roadmap empfiehlt, und was jedes zeigen sollte.",
     eyebrow: "Ziellinie",
     title: "Dein Portfolio am Ende",
     lead: "Mach nach den 8 Bereichen aus deinen kleinen Projekten ein oder zwei vollständige Projekte. Recruiter und Kunden achten auf einen Live-Link, ein README, das deine Entscheidungen erklärt, und Zahlen aus deinen Evals.",
@@ -206,14 +231,16 @@ const de: Messages = {
     smallerAfter: ".",
     evidence: {
       liveDemo: "Ein Link zur Live-Demo und ein kurzes Video, das zeigt, wie es läuft.",
-      evalResults: "Deine Eval-Ergebnisse: was du gemessen hast und der Score vor und nach deinen Änderungen.",
+      evalResults:
+        "Deine Eval-Ergebnisse: was du gemessen hast und der Score vor und nach deinen Änderungen.",
       costLatency: "Kosten und Latenz pro Anfrage und wie du sie gesenkt hast.",
       security: "Was du für die Sicherheit getan hast: Injection-Tests, Berechtigungen, Secrets.",
     },
   },
   progress: {
     metaTitle: "Mein Fortschritt",
-    metaDescription: "Dein Fortschritt über die 160 Konzepte, gespeichert in diesem Browser. Exportiere ihn als JSON-Backup.",
+    metaDescription:
+      "Dein Fortschritt über die 160 Konzepte, gespeichert in diesem Browser. Exportiere ihn als JSON-Backup.",
     title: "Mein Fortschritt",
     lead: "Synchronisiert mit deiner Neon-Postgres-Datenbank und lokal in diesem Browser zwischengespeichert. Du kannst jederzeit ein JSON-Backup exportieren.",
     conceptsUsed: "Genutzte Konzepte",
@@ -238,7 +265,8 @@ const de: Messages = {
     checking: "Kontostatus wird geprüft…",
     synced: "Mit Neon Postgres synchronisiert",
     signedInAsBefore: "Angemeldet als ",
-    signedInAsAfter: " — dein Roadmap-Fortschritt und deine Voraussetzungen werden automatisch in deinem Konto gespeichert.",
+    signedInAsAfter:
+      " — dein Roadmap-Fortschritt und deine Voraussetzungen werden automatisch in deinem Konto gespeichert.",
     signOut: "Abmelden",
     saveTitle: "Speichere deinen Fortschritt in der Cloud",
     saveText:
@@ -257,7 +285,8 @@ const de: Messages = {
   },
   about: {
     metaTitle: "Über",
-    metaDescription: "Wer diese Seite gemacht hat, woher die Roadmap kommt und wie die Seite gebaut ist.",
+    metaDescription:
+      "Wer diese Seite gemacht hat, woher die Roadmap kommt und wie die Seite gebaut ist.",
     title: "Über diese Seite",
     roadmapTitle: "Die Roadmap",
     roadmapBefore: "Inhalt, Aufbau und die 160 Einzeiler-Definitionen stammen aus der ",
@@ -278,7 +307,8 @@ const de: Messages = {
       "Die deutsche Version übersetzt die Oberfläche und die drei Erklärungen jedes Konzepts. Die offiziellen Einzeiler der Roadmap stehen im englischen Original, mit einer deutschen Übersetzung darunter. Code-Beispiele, Demos und Quizfragen sind bisher auf Englisch.",
     whoTitle: "Wer",
     whoBefore: "Gebaut von ",
-    whoAfter: ", einem Softwareentwickler in Berlin auf dem Weg ins AI Engineering, der die Roadmap selbst durcharbeitet.",
+    whoAfter:
+      ", einem Softwareentwickler in Berlin auf dem Weg ins AI Engineering, der die Roadmap selbst durcharbeitet.",
   },
   ui: {
     close: "Schließen",

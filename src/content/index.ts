@@ -11,13 +11,20 @@ import systemDesign from "./concepts/system-design";
 import security from "./concepts/security";
 import deployment from "./concepts/deployment";
 import backend from "./concepts/backend";
+import reading from "./reading";
 
-function parseAll<T extends z.ZodTypeAny>(schema: T, items: unknown[], label: string): z.infer<T>[] {
+function parseAll<T extends z.ZodTypeAny>(
+  schema: T,
+  items: unknown[],
+  label: string,
+): z.infer<T>[] {
   return items.map((item, i) => {
     const result = schema.safeParse(item);
     if (!result.success) {
       const id = (item as { id?: string })?.id ?? `#${i}`;
-      throw new Error(`Invalid ${label} ${id}: ${result.error.issues.map((e) => `${e.path.join(".")}: ${e.message}`).join("; ")}`);
+      throw new Error(
+        `Invalid ${label} ${id}: ${result.error.issues.map((e) => `${e.path.join(".")}: ${e.message}`).join("; ")}`,
+      );
     }
     return result.data;
   });
@@ -28,7 +35,19 @@ export const phases = parseAll(Phase, phasesRaw, "phase");
 export const projects = parseAll(Project, projectsRaw, "project");
 export const concepts = parseAll(
   Concept,
-  [...llm, ...rag, ...agents, ...evals, ...systemDesign, ...security, ...deployment, ...backend],
+  [
+    ...llm,
+    ...rag,
+    ...agents,
+    ...evals,
+    ...systemDesign,
+    ...security,
+    ...deployment,
+    ...backend,
+  ].map((c) => ({
+    ...c,
+    readMore: c.readMore ?? reading[c.id] ?? [],
+  })),
   "concept",
 );
 
