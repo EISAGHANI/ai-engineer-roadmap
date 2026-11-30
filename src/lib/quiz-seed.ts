@@ -1,4 +1,5 @@
 import type { Concept } from "@/content/schema";
+import { customQuizzes } from "@/content/quizzes";
 
 /**
  * Builds the topic-check questions (3 sets x 5 questions) for every concept from the
@@ -8,7 +9,7 @@ import type { Concept } from "@/content/schema";
  */
 
 /** Bump this when the generator changes; the database is re-seeded once per version. */
-export const QUIZ_SEED_VERSION = "2026-11-27.2";
+export const QUIZ_SEED_VERSION = "2026-11-30.1";
 
 const AREA_NAMES: Record<string, string> = {
   llm: "LLM",
@@ -79,6 +80,16 @@ export function buildQuizSeedRows(concepts: Concept[]): QuizSeedRow[] {
   const allNames = concepts.map((c) => c.name);
 
   for (const c of concepts) {
+    // Hand-written quizzes replace the generated questions and keep their answer order.
+    const custom = customQuizzes[c.id];
+    if (custom) {
+      custom.forEach((set, setIndex) =>
+        set.forEach((q, questionIndex) =>
+          rows.push({ conceptId: c.id, setIndex, questionIndex, ...q }),
+        ),
+      );
+      continue;
+    }
     const areaName = AREA_NAMES[c.area] ?? c.area;
     const kid = c.kid ?? c.official;
     const otherAreas = Object.values(AREA_NAMES).filter((n) => n !== areaName);

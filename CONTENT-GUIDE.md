@@ -29,6 +29,10 @@ Each concept is written in three voices for three readers, in this order. Write 
 
 German content lives in `src/content/i18n/de/concepts/<area>.ts`, keyed by concept id. For each concept write `official` (a faithful translation shown under the English original, which stays verbatim), `kid`, `realWorld`, `engineering.text` and `engineering.pitfalls` (same number as in English), and optional German `name` and `keywords`. Keep the same scene as the English area, address the reader as „du“, and keep common technical terms (Prompt, Token, Embedding, Retrieval) in English where German developers use them. The same limits apply: `kid` at most 220 characters and 2 sentences, `realWorld.text` at most 500. `tests/i18n.test.ts` fails when a concept is missing or a limit is broken.
 
+## Hand-written topic quizzes
+
+By default every concept gets 15 generated questions (`src/lib/quiz-seed.ts`). To replace them, add `src/content/quizzes/<concept-id>.ts` with three sets of five questions (`prompt`, four `options`, 0-based `correctAnswer`, `explanation`), register it in `src/content/quizzes/index.ts` and bump `QUIZ_SEED_VERSION` so the database is re-seeded on the next deployment. Example: `llm-03.ts` (Self-Attention).
+
 ## Plain-language check
 
 `npm run check:kid` reads every `concepts/*.ts` file and fails on:
