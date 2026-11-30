@@ -29,3 +29,30 @@ describe("topic quiz generator", () => {
     expect(buildQuizSeedRows(concepts)).toEqual(rows);
   });
 });
+
+describe("hand-written topic quizzes", () => {
+  it("are valid: 3 sets of 5, four different options, answer in range", async () => {
+    const { customQuizzes } = await import("@/content/quizzes");
+    const known = new Set(concepts.map((c) => c.id));
+    for (const [id, sets] of Object.entries(customQuizzes)) {
+      expect(known.has(id), id).toBe(true);
+      expect(sets).toHaveLength(3);
+      for (const set of sets) {
+        expect(set).toHaveLength(5);
+        for (const q of set) {
+          expect(new Set(q.options).size, q.prompt).toBe(4);
+          expect(q.correctAnswer).toBeGreaterThanOrEqual(0);
+          expect(q.correctAnswer).toBeLessThan(4);
+        }
+      }
+    }
+  });
+
+  it("replace the generated questions for Self-Attention", async () => {
+    const { default: selfAttention } = await import("@/content/quizzes/llm-03");
+    const rows = buildQuizSeedRows(concepts).filter((r) => r.conceptId === "llm-03");
+    expect(rows).toHaveLength(15);
+    expect(rows[0].prompt).toBe(selfAttention[0][0].prompt);
+    expect(rows.map((r) => "ABCD"[r.correctAnswer]).join("")).toBe("BCADCBADACBDBDA");
+  });
+});
