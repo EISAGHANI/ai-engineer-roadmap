@@ -130,6 +130,7 @@ const de: Messages = {
   },
   concept: {
     areaLink: (n, name) => `Bereich ${n} · ${name}`,
+    definition: "Definition",
     tabKid: "Erklär es mir, als wäre ich 8",
     tabReal: "Im echten Leben",
     tabEng: "Für Engineers",
@@ -164,6 +165,17 @@ const de: Messages = {
     openPageTitle: "Auf eigener Seite öffnen",
     codeNote:
       "Der Code und die Demos sind auf Englisch, so wie du sie in Bibliotheken und Doku findest.",
+  },
+  deepDive: {
+    title: "Vertiefung",
+    jump: "Vertiefung ↓",
+    heading: "Die ausführliche Erklärung",
+    minutes: (n) => `Etwa ${n} Min. Lesezeit`,
+    onThisPage: "Auf dieser Seite",
+    takeaways: "Das Wichtigste",
+    do: "So geht's",
+    dont: "Lieber nicht",
+    englishOnly: "Diese Vertiefung gibt es bisher nur auf Englisch.",
   },
   quiz: {
     title: "Themen-Check",

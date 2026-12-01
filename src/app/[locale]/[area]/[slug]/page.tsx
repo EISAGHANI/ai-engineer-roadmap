@@ -7,7 +7,9 @@ import { concepts } from "@/content";
 import { getContent } from "@/content/localized";
 import { getMessages, isLocale, type Locale } from "@/i18n";
 import { pageMetadata } from "@/i18n/metadata";
-import { buildConceptView } from "@/lib/views";
+import { buildConceptView, highlight } from "@/lib/views";
+import { deepDives } from "@/content/deep-dives";
+import { ConceptDeepDive } from "@/components/deep-dive/ConceptDeepDive";
 import { areaVar, pad2 } from "@/lib/utils";
 import { getQuiz } from "@/lib/quizzes";
 
@@ -42,6 +44,17 @@ export default async function ConceptPage({ params }: Params) {
   const a = content.getArea(c.area);
   const view = await buildConceptView(content, c, true);
   const quiz = await getQuiz(c.id);
+  const deepDive = deepDives[c.id];
+  const deepDiveCode: Record<string, string | undefined> = {};
+  if (deepDive) {
+    await Promise.all(
+      deepDive.sections.flatMap((s) =>
+        s.blocks.map(async (b, i) => {
+          if (b.type === "code") deepDiveCode[`${s.id}:${i}`] = await highlight({ lang: b.lang, source: b.source });
+        }),
+      ),
+    );
+  }
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
@@ -56,8 +69,17 @@ export default async function ConceptPage({ params }: Params) {
         className="mt-4 rounded-card border border-border bg-surface p-5 sm:p-8"
         style={{ borderTopColor: areaVar(c.area), borderTopWidth: 4 }}
       >
-        <ConceptBody view={view} quiz={quiz} showNav />
+        <ConceptBody view={view} quiz={quiz} showNav deepDiveHref={deepDive ? "#deep-dive" : undefined} />
       </div>
+      {deepDive && (
+        <ConceptDeepDive
+          deepDive={deepDive}
+          codeHtml={deepDiveCode}
+          color={areaVar(c.area)}
+          t={t.deepDive}
+          showLanguageNote={locale !== "en"}
+        />
+      )}
     </div>
   );
 }

@@ -131,6 +131,7 @@ const en = {
   },
   concept: {
     areaLink: (n: string, name: string) => `Area ${n} · ${name}`,
+    definition: "Definition",
     tabKid: "Explain like I'm 8",
     tabReal: "In the real world",
     tabEng: "For engineers",
@@ -164,6 +165,17 @@ const en = {
     openPage: (name: string) => `Open ${name} on its own page`,
     openPageTitle: "Open on its own page",
     codeNote: "",
+  },
+  deepDive: {
+    title: "Deep dive",
+    jump: "Deep Dive ↓",
+    heading: "The full explanation",
+    minutes: (n: number) => `About ${n} min read`,
+    onThisPage: "On this page",
+    takeaways: "Key takeaways",
+    do: "Do",
+    dont: "Don't",
+    englishOnly: "",
   },
   quiz: {
     title: "Topic check",

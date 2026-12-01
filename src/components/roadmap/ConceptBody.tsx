@@ -33,13 +33,15 @@ interface ConceptBodyProps {
   /** Called when a project chip is clicked (opens the project modal in place). */
   onOpenProject?: (projectId: string) => void;
   showNav?: boolean;
+  /** Anchor of the deep dive below the card; shows a "Deep Dive ↓" button next to the title. */
+  deepDiveHref?: string;
 }
 
 /**
  * The full content of a concept: official line, three explanation layers,
  * demo, projects, related. Used inside the expanded card and on the concept page.
  */
-export function ConceptBody({ view, quiz, onOpenProject, showNav }: ConceptBodyProps) {
+export function ConceptBody({ view, quiz, onOpenProject, showNav, deepDiveHref }: ConceptBodyProps) {
   const { concept: c, codeHtml, related, projects, prev, next } = view;
   const activeQuiz = quiz ?? view.quiz ?? null;
   const t = useT();
@@ -99,18 +101,16 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav }: ConceptBodyP
             <Badge color={color} mono>
               {c.tier === "base" ? t.concept.base : t.concept.production}
             </Badge>
+            {deepDiveHref && (
+              <a
+                href={deepDiveHref}
+                className="inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold transition-colors hover:bg-[var(--dd)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{ "--dd": color, borderColor: color, color } as React.CSSProperties}
+              >
+                {t.deepDive.jump}
+              </a>
+            )}
           </div>
-          <p className="mt-1 text-muted" lang={c.officialTranslation ? "en" : undefined}>
-            {c.official}
-          </p>
-          {c.officialTranslation && (
-            <p className="mt-1 text-sm text-muted/80">
-              {t.concept.officialNote && (
-                <span className="font-medium">{t.concept.officialNote} </span>
-              )}
-              {c.officialTranslation}
-            </p>
-          )}
         </div>
         <label className="flex shrink-0 flex-col items-center gap-1 text-[11px] text-muted">
           <Checkbox
@@ -123,6 +123,24 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav }: ConceptBodyP
         </label>
       </header>
 
+      <div
+          className="mt-4 rounded-r-lg border-l-4 px-4 py-3 sm:px-5"
+          style={{ borderColor: color, backgroundColor: `color-mix(in srgb, ${color} 9%, var(--surface-2))` }}
+        >
+          <p className="font-mono text-[11px] font-semibold tracking-widest uppercase" style={{ color }}>
+            {t.concept.definition}
+          </p>
+          <p className="mt-1 text-[17px] leading-relaxed font-medium text-text" lang={c.officialTranslation ? "en" : undefined}>
+            {c.official}
+          </p>
+          {c.officialTranslation && (
+            <p className="mt-2 border-t border-border/70 pt-2 text-[15px] leading-relaxed text-text/90">
+              {t.concept.officialNote && <span className="font-medium">{t.concept.officialNote} </span>}
+              {c.officialTranslation}
+            </p>
+          )}
+        </div>
+
       <div className="mt-5">
         <Tabs
           tabs={tabs}
@@ -132,17 +150,25 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav }: ConceptBodyP
         />
         <TabPanel id="kid" idPrefix={idPrefix} active={layer === "kid"} className="mt-4">
           {c.kid ? (
-            <p className="prose-max text-lg leading-relaxed">{c.kid}</p>
+            <ReadingBox>
+              <p className={"prose-max text-[19px] leading-8 text-text"}>
+                {c.kid}
+              </p>
+            </ReadingBox>
           ) : (
             <ComingSoon text={t.concept.comingSoon(t.concept.soonKid)} />
           )}
         </TabPanel>
         <TabPanel id="real" idPrefix={idPrefix} active={layer === "real"} className="mt-4">
           {c.realWorld ? (
-            <div className="prose-max">
-              <h3 className="text-lg font-semibold">{c.realWorld.title}</h3>
-              <p className="mt-1 leading-relaxed">{c.realWorld.text}</p>
-            </div>
+            <ReadingBox>
+              <div className="prose-max">
+                <h3 className="text-lg font-semibold">{c.realWorld.title}</h3>
+                <p className={"mt-2 text-[17px] leading-8 text-text"}>
+                  {c.realWorld.text}
+                </p>
+              </div>
+            </ReadingBox>
           ) : (
             <ComingSoon text={t.concept.comingSoon(t.concept.soonReal)} />
           )}
@@ -151,7 +177,11 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav }: ConceptBodyP
           <TabPanel id="eng" idPrefix={idPrefix} active={layer === "eng"} className="mt-4">
             {c.engineering ? (
               <div className="space-y-4">
-                <p className="prose-max leading-relaxed">{c.engineering.text}</p>
+                <ReadingBox>
+                  <p className={"prose-max text-[17px] leading-8 text-text"}>
+                    {c.engineering.text}
+                  </p>
+                </ReadingBox>
                 {codeHtml ? (
                   <div className="text-sm" dangerouslySetInnerHTML={{ __html: codeHtml }} />
                 ) : c.engineering.code ? (
@@ -326,6 +356,13 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav }: ConceptBodyP
         </nav>
       )}
     </article>
+  );
+}
+
+/** A calm, high-contrast box for the explanation text. */
+function ReadingBox({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-border bg-surface-2 px-5 py-4 shadow-sm sm:px-6 sm:py-5">{children}</div>
   );
 }
 
