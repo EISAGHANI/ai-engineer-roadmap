@@ -3,6 +3,7 @@ import { AlertTriangle, BookOpenText, Check, Clock, Lightbulb, X } from "lucide-
 import type { DeepDive, DeepDiveBlock } from "@/content/deep-dives";
 import type { Messages } from "@/i18n";
 import { deepDiveFigures } from "./figures";
+import { Diagram } from "./diagrams";
 
 interface ConceptDeepDiveProps {
   deepDive: DeepDive;
@@ -36,8 +37,19 @@ function Inline({ text }: { text: string }) {
   );
 }
 
-function Block({ block, html, color, t }: { block: DeepDiveBlock; html?: string; color: string; t: Messages["deepDive"] }) {
+function Block({ block, html, color, t, uid }: { block: DeepDiveBlock; html?: string; color: string; t: Messages["deepDive"]; uid: string }) {
   switch (block.type) {
+    case "diagram":
+      return (
+        <figure className="overflow-hidden rounded-xl border border-border bg-surface-2">
+          <div className="p-3 sm:p-5">
+            <Diagram spec={block.diagram} color={color} uid={uid} />
+          </div>
+          <figcaption className="border-t border-border px-4 py-2.5 text-sm leading-relaxed text-muted">
+            {block.caption}
+          </figcaption>
+        </figure>
+      );
     case "p":
       return (
         <p className="text-[17px] leading-8 text-text/95">
@@ -210,7 +222,7 @@ export function ConceptDeepDive({ deepDive, codeHtml, color, t, showLanguageNote
             </h3>
             <div className="mt-4 space-y-5">
               {s.blocks.map((b, bi) => (
-                <Block key={bi} block={b} html={codeHtml[`${s.id}:${bi}`]} color={color} t={t} />
+                <Block key={bi} block={b} html={codeHtml[`${s.id}:${bi}`]} color={color} t={t} uid={`dd-${s.id}-${bi}`} />
               ))}
             </div>
           </section>

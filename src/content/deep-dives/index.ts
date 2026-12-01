@@ -6,4 +6,4 @@ export const deepDives: Record<string, DeepDive> = {
   "backend-01": backend01,
 };
 
-export type { DeepDive, DeepDiveBlock, DeepDiveSection } from "./types";
+export type { DeepDive, DeepDiveBlock, DeepDiveSection, DiagramSpec } from "./types";
