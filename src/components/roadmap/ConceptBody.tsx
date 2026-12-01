@@ -19,8 +19,7 @@ import { useSettings } from "@/lib/settings";
 import { useProgress, useHydrated } from "@/lib/progress";
 import { DemoSlot, hasDemo } from "@/components/demos";
 import { illustrations } from "@/components/illustrations";
-import { areaVar, pad2, cn } from "@/lib/utils";
-import { READING_PREVIEW } from "@/lib/preview";
+import { areaVar, pad2 } from "@/lib/utils";
 import { TopicQuiz } from "./TopicQuiz";
 import type { ConceptView } from "./types";
 import type { Quiz } from "@/content/schema";
@@ -55,7 +54,6 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav, deepDiveHref }
   const color = areaVar(c.area);
   const [layer, setLayer] = React.useState<Layer>("kid");
   const idPrefix = `concept-${c.id}`;
-  const reading = READING_PREVIEW.has(c.id);
 
   React.useEffect(() => {
     if (simple && layer === "eng") setLayer("kid");
@@ -113,21 +111,6 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav, deepDiveHref }
               </a>
             )}
           </div>
-          {!reading && (
-            <>
-              <p className="mt-1 text-muted" lang={c.officialTranslation ? "en" : undefined}>
-                {c.official}
-              </p>
-              {c.officialTranslation && (
-                <p className="mt-1 text-sm text-muted/80">
-                  {t.concept.officialNote && (
-                    <span className="font-medium">{t.concept.officialNote} </span>
-                  )}
-                  {c.officialTranslation}
-                </p>
-              )}
-            </>
-          )}
         </div>
         <label className="flex shrink-0 flex-col items-center gap-1 text-[11px] text-muted">
           <Checkbox
@@ -140,8 +123,7 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav, deepDiveHref }
         </label>
       </header>
 
-      {reading && (
-        <div
+      <div
           className="mt-4 rounded-r-lg border-l-4 px-4 py-3 sm:px-5"
           style={{ borderColor: color, backgroundColor: `color-mix(in srgb, ${color} 9%, var(--surface-2))` }}
         >
@@ -158,7 +140,6 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav, deepDiveHref }
             </p>
           )}
         </div>
-      )}
 
       <div className="mt-5">
         <Tabs
@@ -169,8 +150,8 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav, deepDiveHref }
         />
         <TabPanel id="kid" idPrefix={idPrefix} active={layer === "kid"} className="mt-4">
           {c.kid ? (
-            <ReadingBox enabled={reading}>
-              <p className={cn("prose-max leading-relaxed", reading ? "text-[19px] leading-8 text-text" : "text-lg")}>
+            <ReadingBox>
+              <p className={"prose-max text-[19px] leading-8 text-text"}>
                 {c.kid}
               </p>
             </ReadingBox>
@@ -180,10 +161,10 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav, deepDiveHref }
         </TabPanel>
         <TabPanel id="real" idPrefix={idPrefix} active={layer === "real"} className="mt-4">
           {c.realWorld ? (
-            <ReadingBox enabled={reading}>
+            <ReadingBox>
               <div className="prose-max">
                 <h3 className="text-lg font-semibold">{c.realWorld.title}</h3>
-                <p className={cn("mt-1 leading-relaxed", reading && "mt-2 text-[17px] leading-8 text-text")}>
+                <p className={"mt-2 text-[17px] leading-8 text-text"}>
                   {c.realWorld.text}
                 </p>
               </div>
@@ -196,8 +177,8 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav, deepDiveHref }
           <TabPanel id="eng" idPrefix={idPrefix} active={layer === "eng"} className="mt-4">
             {c.engineering ? (
               <div className="space-y-4">
-                <ReadingBox enabled={reading}>
-                  <p className={cn("prose-max leading-relaxed", reading && "text-[17px] leading-8 text-text")}>
+                <ReadingBox>
+                  <p className={"prose-max text-[17px] leading-8 text-text"}>
                     {c.engineering.text}
                   </p>
                 </ReadingBox>
@@ -378,9 +359,8 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav, deepDiveHref }
   );
 }
 
-/** A calm, high-contrast box for long-form text (reading preview only). */
-function ReadingBox({ enabled, children }: { enabled: boolean; children: React.ReactNode }) {
-  if (!enabled) return <>{children}</>;
+/** A calm, high-contrast box for the explanation text. */
+function ReadingBox({ children }: { children: React.ReactNode }) {
   return (
     <div className="rounded-xl border border-border bg-surface-2 px-5 py-4 shadow-sm sm:px-6 sm:py-5">{children}</div>
   );
