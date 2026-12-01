@@ -168,6 +168,7 @@ const de: Messages = {
   },
   deepDive: {
     title: "Vertiefung",
+    jump: "Vertiefung ↓",
     heading: "Die ausführliche Erklärung",
     minutes: (n) => `Etwa ${n} Min. Lesezeit`,
     onThisPage: "Auf dieser Seite",

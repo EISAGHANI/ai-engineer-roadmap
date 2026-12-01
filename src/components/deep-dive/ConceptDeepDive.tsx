@@ -170,7 +170,7 @@ export function ConceptDeepDive({ deepDive, codeHtml, color, t, showLanguageNote
         <p className="flex items-center gap-2 font-mono text-xs font-semibold tracking-widest uppercase" style={{ color }}>
           <BookOpenText className="h-4 w-4" aria-hidden="true" /> {t.title}
         </p>
-        <h2 id="deep-dive" className="mt-2 text-2xl font-semibold sm:text-3xl">
+        <h2 id="deep-dive" className="scroll-mt-24 mt-2 text-2xl font-semibold sm:text-3xl">
           {t.heading}
         </h2>
         <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">

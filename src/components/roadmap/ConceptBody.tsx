@@ -34,13 +34,15 @@ interface ConceptBodyProps {
   /** Called when a project chip is clicked (opens the project modal in place). */
   onOpenProject?: (projectId: string) => void;
   showNav?: boolean;
+  /** Anchor of the deep dive below the card; shows a "Deep Dive ↓" button next to the title. */
+  deepDiveHref?: string;
 }
 
 /**
  * The full content of a concept: official line, three explanation layers,
  * demo, projects, related. Used inside the expanded card and on the concept page.
  */
-export function ConceptBody({ view, quiz, onOpenProject, showNav }: ConceptBodyProps) {
+export function ConceptBody({ view, quiz, onOpenProject, showNav, deepDiveHref }: ConceptBodyProps) {
   const { concept: c, codeHtml, related, projects, prev, next } = view;
   const activeQuiz = quiz ?? view.quiz ?? null;
   const t = useT();
@@ -101,6 +103,15 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav }: ConceptBodyP
             <Badge color={color} mono>
               {c.tier === "base" ? t.concept.base : t.concept.production}
             </Badge>
+            {deepDiveHref && (
+              <a
+                href={deepDiveHref}
+                className="inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold transition-colors hover:bg-[var(--dd)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{ "--dd": color, borderColor: color, color } as React.CSSProperties}
+              >
+                {t.deepDive.jump}
+              </a>
+            )}
           </div>
           {!reading && (
             <>

@@ -168,6 +168,7 @@ const en = {
   },
   deepDive: {
     title: "Deep dive",
+    jump: "Deep Dive ↓",
     heading: "The full explanation",
     minutes: (n: number) => `About ${n} min read`,
     onThisPage: "On this page",

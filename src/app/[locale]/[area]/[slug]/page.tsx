@@ -69,7 +69,7 @@ export default async function ConceptPage({ params }: Params) {
         className="mt-4 rounded-card border border-border bg-surface p-5 sm:p-8"
         style={{ borderTopColor: areaVar(c.area), borderTopWidth: 4 }}
       >
-        <ConceptBody view={view} quiz={quiz} showNav />
+        <ConceptBody view={view} quiz={quiz} showNav deepDiveHref={deepDive ? "#deep-dive" : undefined} />
       </div>
       {deepDive && (
         <ConceptDeepDive
