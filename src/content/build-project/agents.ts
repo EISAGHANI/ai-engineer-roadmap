@@ -445,7 +445,7 @@ def test_triage_routes_to_editor():
         {
           title: "Define SubTask, WorkerFinding, and OrchestratorReport schemas",
           instruction:
-            "Create `src/researchdesk/orchestrator.py` with Pydantic models `SubTask`, `TaskPlan`, `WorkerFinding`, and `OrchestratorReport`.",
+            "Create `src/researchdesk/orchestrator.py` with Pydantic models `SubTask`, `WorkerFinding`, and `OrchestratorReport`.",
           why: "Giving workers a strict `WorkerFinding` output schema prevents verbose, inconsistent essays from blowing up the synthesizer's context window.",
           code: [
             {
@@ -505,9 +505,9 @@ async def orchestrate_research(
           ],
         },
         {
-          title: "Add an OpenAI-backed default worker builder",
+          title: "Add an OpenAI-backed default worker builder and CLI command",
           instruction:
-            "Add `make_openai_orchestrator` to `src/researchdesk/orchestrator.py` wiring async `AsyncOpenAI` calls into `orchestrate_research` plus a CLI `research` command.",
+            "Add `run_live_orchestrator` to `src/researchdesk/orchestrator.py` wiring async `AsyncOpenAI` calls into `orchestrate_research`, and expose a `research` CLI command in `src/researchdesk/cli.py`.",
           why: "Separating the pure async orchestration graph from the `AsyncOpenAI` callables keeps unit tests fast and offline while letting the CLI run real parallel research.",
           code: [
             {
@@ -546,6 +546,21 @@ async def run_live_orchestrator(topic: str, client: AsyncOpenAI | None = None) -
         return resp.output_text
 
     return await orchestrate_research(topic, plan_fn, worker_fn, synthesize_fn)`,
+            },
+            {
+              lang: "python",
+              file: "src/researchdesk/cli.py (append research command)",
+              source: `import asyncio
+
+from .orchestrator import run_live_orchestrator
+
+
+@app.command()
+def research(topic: str) -> None:
+    """Run parallel orchestrator-worker research on a topic."""
+    report = asyncio.run(run_live_orchestrator(topic))
+    print(f"[cyan]Workers completed:[/cyan] {len(report.findings)}")
+    print(report.synthesis)`,
             },
           ],
         },
@@ -1153,7 +1168,7 @@ def test_crash_mid_run_resumes_from_last_sqlite_checkpoint(tmp_path: Path):
         {
           title: "Create PendingApproval and ApprovalGate store",
           instruction:
-            "Create `src/researchdesk/hitl.py` with `PendingApproval`, `ApprovalGate(db_path)`, `request_publish`, and `decide(approval_id, approved, reviewer)`.",
+            "Create `src/researchdesk/hitl.py` with `PendingApproval` and `ApprovalGate(db_path)` implementing `pause_for_approval(action, payload)`, `get(approval_id)`, and `decide_and_resume(approval_id, approved, reviewer, execute_fn)`.",
           why: "Irreversible external actions (publishing briefs, sending emails, issuing refunds) must never run on model confidence alone. Persisting exact action arguments lets a human inspect what will actually execute before unblocking.",
           code: [
             {

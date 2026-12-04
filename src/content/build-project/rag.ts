@@ -196,7 +196,7 @@ class HybridStore:
             q = q / q_norm
         sims = self._matrix @ q
         order = np.argsort(-sims)[:top_k]
-        return [self._ordered_ids[int(i)] for i in order]
+        return [self._ordered_ids[int(i)] for i in order if sims[int(i)] > 0]
 
     def search_bm25(self, query: str, top_k: int = 10) -> list[str]:
         if self._bm25 is None or not self._ordered_ids:
