@@ -11,10 +11,14 @@ import {
   ChevronLeft,
   ChevronRight,
   BookOpen,
+  Hammer,
+  GitCommitHorizontal,
+  FolderGit2,
 } from "lucide-react";
 import { Tabs, TabPanel } from "@/components/ui/Tabs";
 import { Badge } from "@/components/ui/Badge";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { InlineText } from "@/components/ui/InlineText";
 import { useSettings } from "@/lib/settings";
 import { useProgress, useHydrated } from "@/lib/progress";
 import { DemoSlot, hasDemo } from "@/components/demos";
@@ -35,13 +39,22 @@ interface ConceptBodyProps {
   showNav?: boolean;
   /** Anchor of the deep dive below the card; shows a "Deep Dive ↓" button next to the title. */
   deepDiveHref?: string;
+  /** Anchor of the Build-a-Project section below the card on the concept page. */
+  buildProjectAnchor?: string;
 }
 
 /**
  * The full content of a concept: official line, three explanation layers,
  * demo, projects, related. Used inside the expanded card and on the concept page.
  */
-export function ConceptBody({ view, quiz, onOpenProject, showNav, deepDiveHref }: ConceptBodyProps) {
+export function ConceptBody({
+  view,
+  quiz,
+  onOpenProject,
+  showNav,
+  deepDiveHref,
+  buildProjectAnchor,
+}: ConceptBodyProps) {
   const { concept: c, codeHtml, related, projects, prev, next } = view;
   const activeQuiz = quiz ?? view.quiz ?? null;
   const t = useT();
@@ -110,6 +123,26 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav, deepDiveHref }
                 {t.deepDive.jump}
               </a>
             )}
+            {view.buildProject &&
+              (buildProjectAnchor ? (
+                <a
+                  href={buildProjectAnchor}
+                  className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition-colors hover:bg-[var(--dd)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-2"
+                  style={{ "--dd": color, borderColor: color, color } as React.CSSProperties}
+                >
+                  <Hammer className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t.buildProject.jump}
+                </a>
+              ) : (
+                <Link
+                  href={lp(`/${c.area}/${c.slug}#build-project`)}
+                  className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition-colors hover:bg-[var(--dd)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-2"
+                  style={{ "--dd": color, borderColor: color, color } as React.CSSProperties}
+                >
+                  <Hammer className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t.buildProject.eyebrow}
+                </Link>
+              ))}
           </div>
         </div>
         <label className="flex shrink-0 flex-col items-center gap-1 text-[11px] text-muted">
@@ -278,6 +311,59 @@ export function ConceptBody({ view, quiz, onOpenProject, showNav, deepDiveHref }
       </section>
 
       {activeQuiz && <TopicQuiz key={c.id} quiz={activeQuiz} color={color} />}
+
+      {view.buildProject && !buildProjectAnchor && (
+        <section
+          className="mt-6 rounded-xl border p-4 sm:p-5"
+          style={{
+            borderColor: color,
+            backgroundColor: `color-mix(in srgb, ${color} 8%, var(--surface-2))`,
+          }}
+          aria-label={`${t.buildProject.eyebrow} · ${t.buildProject.stageOf(view.buildProject.stageIndex)}`}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <p
+              className="flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wider uppercase"
+              style={{ color }}
+            >
+              <Hammer className="h-3.5 w-3.5" aria-hidden="true" />
+              {t.buildProject.eyebrow} · {t.buildProject.stageOf(view.buildProject.stageIndex)}
+            </p>
+            {view.buildProject.isStart && (
+              <Badge color={color}>{t.buildProject.startBadge}</Badge>
+            )}
+            {view.buildProject.isFinale && (
+              <Badge color={color}>{t.buildProject.finaleBadge}</Badge>
+            )}
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <h3 className="text-lg font-semibold text-text">{view.buildProject.projectName}</h3>
+            <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2.5 py-0.5 font-mono text-xs text-muted">
+              <FolderGit2 className="h-3 w-3" style={{ color }} aria-hidden="true" />
+              {view.buildProject.repo}
+            </span>
+          </div>
+          <p lang="en" className="mt-2 text-sm leading-relaxed text-text/90">
+            <InlineText text={view.buildProject.goal} />
+          </p>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <span
+              lang="en"
+              className="inline-flex items-center gap-1.5 font-mono text-xs text-muted"
+            >
+              <GitCommitHorizontal className="h-3.5 w-3.5 shrink-0" style={{ color }} aria-hidden="true" />
+              <code>{view.buildProject.commit}</code>
+            </span>
+            <Link
+              href={lp(`/${c.area}/${c.slug}#build-project`)}
+              className="inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all hover:brightness-110"
+              style={{ backgroundColor: color, color: "var(--accent-ink)" }}
+            >
+              {t.buildProject.openGuide}
+            </Link>
+          </div>
+        </section>
+      )}
 
       {projects.length > 0 && (
         <section className="mt-6" aria-label={t.concept.whereBuild}>

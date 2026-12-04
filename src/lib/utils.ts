@@ -19,3 +19,13 @@ export function formatDate(iso: string, locale: "en" | "de" = "en") {
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleDateString(locale === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
+
+/** Standard git add/commit/push snippet for one Build-a-Project stage. */
+export function buildCommitCommand(commit: string): string {
+  return [
+    "git add -A",
+    `git commit -m "${commit}"`,
+    "# If you connected GitHub in Concept 11:",
+    "git push",
+  ].join("\n");
+}

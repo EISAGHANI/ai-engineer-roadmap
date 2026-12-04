@@ -1,4 +1,5 @@
 import { codeToHtml } from "shiki";
+import { getBuildProject } from "@/content/build-project";
 import type { Concept, Project } from "@/content/schema";
 import type { LocalizedContent } from "@/content/localized";
 import type { ConceptView } from "@/components/roadmap/types";
@@ -47,7 +48,24 @@ export async function buildConceptView(content: LocalizedContent, c: Concept, wi
     if (p) prev = { name: `${p.number.toString().padStart(2, "0")} ${p.name}`, href: content.conceptHref(p) };
     if (n) next = { name: `${n.number.toString().padStart(2, "0")} ${n.name}`, href: content.conceptHref(n) };
   }
-  return { concept: c, areaName: area?.name ?? c.area, codeHtml, related, projects, prev, next };
+  let buildProject: ConceptView["buildProject"];
+  if (c.tier === "production") {
+    const project = getBuildProject(c.area);
+    const stage = project.stages[c.number];
+    if (stage) {
+      buildProject = {
+        projectName: project.name,
+        repo: project.repo,
+        stageNumber: c.number,
+        stageIndex: c.number - 10,
+        goal: stage.goal,
+        commit: stage.commit,
+        isStart: c.number === 11,
+        isFinale: c.number === 20,
+      };
+    }
+  }
+  return { concept: c, areaName: area?.name ?? c.area, codeHtml, related, projects, prev, next, buildProject };
 }
 
 export function buildProjectView(content: LocalizedContent, p: Project, repo: RepoStats | null): ProjectView {
