@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getContent } from "@/content/localized";
 import { buildConceptView } from "@/lib/views";
 import { sanitizeBuildSteps, stepKey, useBuildSteps } from "@/lib/build-steps-store";
@@ -148,5 +148,72 @@ describe("build steps reset and import", () => {
     expect(sanitizeBuildSteps(null)).toEqual({});
     expect(sanitizeBuildSteps("x")).toEqual({});
     expect(sanitizeBuildSteps(["llm-11:impl:0"])).toEqual({});
+  });
+});
+
+describe("useBuildSteps sync", () => {
+  beforeEach(() => {
+    useBuildSteps.setState({ done: {}, pending: [] });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("toggleStep queues a set op then a delete op", () => {
+    const key = stepKey("llm-11", "impl", 0);
+    useBuildSteps.getState().toggleStep(key);
+    useBuildSteps.getState().toggleStep(key);
+    expect(useBuildSteps.getState().pending.map((o) => [o.kind, "key" in o ? o.key : null])).toEqual([
+      ["set", key],
+      ["delete", key],
+    ]);
+  });
+
+  it("resetAll queues a clear op", () => {
+    useBuildSteps.getState().toggleStep("llm-11:impl:0");
+    useBuildSteps.getState().resetAll();
+    expect(useBuildSteps.getState().pending.map((o) => o.kind)).toEqual(["clear"]);
+  });
+
+  it("resetConcept queues a delete op for each removed key", () => {
+    useBuildSteps.setState({ done: { "llm-11:impl:0": true, "llm-11:test:0": true, "llm-12:impl:0": true }, pending: [] });
+    useBuildSteps.getState().resetConcept("llm-11");
+    expect(useBuildSteps.getState().pending.map((o) => ("key" in o ? o.key : o.kind)).sort()).toEqual([
+      "llm-11:impl:0",
+      "llm-11:test:0",
+    ]);
+  });
+
+  it("replaceAll (import) queues a clear and one set per key", () => {
+    useBuildSteps.getState().replaceAll({ "llm-11:impl:0": true, "llm-11:commit:0": true, bad: true });
+    expect(useBuildSteps.getState().pending.map((o) => o.kind)).toEqual(["clear", "set", "set"]);
+  });
+
+  it("syncWithServer replaces done with server keys plus pending, then sends pending", async () => {
+    const calls: Array<{ method: string; body?: string }> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        calls.push({ method: init?.method ?? "GET", body: init?.body as string | undefined });
+        if (!init?.method || init.method === "GET") {
+          return new Response(JSON.stringify({ keys: ["llm-11:impl:0"], synced: true }));
+        }
+        return new Response(JSON.stringify({ ok: true, synced: true }));
+      }),
+    );
+    useBuildSteps.setState({ done: { "llm-19:impl:0": true }, pending: [] });
+    useBuildSteps.getState().toggleStep("llm-12:impl:0");
+    await useBuildSteps.getState().syncWithServer();
+    expect(useBuildSteps.getState().done).toEqual({ "llm-11:impl:0": true, "llm-12:impl:0": true });
+    expect(calls.filter((c) => c.method === "PATCH")).toHaveLength(1);
+    expect(useBuildSteps.getState().pending).toEqual([]);
+  });
+
+  it("syncWithServer keeps everything pending when signed out", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ keys: [], synced: false }))));
+    useBuildSteps.getState().toggleStep("llm-12:impl:0");
+    await useBuildSteps.getState().syncWithServer();
+    expect(useBuildSteps.getState().done).toEqual({ "llm-12:impl:0": true });
+    expect(useBuildSteps.getState().pending).toHaveLength(1);
   });
 });

@@ -294,7 +294,7 @@ const de: Messages = {
     metaDescription:
       "Dein Fortschritt über die 160 Konzepte, gespeichert in diesem Browser. Exportiere ihn als JSON-Backup.",
     title: "Mein Fortschritt",
-    lead: "Synchronisiert mit deiner Neon-Postgres-Datenbank und lokal in diesem Browser zwischengespeichert. Du kannst jederzeit ein JSON-Backup exportieren.",
+    lead: "In diesem Browser gespeichert. Melde dich unten an, um ihn auf all deinen Geräten zu synchronisieren. Du kannst jederzeit ein JSON-Backup exportieren.",
     conceptsUsed: "Genutzte Konzepte",
     streak: "Tage in Folge",
     prerequisites: "Voraussetzungen",
@@ -309,6 +309,10 @@ const de: Messages = {
     areaProgress: (name) => `Fortschritt ${name}`,
     usedOf: (done) => `${done} von 20 im Code genutzt`,
     usedSuffix: " (genutzt)",
+  },
+  continueLearning: {
+    label: (area: string, num: string, name: string) => `Weiter: ${area} ${num} · ${name}`,
+    begin: (area: string, num: string) => `Beginne mit ${area} ${num}`,
   },
   myProjects: {
     cardTitle: "Dein GitHub-Repository",

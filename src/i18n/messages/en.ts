@@ -292,7 +292,7 @@ const en = {
     metaDescription:
       "Your progress across the 160 concepts, stored in this browser. Export it as JSON to keep a backup.",
     title: "My progress",
-    lead: "Synced with your Neon Postgres database and cached locally in this browser. You can also export a JSON backup anytime.",
+    lead: "Saved in this browser. Sign in below to sync it across your devices. You can also export a JSON backup anytime.",
     conceptsUsed: "Concepts used",
     streak: "Day streak",
     prerequisites: "Prerequisites",
@@ -307,6 +307,10 @@ const en = {
     areaProgress: (name: string) => `${name} progress`,
     usedOf: (done: number) => `${done} of 20 used in code`,
     usedSuffix: " (used)",
+  },
+  continueLearning: {
+    label: (area: string, num: string, name: string) => `Continue: ${area} ${num} · ${name}`,
+    begin: (area: string, num: string) => `Begin with ${area} ${num}`,
   },
   myProjects: {
     cardTitle: "Your GitHub repository",

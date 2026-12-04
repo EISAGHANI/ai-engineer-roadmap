@@ -76,6 +76,14 @@ export async function ensureProgressTables(): Promise<void> {
         )
       `;
       await sql`
+        CREATE TABLE IF NOT EXISTS build_step_progress (
+          user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          step_key TEXT NOT NULL,
+          done_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          PRIMARY KEY (user_id, step_key)
+        )
+      `;
+      await sql`
         CREATE TABLE IF NOT EXISTS quiz_sets (
           id BIGSERIAL PRIMARY KEY,
           concept_id TEXT NOT NULL,
@@ -398,4 +406,30 @@ export async function deleteUserBuildProject(userId: string, area: AreaId): Prom
   await ensureProgressTables();
   const sql = getSql();
   await sql`DELETE FROM user_build_projects WHERE user_id = ${userId} AND area = ${area}`;
+}
+
+export async function getBuildSteps(userId: string): Promise<string[]> {
+  await ensureProgressTables();
+  const rows = (await getSql()`
+    SELECT step_key FROM build_step_progress WHERE user_id = ${userId}
+  `) as Array<{ step_key: string }>;
+  return rows.map((r) => r.step_key);
+}
+
+export async function setBuildStep(userId: string, key: string, value: boolean): Promise<void> {
+  await ensureProgressTables();
+  const sql = getSql();
+  if (value) {
+    await sql`
+      INSERT INTO build_step_progress (user_id, step_key) VALUES (${userId}, ${key})
+      ON CONFLICT (user_id, step_key) DO NOTHING
+    `;
+  } else {
+    await sql`DELETE FROM build_step_progress WHERE user_id = ${userId} AND step_key = ${key}`;
+  }
+}
+
+export async function clearBuildSteps(userId: string): Promise<void> {
+  await ensureProgressTables();
+  await getSql()`DELETE FROM build_step_progress WHERE user_id = ${userId}`;
 }

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useSettings } from "@/lib/settings";
 import { syncProgressWithServer, useProgress } from "@/lib/progress";
 import { useAuth } from "@/lib/auth-client";
+import { syncAccountStores } from "@/lib/account-sync";
 
 /**
  * 1. Loads the persisted settings and progress from localStorage after mount
@@ -22,6 +23,7 @@ export function SettingsEffect() {
       const user = await useAuth.getState().fetchMe();
       if (user) {
         await syncProgressWithServer();
+        await syncAccountStores();
       }
     });
   }, []);

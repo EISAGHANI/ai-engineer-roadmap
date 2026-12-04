@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import { syncAccountStores } from "./account-sync";
 import { useProgress } from "./progress";
 
 export interface ClientUser {
@@ -67,6 +68,7 @@ export const useAuth = create<AuthState>()((set) => ({
           prereqs: data.progress.prereqs ?? {},
         });
       }
+      void syncAccountStores();
       return { ok: true };
     } catch {
       return { ok: false, error: "Network error while signing in." };
@@ -103,6 +105,7 @@ export const useAuth = create<AuthState>()((set) => ({
           prereqs: data.progress.prereqs ?? {},
         });
       }
+      void syncAccountStores();
       return { ok: true };
     } catch {
       return { ok: false, error: "Network error while creating account." };

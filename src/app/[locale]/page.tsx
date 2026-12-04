@@ -3,10 +3,12 @@ import Link from "next/link";
 import { ArrowRight, Hammer, ListChecks, Ruler } from "lucide-react";
 import { DotGrid } from "@/components/roadmap/DotGrid";
 import { AreaGrid } from "@/components/roadmap/AreaGrid";
+import { ContinueButton } from "@/components/roadmap/ContinueButton";
 import { buttonClass } from "@/components/ui/Button";
 import { getContent } from "@/content/localized";
 import { getMessages, isLocale, type Locale } from "@/i18n";
 import { pageMetadata } from "@/i18n/metadata";
+import { continueItems } from "@/lib/continue-items";
 import { SITE } from "@/lib/site";
 
 type Params = { params: Promise<{ locale: string }> };
@@ -58,6 +60,7 @@ export default async function HomePage({ params }: Params) {
             <Link href={content.href("/llm")} className={buttonClass("secondary", "lg")}>
               {t.home.jumpLlm}
             </Link>
+            <ContinueButton items={continueItems(content)} />
           </div>
         </div>
         <div className="justify-self-center lg:justify-self-end">

@@ -178,7 +178,7 @@ export function AccountCard() {
           </form>
 
           {error && (
-            <p className="mt-3 text-sm text-danger" role="alert">
+            <p className="mt-3 text-sm text-bad" role="alert">
               {error}
             </p>
           )}

@@ -92,6 +92,15 @@ await sql`
 `;
 
 await sql`
+  CREATE TABLE IF NOT EXISTS build_step_progress (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    step_key TEXT NOT NULL,
+    done_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_id, step_key)
+  )
+`;
+
+await sql`
   CREATE TABLE IF NOT EXISTS quiz_sets (
     id BIGSERIAL PRIMARY KEY,
     concept_id TEXT NOT NULL,
