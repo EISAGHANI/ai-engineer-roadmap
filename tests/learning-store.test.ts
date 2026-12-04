@@ -93,3 +93,13 @@ describe("backfillActivity", () => {
     expect(backfillActivity({ "llm-01": iso, "llm-02": iso }, ["2026-11-01"])).toEqual(["2026-11-01", "2026-11-03"]);
   });
 });
+
+describe("signing out (learning)", () => {
+  it("clearLocal empties quiz, activity, placement and pending without queuing a clear", () => {
+    useLearning.setState(empty);
+    useLearning.getState().recordQuiz("llm-03", 5, 5);
+    useLearning.getState().setPlacement({ at: "2026-11-01T00:00:00.000Z", perArea: { llm: 2 } });
+    useLearning.getState().clearLocal();
+    expect(useLearning.getState()).toMatchObject({ quiz: {}, activity: [], placement: null, pending: [] });
+  });
+});

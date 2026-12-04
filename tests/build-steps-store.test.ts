@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getContent } from "@/content/localized";
 import { buildConceptView } from "@/lib/views";
-import { sanitizeBuildSteps, stepKey, useBuildSteps } from "@/lib/build-steps-store";
+import { migrateBuildSteps, sanitizeBuildSteps, stepKey, useBuildSteps } from "@/lib/build-steps-store";
 
 describe("stepKey", () => {
   it("produces stable colon-delimited keys for every step group", () => {
@@ -215,5 +215,38 @@ describe("useBuildSteps sync", () => {
     await useBuildSteps.getState().syncWithServer();
     expect(useBuildSteps.getState().done).toEqual({ "llm-12:impl:0": true });
     expect(useBuildSteps.getState().pending).toHaveLength(1);
+  });
+});
+
+describe("legacy build-steps data", () => {
+  it("migrates a pre-sync {done} blob so its ticks are replayed onto the account", () => {
+    const migrated = migrateBuildSteps({ done: { "llm-11:impl:0": true, "llm-12:test:1": true } }, 0);
+    expect(migrated.done).toEqual({ "llm-11:impl:0": true, "llm-12:test:1": true });
+    expect(migrated.pending.map((o) => ("key" in o ? o.key : o.kind)).sort()).toEqual(["llm-11:impl:0", "llm-12:test:1"]);
+  });
+
+  it("keeps legacy ticks after syncing against an empty server", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: RequestInit) =>
+        !init?.method
+          ? new Response(JSON.stringify({ keys: [], synced: true }))
+          : new Response(JSON.stringify({ ok: true, synced: true })),
+      ),
+    );
+    useBuildSteps.setState(migrateBuildSteps({ done: { "llm-11:impl:0": true } }, 0));
+    await useBuildSteps.getState().syncWithServer();
+    expect(useBuildSteps.getState().done).toEqual({ "llm-11:impl:0": true });
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("signing out", () => {
+  it("clearLocal empties checkmarks and pending without queuing a server clear", () => {
+    useBuildSteps.setState({ done: { "llm-11:impl:0": true }, pending: [] });
+    useBuildSteps.getState().toggleStep("llm-12:impl:0");
+    useBuildSteps.getState().clearLocal();
+    expect(useBuildSteps.getState().done).toEqual({});
+    expect(useBuildSteps.getState().pending).toEqual([]);
   });
 });

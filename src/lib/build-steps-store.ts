@@ -23,6 +23,8 @@ export interface BuildStepsState {
   syncWithServer: () => Promise<void>;
   /** Send unsent changes; no-op when signed out. */
   flushPending: () => Promise<void>;
+  /** Forget this browser's copy on sign-out (the account keeps its data). */
+  clearLocal: () => void;
 }
 
 /** Keep only well-formed entries ("<conceptId>:<group>:<index>" -> true) from untrusted JSON. */
@@ -33,6 +35,20 @@ export function sanitizeBuildSteps(value: unknown): Record<string, boolean> {
     if (v === true && /^[a-z0-9-]+:(setup|impl|test|commit):\d+$/.test(k)) done[k] = true;
   }
   return done;
+}
+
+/**
+ * Data saved before checkmarks synced had only `done` (version 0). Queue every tick as a pending
+ * change so the first sync adds them to the account instead of replacing them with an empty server copy.
+ */
+export function migrateBuildSteps(persisted: unknown, version: number): { done: Record<string, boolean>; pending: PendingOp<true>[] } {
+  const state = (persisted ?? {}) as { done?: unknown; pending?: PendingOp<true>[] };
+  const done = sanitizeBuildSteps(state.done);
+  if (version >= 1) return { done, pending: Array.isArray(state.pending) ? state.pending : [] };
+  return {
+    done,
+    pending: Object.keys(done).map((key): PendingOp<true> => ({ id: newOpId(), kind: "set", key, value: true })),
+  };
 }
 
 /** Build a stable persistence key for one Build-a-Project checklist item. */
@@ -137,12 +153,18 @@ export const useBuildSteps: UseBoundStore<StoreApi<BuildStepsState>> & {
           }
         },
         flushPending: () => sender.flushPending(),
+        clearLocal: () => {
+          sender.setSignedIn(false);
+          set({ done: {}, pending: [] });
+        },
       };
     },
     {
       name: "aier-build-steps-v1",
       storage: createJSONStorage(() => safeStorage),
       partialize: (s) => ({ done: s.done, pending: s.pending }),
+      version: 1,
+      migrate: (persisted, version) => migrateBuildSteps(persisted, version) as unknown as BuildStepsState,
       // Rehydrated after mount (SettingsEffect, ConceptBuildProject) so SSR and first client render match.
       skipHydration: true,
     },

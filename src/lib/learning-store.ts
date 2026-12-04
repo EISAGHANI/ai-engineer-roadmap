@@ -22,6 +22,8 @@ export interface LearningState extends LearningData {
   replaceAll: (data: unknown) => void;
   exportData: () => LearningData;
   syncWithServer: () => Promise<void>;
+  /** Forget this browser's copy on sign-out (the account keeps its data). */
+  clearLocal: () => void;
 }
 
 const API = "/api/learning";
@@ -124,6 +126,10 @@ export const useLearning: UseBoundStore<StoreApi<LearningState>> & {
         exportData: () => {
           const { quiz, activity, placement } = get();
           return { quiz, activity, placement };
+        },
+        clearLocal: () => {
+          sender.setSignedIn(false);
+          set({ quiz: {}, activity: [], placement: null, pending: [] });
         },
         syncWithServer: async () => {
           try {

@@ -27,25 +27,34 @@ export function createOpSender<T>(api: string, getPending: () => PendingOp<T>[],
     }
   }
 
+  function schedule(delay = 300) {
+    if (!signedIn) return;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => void flushPending(), delay);
+  }
+
   async function flushPending(): Promise<void> {
     if (!signedIn || flushing || getPending().length === 0) return;
     flushing = true;
+    let failed = false;
     try {
-      removeConfirmed(new Set(await flush(getPending(), send)));
+      const batch = getPending();
+      const confirmed = await flush(batch, send);
+      failed = confirmed.length < batch.length;
+      removeConfirmed(new Set(confirmed));
     } finally {
       flushing = false;
     }
+    // Changes queued while this flush ran, or that failed, go out on their own (failures after a pause).
+    if (getPending().length > 0) schedule(failed ? 10_000 : 300);
   }
 
   return {
     setSignedIn: (value: boolean) => {
       signedIn = value;
+      if (!value && timer) clearTimeout(timer);
     },
     flushPending,
-    schedule: () => {
-      if (!signedIn) return;
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(() => void flushPending(), 300);
-    },
+    schedule: () => schedule(),
   };
 }

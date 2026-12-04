@@ -2,6 +2,8 @@
 
 import { create } from "zustand";
 import { syncAccountStores } from "./account-sync";
+import { useBuildSteps } from "./build-steps-store";
+import { useLearning } from "./learning-store";
 import { useProgress } from "./progress";
 
 export interface ClientUser {
@@ -124,5 +126,7 @@ export const useAuth = create<AuthState>()((set) => ({
     }
     set({ user: null, loading: false });
     useProgress.setState({ used: {}, prereqs: {} });
+    useBuildSteps.getState().clearLocal();
+    useLearning.getState().clearLocal();
   },
 }));
