@@ -17,6 +17,7 @@ const VALID_SHIKI_LANGS = new Set([
   "json",
   "markdown",
   "dockerfile",
+  "nginx",
   "text",
 ]);
 
