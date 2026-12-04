@@ -172,4 +172,18 @@ describe("build-a-project content", () => {
     expect(buildProjects.agents).toBe(project);
     assertValidAreaProject("agents", project!);
   });
+
+  it("validates the evals EvalHarness project across concepts 11-20", () => {
+    const project = getBuildProject("evals");
+    expect(project).toBeDefined();
+    expect(buildProjects.evals).toBe(project);
+    assertValidAreaProject("evals", project!);
+  });
+
+  it("validates the system-design ModelGate project across concepts 11-20", () => {
+    const project = getBuildProject("system-design");
+    expect(project).toBeDefined();
+    expect(buildProjects["system-design"]).toBe(project);
+    assertValidAreaProject("system-design", project!);
+  });
 });
