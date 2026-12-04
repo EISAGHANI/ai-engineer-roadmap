@@ -1,8 +1,10 @@
 "use client";
 
-import { create } from "zustand";
+import { create, type StoreApi, type UseBoundStore } from "zustand";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
-import { applyOps, enqueue, flush, newOpId, type PendingOp } from "./pending-sync";
+import { useLearning } from "./learning-store";
+import { createOpSender } from "./op-sender";
+import { applyOps, enqueue, newOpId, type PendingOp } from "./pending-sync";
 
 export type BuildStepGroup = "setup" | "impl" | "test" | "commit";
 
@@ -66,40 +68,21 @@ const safeStorage: StateStorage = {
 };
 
 const API = "/api/build-steps";
-let signedIn = false;
-let flushing = false;
-let flushTimer: ReturnType<typeof setTimeout> | null = null;
+const sender: ReturnType<typeof createOpSender<true>> = createOpSender<true>(
+  API,
+  (): PendingOp<true>[] => useBuildSteps.getState().pending,
+  (ids: Set<string>): void =>
+    useBuildSteps.setState((s: BuildStepsState) => ({ pending: s.pending.filter((op) => !ids.has(op.id)) })),
+);
 
-function scheduleFlush() {
-  if (!signedIn) return;
-  if (flushTimer) clearTimeout(flushTimer);
-  flushTimer = setTimeout(() => void useBuildSteps.getState().flushPending(), 300);
-}
-
-async function sendOp(op: PendingOp<true>): Promise<boolean> {
-  try {
-    const res = await fetch(API, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ op }),
-    });
-    // A change the server rejects as invalid would block the queue forever: drop it.
-    if (res.status === 400) return true;
-    if (!res.ok) return false;
-    const data = (await res.json()) as { synced?: boolean };
-    if (!data.synced) signedIn = false;
-    return Boolean(data.synced);
-  } catch {
-    return false;
-  }
-}
-
-export const useBuildSteps = create<BuildStepsState>()(
+export const useBuildSteps: UseBoundStore<StoreApi<BuildStepsState>> & {
+  persist: { hasHydrated: () => boolean; rehydrate: () => Promise<void> | void };
+} = create<BuildStepsState>()(
   persist(
     (set, get) => {
       const push = (...ops: PendingOp<true>[]) => {
         set((s) => ({ pending: ops.reduce((q, op) => enqueue(q, op), s.pending) }));
-        scheduleFlush();
+        sender.schedule();
       };
       return {
         done: {},
@@ -113,6 +96,7 @@ export const useBuildSteps = create<BuildStepsState>()(
             return { done };
           });
           push(wasDone ? { id: newOpId(), kind: "delete", key } : { id: newOpId(), kind: "set", key, value: true });
+          if (!wasDone) useLearning.getState().recordActivity();
         },
         resetConcept: (conceptIdOrPrefix) => {
           const prefix = conceptIdOrPrefix.endsWith(":") ? conceptIdOrPrefix : `${conceptIdOrPrefix}:`;
@@ -143,8 +127,8 @@ export const useBuildSteps = create<BuildStepsState>()(
             const res = await fetch(API, { cache: "no-store" });
             if (!res.ok) return;
             const data = (await res.json()) as { keys?: string[]; synced?: boolean };
-            signedIn = Boolean(data.synced);
-            if (!signedIn) return;
+            sender.setSignedIn(Boolean(data.synced));
+            if (!data.synced) return;
             const server = Object.fromEntries((data.keys ?? []).map((k) => [k, true as const]));
             set((s) => ({ done: applyOps<true>(server, s.pending) }));
             await get().flushPending();
@@ -152,16 +136,7 @@ export const useBuildSteps = create<BuildStepsState>()(
             // Offline: keep local state; pending changes are sent next time.
           }
         },
-        flushPending: async () => {
-          if (!signedIn || flushing || get().pending.length === 0) return;
-          flushing = true;
-          try {
-            const confirmed = new Set(await flush(get().pending, sendOp));
-            set((s) => ({ pending: s.pending.filter((op) => !confirmed.has(op.id)) }));
-          } finally {
-            flushing = false;
-          }
-        },
+        flushPending: () => sender.flushPending(),
       };
     },
     {

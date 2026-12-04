@@ -101,6 +101,32 @@ await sql`
 `;
 
 await sql`
+  CREATE TABLE IF NOT EXISTS quiz_results (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    concept_id TEXT NOT NULL,
+    record JSONB NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_id, concept_id)
+  )
+`;
+
+await sql`
+  CREATE TABLE IF NOT EXISTS activity_days (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    day DATE NOT NULL,
+    PRIMARY KEY (user_id, day)
+  )
+`;
+
+await sql`
+  CREATE TABLE IF NOT EXISTS user_placement (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    data JSONB NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )
+`;
+
+await sql`
   CREATE TABLE IF NOT EXISTS quiz_sets (
     id BIGSERIAL PRIMARY KEY,
     concept_id TEXT NOT NULL,

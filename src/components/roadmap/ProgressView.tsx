@@ -2,13 +2,15 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Download, Upload, Trash2, Flame } from "lucide-react";
+import { Download, Upload, Trash2, CalendarCheck } from "lucide-react";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import { Button } from "@/components/ui/Button";
 import { AccountCard } from "@/components/auth/AccountCard";
 import { MyProjects, type MyProjectsArea } from "./MyProjects";
-import { useProgress, useHydrated, countUsed, streakDays } from "@/lib/progress";
+import { useProgress, useHydrated, countUsed } from "@/lib/progress";
+import { localDay, WEEKLY_GOAL, weekProgress, weeksInARow } from "@/lib/weekly-goal";
 import { useBuildSteps } from "@/lib/build-steps-store";
+import { useLearning } from "@/lib/learning-store";
 import { areaVar, pad2, cn } from "@/lib/utils";
 import type { Prerequisite } from "@/content/schema";
 import { useLocalePath, useT } from "@/i18n/client";
@@ -45,11 +47,19 @@ export function ProgressView({ areas, prerequisites, projectAreas }: ProgressVie
   }, []);
 
   const total = hydrated ? countUsed(used) : 0;
-  const streak = hydrated ? streakDays(used) : 0;
+  const activity = useLearning((s) => s.activity);
+  const today = localDay();
+  const week = hydrated ? weekProgress(activity, today) : { days: Array<boolean>(7).fill(false), count: 0, met: false };
+  const inARow = hydrated ? weeksInARow(activity, today) : 0;
+  const todayIndex = (new Date().getDay() + 6) % 7;
   const prereqDone = prerequisites.filter((p) => hydrated && prereqs[p.id]).length;
 
   function download() {
-    const data = { ...JSON.parse(exportJson()), buildSteps: useBuildSteps.getState().done };
+    const data = {
+      ...JSON.parse(exportJson()),
+      buildSteps: useBuildSteps.getState().done,
+      learning: useLearning.getState().exportData(),
+    };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -66,8 +76,9 @@ export function ProgressView({ areas, prerequisites, projectAreas }: ProgressVie
     const r = importJson(text);
     if (r.ok) {
       // Older exports have no buildSteps: keep the current checkmarks in that case.
-      const buildSteps = (JSON.parse(text) as { buildSteps?: unknown }).buildSteps;
+      const { buildSteps, learning } = JSON.parse(text) as { buildSteps?: unknown; learning?: unknown };
       if (buildSteps !== undefined) useBuildSteps.getState().replaceAll(buildSteps);
+      if (learning !== undefined) useLearning.getState().replaceAll(learning);
     }
     setMessage(r.ok ? t.progress.imported(r.count) : t.progress.importFailed);
     e.target.value = "";
@@ -86,7 +97,28 @@ export function ProgressView({ areas, prerequisites, projectAreas }: ProgressVie
 
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
         <Stat label={t.progress.conceptsUsed} value={`${total} / 160`} />
-        <Stat label={t.progress.streak} value={`${streak}`} icon={<Flame className="h-5 w-5 text-warn" aria-hidden="true" />} />
+        <div className="rounded-card border border-border bg-surface p-5">
+          <div className="flex items-center gap-2 text-sm text-muted" title={t.progress.weeklyHint}>
+            <CalendarCheck className={cn("h-5 w-5", week.met ? "text-good" : "text-warn")} aria-hidden="true" />
+            {t.progress.weekly}
+          </div>
+          <div className="mt-1 font-mono text-3xl">{t.progress.weeklyValue(week.count, WEEKLY_GOAL)}</div>
+          <ol className="mt-2 flex gap-1.5" aria-label={t.progress.weeklyHint}>
+            {week.days.map((active, i) => (
+              <li
+                key={i}
+                title={t.progress.weekdays[i]}
+                aria-label={t.progress.activeDay(t.progress.weekdays[i], active)}
+                className={cn(
+                  "h-3 w-3 rounded-full",
+                  active ? "bg-good" : "border border-muted/50",
+                  hydrated && i === todayIndex && "ring-2 ring-accent/70",
+                )}
+              />
+            ))}
+          </ol>
+          <p className="mt-2 text-xs text-muted">{t.progress.weeksInARow(inARow)}</p>
+        </div>
         <Stat label={t.progress.prerequisites} value={`${prereqDone} / ${prerequisites.length}`} />
       </div>
 
@@ -104,6 +136,7 @@ export function ProgressView({ areas, prerequisites, projectAreas }: ProgressVie
             if (window.confirm(t.progress.resetConfirm)) {
               reset();
               useBuildSteps.getState().resetAll();
+              useLearning.getState().resetAll();
               setMessage(t.progress.resetDone);
             }
           }}

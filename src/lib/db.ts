@@ -1,6 +1,9 @@
 import { neon } from "@neondatabase/serverless";
 import type { AreaId, Quiz, QuizQuestion } from "@/content/schema";
+import type { LearningData, LearningValue, Placement } from "./learning-data";
+import type { PendingOp } from "./pending-sync";
 import type { ProjectStatus, UserBuildProject } from "./project-repo";
+import type { QuizRecord } from "./review";
 
 export interface ProgressSnapshot {
   used: Record<string, string>;
@@ -81,6 +84,29 @@ export async function ensureProgressTables(): Promise<void> {
           step_key TEXT NOT NULL,
           done_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
           PRIMARY KEY (user_id, step_key)
+        )
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS quiz_results (
+          user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          concept_id TEXT NOT NULL,
+          record JSONB NOT NULL,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          PRIMARY KEY (user_id, concept_id)
+        )
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS activity_days (
+          user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          day DATE NOT NULL,
+          PRIMARY KEY (user_id, day)
+        )
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS user_placement (
+          user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
       `;
       await sql`
@@ -432,4 +458,59 @@ export async function setBuildStep(userId: string, key: string, value: boolean):
 export async function clearBuildSteps(userId: string): Promise<void> {
   await ensureProgressTables();
   await getSql()`DELETE FROM build_step_progress WHERE user_id = ${userId}`;
+}
+
+export async function getLearning(userId: string): Promise<LearningData> {
+  await ensureProgressTables();
+  const sql = getSql();
+  const [quizRows, dayRows, placementRows] = (await Promise.all([
+    sql`SELECT concept_id, record FROM quiz_results WHERE user_id = ${userId}`,
+    sql`SELECT to_char(day, 'YYYY-MM-DD') AS day FROM activity_days WHERE user_id = ${userId} ORDER BY day`,
+    sql`SELECT data FROM user_placement WHERE user_id = ${userId}`,
+  ])) as [Array<{ concept_id: string; record: QuizRecord }>, Array<{ day: string }>, Array<{ data: Placement }>];
+  return {
+    quiz: Object.fromEntries(quizRows.map((r) => [r.concept_id, r.record])),
+    activity: dayRows.map((r) => r.day),
+    placement: placementRows[0]?.data ?? null,
+  };
+}
+
+/** Apply one validated change from the learning store ("quiz:<id>", "day:<date>", "placement", or clear). */
+export async function applyLearningOp(userId: string, op: PendingOp<LearningValue>): Promise<void> {
+  await ensureProgressTables();
+  const sql = getSql();
+  if (op.kind === "clear") {
+    await Promise.all([
+      sql`DELETE FROM quiz_results WHERE user_id = ${userId}`,
+      sql`DELETE FROM activity_days WHERE user_id = ${userId}`,
+      sql`DELETE FROM user_placement WHERE user_id = ${userId}`,
+    ]);
+    return;
+  }
+  const [prefix, rest] = op.key.includes(":") ? [op.key.slice(0, op.key.indexOf(":")), op.key.slice(op.key.indexOf(":") + 1)] : [op.key, ""];
+  if (prefix === "quiz") {
+    if (op.kind === "set") {
+      await sql`
+        INSERT INTO quiz_results (user_id, concept_id, record) VALUES (${userId}, ${rest}, ${JSON.stringify(op.value)}::jsonb)
+        ON CONFLICT (user_id, concept_id) DO UPDATE SET record = EXCLUDED.record, updated_at = NOW()
+      `;
+    } else {
+      await sql`DELETE FROM quiz_results WHERE user_id = ${userId} AND concept_id = ${rest}`;
+    }
+  } else if (prefix === "day") {
+    if (op.kind === "set") {
+      await sql`INSERT INTO activity_days (user_id, day) VALUES (${userId}, ${rest}::date) ON CONFLICT DO NOTHING`;
+    } else {
+      await sql`DELETE FROM activity_days WHERE user_id = ${userId} AND day = ${rest}::date`;
+    }
+  } else if (prefix === "placement") {
+    if (op.kind === "set") {
+      await sql`
+        INSERT INTO user_placement (user_id, data) VALUES (${userId}, ${JSON.stringify(op.value)}::jsonb)
+        ON CONFLICT (user_id) DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()
+      `;
+    } else {
+      await sql`DELETE FROM user_placement WHERE user_id = ${userId}`;
+    }
+  }
 }
