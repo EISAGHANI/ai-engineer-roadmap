@@ -158,4 +158,18 @@ describe("build-a-project content", () => {
     expect(project.stages[1]).toBeUndefined();
     expect(project.stages[10]).toBeUndefined();
   });
+
+  it("validates the rag DocuAsk project across concepts 11-20", () => {
+    const project = getBuildProject("rag");
+    expect(project).toBeDefined();
+    expect(buildProjects.rag).toBe(project);
+    assertValidAreaProject("rag", project!);
+  });
+
+  it("validates the agents ResearchDesk project across concepts 11-20", () => {
+    const project = getBuildProject("agents");
+    expect(project).toBeDefined();
+    expect(buildProjects.agents).toBe(project);
+    assertValidAreaProject("agents", project!);
+  });
 });

@@ -1,5 +1,7 @@
 import type { AreaId } from "@/content/schema";
+import agents from "./agents";
 import llm from "./llm";
+import rag from "./rag";
 import type { AreaBuildProject } from "./types";
 
 export type {
@@ -11,6 +13,8 @@ export type {
 
 export const buildProjects: Partial<Record<AreaId, AreaBuildProject>> = {
   llm,
+  rag,
+  agents,
 };
 
 export function getBuildProject(area: AreaId): AreaBuildProject | undefined {
