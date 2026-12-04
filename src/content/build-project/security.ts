@@ -1,4 +1,5 @@
 import type { AreaBuildProject } from "./types";
+import { pytestConfigCode, pytestConfigInstruction } from "./shared";
 
 /**
  * Security, concepts 11-20: "ShieldAgent", a security-hardened workspace AI
@@ -64,13 +65,14 @@ const security: AreaBuildProject = {
     {
       title: "Install security, settings, CLI, and test dependencies",
       instruction:
-        "Add `openai`, `pydantic`, `pydantic-settings`, `cryptography`, `typer`, `rich`, and `python-dotenv`, plus `pytest` as a dev dependency.",
+        "Add `openai`, `pydantic`, `pydantic-settings`, `cryptography`, `typer`, `rich`, and `python-dotenv`, plus `pytest` as a dev dependency." + pytestConfigInstruction,
       why: "Installing settings validation, cryptographic primitives, and `pytest` upfront prepares every defense layer from secrets to audit chains.",
       code: [
         {
           lang: "bash",
           source: `uv add openai pydantic pydantic-settings cryptography typer rich python-dotenv\nuv add --dev pytest`,
         },
+        pytestConfigCode,
       ],
     },
     {

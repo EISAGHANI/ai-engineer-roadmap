@@ -1,4 +1,5 @@
 import type { AreaBuildProject } from "./types";
+import { pytestConfigCode, pytestConfigInstruction } from "./shared";
 
 /**
  * Evals, concepts 11-20: "EvalHarness", an evaluation, tracing, and
@@ -62,13 +63,14 @@ const evals: AreaBuildProject = {
     {
       title: "Install evaluation, observability, and test dependencies",
       instruction:
-        "Install `openai`, `pydantic`, `langfuse`, `opentelemetry-sdk`, `typer`, `rich`, and `python-dotenv`, plus `pytest` as a dev dependency.",
+        "Install `openai`, `pydantic`, `langfuse`, `opentelemetry-sdk`, `typer`, `rich`, and `python-dotenv`, plus `pytest` as a dev dependency." + pytestConfigInstruction,
       why: "Locking both SDKs and `pytest` upfront keeps every stage—from deterministic CI gates to OpenTelemetry GenAI spans—reproducible.",
       code: [
         {
           lang: "bash",
           source: `uv add openai pydantic langfuse opentelemetry-sdk typer rich python-dotenv\nuv add --dev pytest`,
         },
+        pytestConfigCode,
       ],
     },
     {
@@ -457,15 +459,16 @@ on:
 jobs:
   evals:
     runs-on: ubuntu-latest
+    # Step "if:" conditions cannot read secrets directly, so expose it as a job env var.
+    env:
+      OPENAI_API_KEY: \${{ secrets.OPENAI_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - run: uv sync
       - run: uv run pytest -q
       - name: Run live golden gate
-        if: \${{ secrets.OPENAI_API_KEY != '' }}
-        env:
-          OPENAI_API_KEY: \${{ secrets.OPENAI_API_KEY }}
+        if: env.OPENAI_API_KEY != ''
         run: uv run evalharness ci-gate --min-pass-rate 0.85 --min-faithfulness 0.80`,
             },
           ],

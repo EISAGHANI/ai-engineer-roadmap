@@ -1,4 +1,5 @@
 import type { AreaBuildProject } from "./types";
+import { pytestConfigCode, pytestConfigInstruction } from "./shared";
 
 /**
  * LLM Fundamentals, concepts 11-20: "DocExtract", a CLI + Python library that turns
@@ -42,19 +43,22 @@ const llm: AreaBuildProject = {
     },
     {
       title: "Add the dependencies",
-      instruction: "Add the runtime libraries and the test runner. uv writes them into `pyproject.toml` and pins exact versions in `uv.lock`.",
+      instruction: "Add the runtime libraries and the test runner. uv writes them into `pyproject.toml` and pins exact versions in `uv.lock`." + pytestConfigInstruction,
       why: "`openai` talks to the model, `pydantic` describes and validates the data we want back, `typer` + `rich` give us a clean CLI, and `python-dotenv` loads secrets from a local file. `pytest` is a dev-only dependency: it is needed to work on the project, not to run it.",
-      code: [{ lang: "bash", source: `uv add openai pydantic python-dotenv typer rich\nuv add --dev pytest` }],
+      code: [{ lang: "bash", source: `uv add openai pydantic python-dotenv typer rich\nuv add --dev pytest` }, pytestConfigCode],
     },
     {
       title: "Keep the API key out of the code",
       instruction:
-        "Create a `.env` file with your real key and a `.env.example` file with placeholder values. Then append `.env` to the `.gitignore` that uv created.",
-      why: "A key committed to Git is leaked forever, even if you delete it in the next commit, and bots scan GitHub for keys within minutes. `.env` stays on your machine; `.env.example` is committed so anyone cloning the repo knows which variables to set.",
+        "Create a `.env` file with your real key and a `.env.example` file with placeholder values. Then append `.env` to the `.gitignore` that uv created, together with the model and training outputs you will generate in concepts 17–19.",
+      why: "A key committed to Git is leaked forever, even if you delete it in the next commit, and bots scan GitHub for keys within minutes. `.env` stays on your machine; `.env.example` is committed so anyone cloning the repo knows which variables to set. The fine-tuning concepts later write multi-gigabyte model files (`merged/`, `*.gguf`) into this folder, and GitHub rejects any file over 100 MB, so they are ignored from day one.",
       code: [
         { lang: "bash", file: ".env", source: `OPENAI_API_KEY=sk-your-real-key\nDOCEXTRACT_MODEL=gpt-4.1-mini` },
         { lang: "bash", file: ".env.example", source: `OPENAI_API_KEY=sk-...\nDOCEXTRACT_MODEL=gpt-4.1-mini` },
-        { lang: "bash", source: `echo ".env" >> .gitignore` },
+        {
+          lang: "bash",
+          source: `echo ".env" >> .gitignore\n# Large model and training outputs from concepts 17-19\necho "*.gguf" >> .gitignore\necho "merged/" >> .gitignore\necho "artifacts/" >> .gitignore\necho "llama.cpp/" >> .gitignore\necho "student_train.jsonl" >> .gitignore`,
+        },
       ],
     },
     {
@@ -340,7 +344,8 @@ def test_extractor_requests_the_invoice_schema(fake_client_factory, valid_invoic
     assert invoice.vendor_name == "ACME"
     call = client.responses.calls[0]
     assert call["text_format"] is Invoice
-    assert call["input"][-1]["content"] == "some invoice text"
+    # "in", not "==": from concept 12 the document is wrapped in <document> tags.
+    assert "some invoice text" in call["input"][-1]["content"]
 
 
 def test_refusal_raises(fake_client_factory):

@@ -1,4 +1,5 @@
 import type { AreaBuildProject } from "./types";
+import { pytestConfigCode, pytestConfigInstruction } from "./shared";
 
 /**
  * RAG, concepts 11-20: "DocuAsk", a local-first hybrid BM25 + vector RAG engine
@@ -64,13 +65,14 @@ const rag: AreaBuildProject = {
     {
       title: "Add runtime and test dependencies",
       instruction:
-        "Install the retrieval, parsing, graph, and CLI dependencies, plus `pytest` as a dev dependency.",
+        "Install the retrieval, parsing, graph, and CLI dependencies, plus `pytest` as a dev dependency." + pytestConfigInstruction,
       why: "`rank-bm25` and `numpy` give us a fast, inspectable hybrid index right inside Python—no Docker or external vector database needed to learn the retrieval mechanics. `pypdf` and `networkx` power document parsing and GraphRAG later, while `pytest` stays isolated in dev dependencies.",
       code: [
         {
           lang: "bash",
           source: `uv add openai pydantic rank-bm25 numpy pypdf networkx typer rich python-dotenv\nuv add --dev pytest`,
         },
+        pytestConfigCode,
       ],
     },
     {

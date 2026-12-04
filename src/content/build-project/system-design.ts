@@ -1,4 +1,5 @@
 import type { AreaBuildProject } from "./types";
+import { pytestConfigCode, pytestConfigInstruction } from "./shared";
 
 /**
  * System Design, concepts 11-20: "ModelGate", a high-efficiency multi-tenant AI
@@ -65,13 +66,14 @@ const systemDesign: AreaBuildProject = {
     {
       title: "Install FastAPI gateway, token, and testing dependencies",
       instruction:
-        "Add `fastapi`, `uvicorn`, `openai`, `pydantic`, `httpx`, `tiktoken`, `typer`, `rich`, and `python-dotenv`, plus `pytest` as a dev dependency.",
+        "Add `fastapi`, `uvicorn`, `openai`, `pydantic`, `httpx`, `tiktoken`, `typer`, `rich`, and `python-dotenv`, plus `pytest` as a dev dependency." + pytestConfigInstruction,
       why: "Installing the web framework, HTTP client, tokenizer, and `TestClient` transport (`httpx`) upfront avoids mid-project dependency churn.",
       code: [
         {
           lang: "bash",
           source: `uv add fastapi uvicorn openai pydantic httpx tiktoken typer rich python-dotenv\nuv add --dev pytest`,
         },
+        pytestConfigCode,
       ],
     },
     {

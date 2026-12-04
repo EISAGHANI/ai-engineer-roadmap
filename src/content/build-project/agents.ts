@@ -1,4 +1,5 @@
 import type { AreaBuildProject } from "./types";
+import { pytestConfigCode, pytestConfigInstruction } from "./shared";
 
 /**
  * Agents, concepts 11-20: "ResearchDesk", a multi-agent research and report system
@@ -66,13 +67,14 @@ const agents: AreaBuildProject = {
     {
       title: "Install multi-agent, web, and testing dependencies",
       instruction:
-        "Add the runtime packages (`openai`, `pydantic`, `langgraph`, `openai-agents`, `fastapi`, `uvicorn`, `httpx`, `tiktoken`, `typer`, `rich`, `python-dotenv`) and `pytest` for development.",
+        "Add the runtime packages (`openai`, `pydantic`, `langgraph`, `openai-agents`, `fastapi`, `uvicorn`, `httpx`, `tiktoken`, `typer`, `rich`, `python-dotenv`) and `pytest` for development." + pytestConfigInstruction,
       why: "Agent frameworks evolve quickly; pinning them in `uv.lock` on day one guarantees every later stage (LangGraph, Agents SDK, FastAPI A2A) installs reproducibly.",
       code: [
         {
           lang: "bash",
           source: `uv add openai pydantic langgraph openai-agents fastapi uvicorn httpx tiktoken typer rich python-dotenv\nuv add --dev pytest`,
         },
+        pytestConfigCode,
       ],
     },
     {
@@ -525,7 +527,7 @@ async def run_live_orchestrator(topic: str, client: AsyncOpenAI | None = None) -
     async def plan_fn(t: str) -> list[SubTask]:
         resp = await client.responses.create(
             model=settings.model,
-            input=f"Return JSON list of 3 sub-angles for: {t}. Format: [{{\"id\":\"1\",\"angle\":\"...\"}}]",
+            input=f"Return JSON list of 3 sub-angles for: {t}. Format: [{{\\"id\\":\\"1\\",\\"angle\\":\\"...\\"}}]",
         )
         items = json.loads(resp.output_text)
         return [SubTask.model_validate(x) for x in items]
@@ -1901,7 +1903,7 @@ def test_guard_triggers_max_cost_usd():
 
 
 def test_guard_triggers_max_seconds():
-    ticks = iter([0.0, 1.0, 65.0])
+    ticks = iter([0.0, 1.0, 65.0, 65.0])
     guard = RunGuard(max_seconds=60.0, clock=lambda: next(ticks))
     _outputs, outcome = run_guarded_loop(
         lambda i: StepAction(done=False, output="ok", tool_name="search_kb", args={"i": i}),

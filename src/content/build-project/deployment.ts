@@ -1,4 +1,5 @@
 import type { AreaBuildProject } from "./types";
+import { pytestConfigCode, pytestConfigInstruction } from "./shared";
 
 /**
  * Deployment, concepts 11-20: "ShipRAG", a progressive-delivery FastAPI + Docker
@@ -65,13 +66,14 @@ const deployment: AreaBuildProject = {
     {
       title: "Install FastAPI, HTTP, YAML, Prometheus, and CLI dependencies",
       instruction:
-        "Add `fastapi`, `uvicorn`, `openai`, `pydantic`, `httpx`, `pyyaml`, `prometheus-client`, `typer`, `rich`, and `python-dotenv`, plus `pytest` as a dev dependency.",
+        "Add `fastapi`, `uvicorn`, `openai`, `pydantic`, `httpx`, `pyyaml`, `prometheus-client`, `typer`, `rich`, and `python-dotenv`, plus `pytest` as a dev dependency." + pytestConfigInstruction,
       why: "Installing the serving, telemetry, and test transport stack upfront ensures every deployment stage runs offline with `TestClient` and `MockTransport`.",
       code: [
         {
           lang: "bash",
           source: `uv add fastapi uvicorn openai pydantic httpx pyyaml prometheus-client typer rich python-dotenv\nuv add --dev pytest`,
         },
+        pytestConfigCode,
       ],
     },
     {

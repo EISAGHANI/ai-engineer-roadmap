@@ -1,4 +1,5 @@
 import type { AreaBuildProject } from "./types";
+import { pytestConfigCode, pytestConfigInstruction } from "./shared";
 
 /**
  * Backend, concepts 11-20: "PulseAPI", an async FastAPI production AI backend
@@ -67,13 +68,14 @@ const backend: AreaBuildProject = {
     {
       title: "Install async FastAPI, Redis, S3, and test dependencies",
       instruction:
-        "Add `fastapi`, `uvicorn`, `openai`, `pydantic`, `redis`, `boto3`, `httpx`, `typer`, `rich`, and `python-dotenv`, plus `pytest` and `fakeredis` as dev dependencies.",
+        "Add `fastapi`, `uvicorn`, `openai`, `pydantic`, `redis`, `boto3`, `httpx`, `typer`, `rich`, and `python-dotenv`, plus `pytest` and `fakeredis` as dev dependencies." + pytestConfigInstruction,
       why: "Using `fakeredis` in dev dependencies lets every Redis cache, queue, rate-limit, and idempotency test run in milliseconds without an external Redis server.",
       code: [
         {
           lang: "bash",
           source: `uv add fastapi uvicorn openai pydantic redis boto3 httpx typer rich python-dotenv\nuv add --dev pytest fakeredis`,
         },
+        pytestConfigCode,
       ],
     },
     {
