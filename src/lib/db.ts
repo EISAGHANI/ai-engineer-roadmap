@@ -1,5 +1,6 @@
 import { neon } from "@neondatabase/serverless";
-import type { Quiz, QuizQuestion } from "@/content/schema";
+import type { AreaId, Quiz, QuizQuestion } from "@/content/schema";
+import type { ProjectStatus, UserBuildProject } from "./project-repo";
 
 export interface ProgressSnapshot {
   used: Record<string, string>;
@@ -60,6 +61,18 @@ export async function ensureProgressTables(): Promise<void> {
           user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
           expires_at TIMESTAMPTZ NOT NULL,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS user_build_projects (
+          user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          area TEXT NOT NULL,
+          repo_url TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'in_progress' CHECK (status IN ('in_progress', 'completed')),
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          completed_at TIMESTAMPTZ,
+          PRIMARY KEY (user_id, area)
         )
       `;
       await sql`
@@ -321,4 +334,68 @@ export async function clearProgressInDb(profileId: string): Promise<void> {
     sql`DELETE FROM concept_progress WHERE profile_id = ${profileId}`,
     sql`DELETE FROM prereq_progress WHERE profile_id = ${profileId}`,
   ]);
+}
+
+type UserBuildProjectRow = {
+  area: string;
+  repo_url: string;
+  status: string;
+  created_at: Date | string;
+  updated_at: Date | string;
+  completed_at: Date | string | null;
+};
+
+const toIso = (v: Date | string) => (v instanceof Date ? v : new Date(v)).toISOString();
+
+function toUserBuildProject(row: UserBuildProjectRow): UserBuildProject {
+  return {
+    area: row.area as AreaId,
+    repoUrl: row.repo_url,
+    status: row.status as ProjectStatus,
+    createdAt: toIso(row.created_at),
+    updatedAt: toIso(row.updated_at),
+    completedAt: row.completed_at ? toIso(row.completed_at) : null,
+  };
+}
+
+export async function getUserBuildProjects(userId: string): Promise<UserBuildProject[]> {
+  await ensureProgressTables();
+  const sql = getSql();
+  const rows = (await sql`
+    SELECT area, repo_url, status, created_at, updated_at, completed_at
+    FROM user_build_projects
+    WHERE user_id = ${userId}
+    ORDER BY updated_at DESC
+  `) as UserBuildProjectRow[];
+  return rows.map(toUserBuildProject);
+}
+
+export async function upsertUserBuildProject(
+  userId: string,
+  area: AreaId,
+  repoUrl: string,
+  status: ProjectStatus,
+): Promise<UserBuildProject> {
+  await ensureProgressTables();
+  const sql = getSql();
+  // completed_at keeps the first completion time; going back to in_progress clears it.
+  const rows = (await sql`
+    INSERT INTO user_build_projects (user_id, area, repo_url, status, completed_at)
+    VALUES (${userId}, ${area}, ${repoUrl}, ${status}, CASE WHEN ${status}::text = 'completed' THEN NOW() END)
+    ON CONFLICT (user_id, area) DO UPDATE SET
+      repo_url = EXCLUDED.repo_url,
+      status = EXCLUDED.status,
+      updated_at = NOW(),
+      completed_at = CASE
+        WHEN EXCLUDED.status = 'completed' THEN COALESCE(user_build_projects.completed_at, NOW())
+      END
+    RETURNING area, repo_url, status, created_at, updated_at, completed_at
+  `) as UserBuildProjectRow[];
+  return toUserBuildProject(rows[0]!);
+}
+
+export async function deleteUserBuildProject(userId: string, area: AreaId): Promise<void> {
+  await ensureProgressTables();
+  const sql = getSql();
+  await sql`DELETE FROM user_build_projects WHERE user_id = ${userId} AND area = ${area}`;
 }

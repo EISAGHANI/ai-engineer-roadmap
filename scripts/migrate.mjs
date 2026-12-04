@@ -79,6 +79,19 @@ await sql`
 `;
 
 await sql`
+  CREATE TABLE IF NOT EXISTS user_build_projects (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    area TEXT NOT NULL,
+    repo_url TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'in_progress' CHECK (status IN ('in_progress', 'completed')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    completed_at TIMESTAMPTZ,
+    PRIMARY KEY (user_id, area)
+  )
+`;
+
+await sql`
   CREATE TABLE IF NOT EXISTS quiz_sets (
     id BIGSERIAL PRIMARY KEY,
     concept_id TEXT NOT NULL,
@@ -102,4 +115,4 @@ await sql`
 
 // Topic quizzes are seeded by the app itself (src/lib/quizzes.ts) the first time a quiz is
 // loaded, so every deployment gets the current question set without a manual step.
-console.log("Migration complete: progress, auth and quiz tables are ready. Quizzes are seeded by the app.");
+console.log("Migration complete: progress, auth, project and quiz tables are ready. Quizzes are seeded by the app.");

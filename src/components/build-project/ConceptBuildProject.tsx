@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { InlineText } from "@/components/ui/InlineText";
 import { ProgressBar } from "@/components/ui/ProgressRing";
+import { ProjectRepoCard } from "./ProjectRepoCard";
 
 export interface BuildProjectSibling {
   id: string;
@@ -423,6 +424,10 @@ export function ConceptBuildProject({
             {t.resetSteps}
           </Button>
         </div>
+
+        {!isFinale && (
+          <ProjectRepoCard area={concept.area} repo={project.repo} color={color} isFinale={false} />
+        )}
       </header>
 
       <nav
@@ -612,6 +617,8 @@ export function ConceptBuildProject({
               </li>
             ))}
           </ul>
+
+          <ProjectRepoCard area={concept.area} repo={project.repo} color={color} isFinale />
         </section>
       )}
     </section>

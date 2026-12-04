@@ -6,6 +6,7 @@ import { Download, Upload, Trash2, Flame } from "lucide-react";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import { Button } from "@/components/ui/Button";
 import { AccountCard } from "@/components/auth/AccountCard";
+import { MyProjects, type MyProjectsArea } from "./MyProjects";
 import { useProgress, useHydrated, countUsed, streakDays } from "@/lib/progress";
 import { useBuildSteps } from "@/lib/build-steps-store";
 import { areaVar, pad2, cn } from "@/lib/utils";
@@ -20,9 +21,10 @@ interface ProgressViewProps {
     concepts: Array<{ id: string; name: string; slug: string; number: number }>;
   }>;
   prerequisites: Prerequisite[];
+  projectAreas: MyProjectsArea[];
 }
 
-export function ProgressView({ areas, prerequisites }: ProgressViewProps) {
+export function ProgressView({ areas, prerequisites, projectAreas }: ProgressViewProps) {
   const t = useT();
   const lp = useLocalePath();
   const used = useProgress((s) => s.used);
@@ -79,6 +81,8 @@ export function ProgressView({ areas, prerequisites }: ProgressViewProps) {
       </p>
 
       <AccountCard />
+
+      <MyProjects areas={projectAreas} />
 
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
         <Stat label={t.progress.conceptsUsed} value={`${total} / 160`} />
