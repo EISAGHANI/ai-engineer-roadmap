@@ -123,7 +123,16 @@ export default async function ConceptPage({ params }: Params) {
       {buildProject && buildStage && (
         <ConceptBuildProject
           concept={{ id: c.id, area: c.area, number: c.number, name: c.name, slug: c.slug }}
-          project={buildProject}
+          project={{
+            area: buildProject.area,
+            name: buildProject.name,
+            repo: buildProject.repo,
+            pitch: buildProject.pitch,
+            stack: buildProject.stack,
+            prerequisites: buildProject.prerequisites,
+            setup: c.number === 11 ? buildProject.setup : undefined,
+            finale: c.number === 20 ? buildProject.finale : undefined,
+          }}
           stage={buildStage}
           siblings={buildSiblings}
           codeHtml={buildCode}

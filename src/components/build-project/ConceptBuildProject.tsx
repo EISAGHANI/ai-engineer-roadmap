@@ -36,6 +36,14 @@ export interface BuildProjectSibling {
   href: string;
 }
 
+export type BuildProjectProp = Pick<
+  AreaBuildProject,
+  "area" | "name" | "repo" | "pitch" | "stack" | "prerequisites"
+> & {
+  setup?: BuildStep[];
+  finale?: AreaBuildProject["finale"];
+};
+
 export interface ConceptBuildProjectProps {
   concept: {
     id: string;
@@ -44,7 +52,7 @@ export interface ConceptBuildProjectProps {
     name: string;
     slug: string;
   };
-  project: AreaBuildProject;
+  project: BuildProjectProp;
   stage: BuildStage;
   siblings: BuildProjectSibling[];
   codeHtml: Record<string, string | undefined>;
@@ -281,7 +289,7 @@ export function ConceptBuildProject({
 
   const allStepKeys = React.useMemo(() => {
     const keys: string[] = [];
-    if (isStart) {
+    if (isStart && project.setup) {
       project.setup.forEach((_, i) => keys.push(stepKey(concept.id, "setup", i)));
     }
     stage.steps.forEach((_, i) => keys.push(stepKey(concept.id, "impl", i)));
@@ -453,13 +461,15 @@ export function ConceptBuildProject({
       </nav>
 
       {isStart ? (
-        <section className="mt-8" aria-labelledby="bp-setup-heading">
-          <h3 id="bp-setup-heading" className="text-xl font-semibold">
-            {t.setupHeading(project.name)}
-          </h3>
-          <p className="mt-2 text-sm leading-relaxed text-muted">{t.setupIntro}</p>
-          {renderStepList("setup", project.setup)}
-        </section>
+        project.setup ? (
+          <section className="mt-8" aria-labelledby="bp-setup-heading">
+            <h3 id="bp-setup-heading" className="text-xl font-semibold">
+              {t.setupHeading(project.name)}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{t.setupIntro}</p>
+            {renderStepList("setup", project.setup)}
+          </section>
+        ) : null
       ) : (
         <aside className="mt-6 rounded-xl border border-border bg-surface-2 px-4 py-3.5 text-sm">
           {prevSibling && (
@@ -561,7 +571,7 @@ export function ConceptBuildProject({
         </div>
       )}
 
-      {isFinale && (
+      {isFinale && project.finale && (
         <section
           className="mt-8 rounded-xl border p-5 sm:p-6"
           style={{
