@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeGithubRepoUrl } from "@/lib/project-repo";
+import { normalizeGithubRepoUrl, repoFullName } from "@/lib/project-repo";
 
 describe("normalizeGithubRepoUrl", () => {
   it.each([
@@ -28,5 +28,15 @@ describe("normalizeGithubRepoUrl", () => {
     `https://github.com/me/${"x".repeat(300)}`,
   ])("rejects %s", (input) => {
     expect(normalizeGithubRepoUrl(input)).toBeNull();
+  });
+});
+
+describe("repoFullName", () => {
+  it("returns owner/repo for a normalized URL", () => {
+    expect(repoFullName("https://github.com/a/b")).toBe("a/b");
+    expect(repoFullName("github.com/me/repo.git")).toBe("me/repo");
+  });
+  it("returns null for anything else", () => {
+    expect(repoFullName("https://gitlab.com/a/b")).toBeNull();
   });
 });

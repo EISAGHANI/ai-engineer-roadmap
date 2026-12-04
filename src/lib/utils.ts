@@ -20,6 +20,12 @@ export function formatDate(iso: string, locale: "en" | "de" = "en") {
   return d.toLocaleDateString(locale === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
+/** "today", "yesterday", "3 days ago" (whole days, rounded down). */
+export function relativeDays(iso: string, locale: "en" | "de", now: Date = new Date()): string {
+  const days = Math.floor((now.getTime() - new Date(iso).getTime()) / 86_400_000);
+  return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-Math.max(0, days), "day");
+}
+
 /** Standard git add/commit/push snippet for one Build-a-Project stage. */
 export function buildCommitCommand(commit: string): string {
   return [

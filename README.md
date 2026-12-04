@@ -41,7 +41,8 @@ Useful scripts:
 
 ```
 src/
-  app/[locale]/        routes (English unprefixed, German under /de): /, /start, /[area], /[area]/[slug], /projects, /projects/[id], /portfolio, /progress, /about
+  app/[locale]/        routes (English unprefixed, German under /de): /, /start, /[area], /[area]/[slug], /projects, /projects/[id], /portfolio, /progress, /review, /u/[handle], /about
+  app/api/             auth, progress, build-steps, learning (quiz results, activity, start check), review/questions, build-projects, profile
   components/
     ui/                Button, Card, Badge, Tabs, Modal, ProgressRing, Switch, Checkbox, Skeleton
     layout/            Header (search, simple mode, reduce motion, theme), Footer, CommandPalette
@@ -49,7 +50,10 @@ src/
     demos/             one interactive demo per concept, lazily loaded through demos/index.tsx
     illustrations/     static SVGs for concepts without a demo yet
     projects/          ProjectCard, ProjectModal, ProjectDetails (live GitHub stats via ISR)
-    build-project/     ConceptBuildProject: the step-by-step "Build a Project" guide on concepts 11-20
+    build-project/     ConceptBuildProject: the step-by-step "Build a Project" guide on concepts 11-20, ProjectRepoCard
+    review/            ReviewSession: the daily spaced review
+    start/             StartCheck: the 16-question placement check
+    auth/              AccountCard, ProfileSettings
   i18n/                locales, UI dictionaries (messages/en.ts, de.ts), LocaleProvider, hreflang helpers
   content/
     schema.ts          Zod schemas (Concept, Area, Project, Phase)
@@ -58,7 +62,10 @@ src/
     areas.ts phases.ts projects.ts
     concepts/<area>.ts 20 concepts per area — the `official` line is verbatim from the roadmap
     build-project/     one hands-on Python project per area, one stage per production concept (11-20)
-  lib/                 progress store, settings, search index, motion helpers, GitHub fetch, view builders
+  lib/                 progress store, settings, search index, motion helpers, GitHub fetch, view builders;
+                       learning-store (quiz results, activity, start check) and build-steps-store sync to the
+                       account via pending-sync (server copy wins, unsent changes are replayed); review.ts
+                       (1/7/30-day schedule), weekly-goal.ts, continue.ts, placement.ts, profile.ts
 scripts/               check-kid-text.mjs + jargon/everyday word lists
 tests/                 Vitest
 ```

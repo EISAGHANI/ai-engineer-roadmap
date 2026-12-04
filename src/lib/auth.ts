@@ -10,6 +10,32 @@ export interface SessionUser {
   email: string;
   name: string;
   createdAt: string;
+  /** Public profile handle (null until chosen). */
+  handle: string | null;
+  profilePublic: boolean;
+  profileShowName: boolean;
+}
+
+type UserRow = {
+  id: string;
+  email: string;
+  name: string;
+  created_at: Date | string;
+  handle?: string | null;
+  profile_public?: boolean;
+  profile_show_name?: boolean;
+};
+
+function toSessionUser(row: UserRow): SessionUser {
+  return {
+    id: row.id,
+    email: row.email,
+    name: row.name,
+    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : new Date(row.created_at).toISOString(),
+    handle: row.handle ?? null,
+    profilePublic: Boolean(row.profile_public),
+    profileShowName: Boolean(row.profile_show_name),
+  };
 }
 
 export function hashPassword(password: string): string {
@@ -55,16 +81,11 @@ export async function createUserAccount(params: {
   const rows = (await sql`
     INSERT INTO users (id, email, name, password_hash)
     VALUES (${userId}, ${normalizedEmail}, ${trimmedName}, ${passwordHash})
-    RETURNING id, email, name, created_at
+    RETURNING id, email, name, created_at, handle, profile_public, profile_show_name
   `) as Array<{ id: string; email: string; name: string; created_at: Date | string }>;
 
   const row = rows[0]!;
-  return {
-    id: row.id,
-    email: row.email,
-    name: row.name,
-    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : new Date(row.created_at).toISOString(),
-  };
+  return toSessionUser(row);
 }
 
 export async function authenticateUser(params: {
@@ -76,7 +97,7 @@ export async function authenticateUser(params: {
   const normalizedEmail = params.email.trim().toLowerCase();
 
   const rows = (await sql`
-    SELECT id, email, name, password_hash, created_at
+    SELECT id, email, name, password_hash, created_at, handle, profile_public, profile_show_name
     FROM users
     WHERE email = ${normalizedEmail}
     LIMIT 1
@@ -92,12 +113,7 @@ export async function authenticateUser(params: {
   if (!row) return null;
   if (!verifyPassword(params.password, row.password_hash)) return null;
 
-  return {
-    id: row.id,
-    email: row.email,
-    name: row.name,
-    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : new Date(row.created_at).toISOString(),
-  };
+  return toSessionUser(row);
 }
 
 export async function createSession(userId: string): Promise<{ token: string; expiresAt: Date }> {
@@ -122,7 +138,7 @@ export async function getUserFromSessionToken(token: string | undefined | null):
   const tokenHash = hashToken(token);
 
   const rows = (await sql`
-    SELECT u.id, u.email, u.name, u.created_at
+    SELECT u.id, u.email, u.name, u.created_at, u.handle, u.profile_public, u.profile_show_name
     FROM sessions s
     JOIN users u ON u.id = s.user_id
     WHERE s.token_hash = ${tokenHash}
@@ -132,12 +148,7 @@ export async function getUserFromSessionToken(token: string | undefined | null):
 
   const row = rows[0];
   if (!row) return null;
-  return {
-    id: row.id,
-    email: row.email,
-    name: row.name,
-    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : new Date(row.created_at).toISOString(),
-  };
+  return toSessionUser(row);
 }
 
 export async function getSessionUser(req: NextRequest): Promise<SessionUser | null> {

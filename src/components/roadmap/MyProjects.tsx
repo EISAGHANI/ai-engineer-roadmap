@@ -9,7 +9,7 @@ import { useLocale, useLocalePath, useT } from "@/i18n/client";
 import { stepKey, useBuildSteps } from "@/lib/build-steps-store";
 import { useMyProjects, useSyncMyProjects } from "@/lib/my-projects-store";
 import { useHydrated } from "@/lib/progress";
-import { areaVar, pad2 } from "@/lib/utils";
+import { areaVar, pad2, relativeDays } from "@/lib/utils";
 
 export interface MyProjectsArea {
   id: AreaId;
@@ -87,6 +87,7 @@ export function MyProjects({ areas }: { areas: MyProjectsArea[] }) {
                   {t.partsCommitted(committed)} ·{" "}
                   {p.status === "completed" && p.completedAt ? t.completedOn(formatDate(p.completedAt)) : t.updated(formatDate(p.updatedAt))}
                 </p>
+                {p.lastPushAt && <p className="text-xs text-muted">{t.lastCommit(relativeDays(p.lastPushAt, locale))}</p>}
                 {target && (
                   <Link
                     href={lp(`/${a.id}/${target.slug}#build-project`)}

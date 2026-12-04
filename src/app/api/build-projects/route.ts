@@ -3,7 +3,8 @@ import { z } from "zod";
 import { AreaId } from "@/content/schema";
 import { getSessionUser } from "@/lib/auth";
 import { deleteUserBuildProject, getUserBuildProjects, upsertUserBuildProject } from "@/lib/db";
-import { normalizeGithubRepoUrl, PROJECT_STATUSES } from "@/lib/project-repo";
+import { getRepoStatsMap } from "@/lib/github";
+import { normalizeGithubRepoUrl, PROJECT_STATUSES, repoFullName } from "@/lib/project-repo";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,14 @@ export async function GET(req: NextRequest) {
   try {
     const user = await getSessionUser(req);
     if (!user) return unauthenticated();
-    return NextResponse.json({ projects: await getUserBuildProjects(user.id) });
+    const projects = await getUserBuildProjects(user.id);
+    const stats = await getRepoStatsMap(projects.map((p) => repoFullName(p.repoUrl) ?? undefined));
+    return NextResponse.json({
+      projects: projects.map((p) => {
+        const name = repoFullName(p.repoUrl);
+        return { ...p, lastPushAt: (name && stats[name]?.pushedAt) || null };
+      }),
+    });
   } catch (error) {
     return failure(error, "Failed to load projects");
   }

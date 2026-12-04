@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth-client";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
+import { ProfileSettings } from "./ProfileSettings";
 
 export function AccountCard() {
   const t = useT().account;
@@ -184,6 +185,7 @@ export function AccountCard() {
           )}
         </div>
       )}
+      {!loading && user && <ProfileSettings key={user.id} user={user} />}
     </section>
   );
 }

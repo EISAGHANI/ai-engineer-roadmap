@@ -11,6 +11,8 @@ export interface UserBuildProject {
   createdAt: string;
   updatedAt: string;
   completedAt: string | null;
+  /** Last push to the repository on GitHub; null when unknown (private repo, API error). */
+  lastPushAt?: string | null;
 }
 
 const OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
@@ -39,4 +41,9 @@ export function normalizeGithubRepoUrl(input: string): string | null {
   const repo = rawRepo.replace(/\.git$/i, "");
   if (!OWNER.test(owner) || !REPO.test(repo) || repo === "." || repo === "..") return null;
   return `https://github.com/${owner}/${repo}`;
+}
+
+/** "owner/repo" for a GitHub repository URL, or null. */
+export function repoFullName(url: string): string | null {
+  return normalizeGithubRepoUrl(url)?.replace("https://github.com/", "") ?? null;
 }

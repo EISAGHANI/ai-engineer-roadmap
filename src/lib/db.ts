@@ -2,6 +2,7 @@ import { neon } from "@neondatabase/serverless";
 import type { AreaId, Quiz, QuizQuestion } from "@/content/schema";
 import type { LearningData, LearningValue, Placement } from "./learning-data";
 import type { PendingOp } from "./pending-sync";
+import type { PublicProfile } from "./profile";
 import type { ProjectStatus, UserBuildProject } from "./project-repo";
 import type { QuizRecord } from "./review";
 
@@ -58,6 +59,10 @@ export async function ensureProgressTables(): Promise<void> {
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
       `;
+      await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS handle TEXT`;
+      await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_public BOOLEAN NOT NULL DEFAULT FALSE`;
+      await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_show_name BOOLEAN NOT NULL DEFAULT FALSE`;
+      await sql`CREATE UNIQUE INDEX IF NOT EXISTS users_handle_key ON users (lower(handle))`;
       await sql`
         CREATE TABLE IF NOT EXISTS sessions (
           token_hash TEXT PRIMARY KEY,
@@ -513,4 +518,60 @@ export async function applyLearningOp(userId: string, op: PendingOp<LearningValu
       await sql`DELETE FROM user_placement WHERE user_id = ${userId}`;
     }
   }
+}
+
+/** Set the learner's public profile. A handle someone else holds (any letter case) is refused. */
+export async function updateProfile(
+  userId: string,
+  profile: { handle: string; public: boolean; showName: boolean },
+): Promise<"ok" | "HANDLE_TAKEN"> {
+  await ensureProgressTables();
+  const sql = getSql();
+  const taken = (await sql`
+    SELECT 1 FROM users WHERE lower(handle) = ${profile.handle} AND id <> ${userId} LIMIT 1
+  `) as unknown[];
+  if (taken.length > 0) return "HANDLE_TAKEN";
+  try {
+    await sql`
+      UPDATE users
+      SET handle = ${profile.handle}, profile_public = ${profile.public}, profile_show_name = ${profile.showName}
+      WHERE id = ${userId}
+    `;
+  } catch (error) {
+    // Two people saving the same handle at once: the unique index catches the second.
+    if (error instanceof Error && /users_handle_key|duplicate key/.test(error.message)) return "HANDLE_TAKEN";
+    throw error;
+  }
+  return "ok";
+}
+
+/** The public profile for a handle, or null when it does not exist or is not public. Never reads the email. */
+export async function getPublicProfile(handle: string): Promise<PublicProfile | null> {
+  await ensureProgressTables();
+  const sql = getSql();
+  const rows = (await sql`
+    SELECT id, name, handle, profile_show_name, created_at
+    FROM users
+    WHERE lower(handle) = ${handle.toLowerCase()} AND profile_public = TRUE
+    LIMIT 1
+  `) as Array<{ id: string; name: string; handle: string; profile_show_name: boolean; created_at: Date | string }>;
+  const row = rows[0];
+  if (!row) return null;
+  const [projects, rawUsed] = await Promise.all([
+    getUserBuildProjects(row.id),
+    sql`SELECT concept_id FROM concept_progress WHERE profile_id = ${row.id}`,
+  ]);
+  const usedRows = rawUsed as Array<{ concept_id: string }>;
+  const usedPerArea: PublicProfile["usedPerArea"] = {};
+  for (const r of usedRows) {
+    const area = r.concept_id.replace(/-\d{2}$/, "") as AreaId;
+    usedPerArea[area] = (usedPerArea[area] ?? 0) + 1;
+  }
+  return {
+    handle: row.handle,
+    name: row.profile_show_name ? row.name : null,
+    memberSince: toIso(row.created_at),
+    projects,
+    usedPerArea,
+  };
 }

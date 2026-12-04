@@ -69,6 +69,11 @@ await sql`
   )
 `;
 
+await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS handle TEXT`;
+await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_public BOOLEAN NOT NULL DEFAULT FALSE`;
+await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_show_name BOOLEAN NOT NULL DEFAULT FALSE`;
+await sql`CREATE UNIQUE INDEX IF NOT EXISTS users_handle_key ON users (lower(handle))`;
+
 await sql`
   CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY,
