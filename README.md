@@ -49,6 +49,7 @@ src/
     demos/             one interactive demo per concept, lazily loaded through demos/index.tsx
     illustrations/     static SVGs for concepts without a demo yet
     projects/          ProjectCard, ProjectModal, ProjectDetails (live GitHub stats via ISR)
+    build-project/     ConceptBuildProject: the step-by-step "Build a Project" guide on concepts 11-20
   i18n/                locales, UI dictionaries (messages/en.ts, de.ts), LocaleProvider, hreflang helpers
   content/
     schema.ts          Zod schemas (Concept, Area, Project, Phase)
@@ -56,6 +57,7 @@ src/
     i18n/de/           German content: areas, phases, projects, concepts/<area>.ts
     areas.ts phases.ts projects.ts
     concepts/<area>.ts 20 concepts per area — the `official` line is verbatim from the roadmap
+    build-project/     one hands-on Python project per area, one stage per production concept (11-20)
   lib/                 progress store, settings, search index, motion helpers, GitHub fetch, view builders
 scripts/               check-kid-text.mjs + jargon/everyday word lists
 tests/                 Vitest
@@ -68,6 +70,10 @@ Read [CONTENT-GUIDE.md](./CONTENT-GUIDE.md). In short: every concept in `src/con
 ## Adding a project
 
 Add an entry to `src/content/projects.ts` with `github: "owner/repo"`, the concept ids it proves and a `status`. Stars, language and last push are fetched from the GitHub API at build time and revalidated hourly. Optional: a screenshot in `public/projects/<id>.webp` and a `demoUrl`.
+
+## Editing a Build a Project guide
+
+Each area's project lives in `src/content/build-project/<area>.ts`: a setup shown on concept 11, one stage per concept 11-20, and a finale on concept 20. See the "Build a Project" section of [CONTENT-GUIDE.md](./CONTENT-GUIDE.md) for the conventions; `npm run test` checks that every Python block parses and that every "N passed" claim matches the tests written so far.
 
 ## Deploy
 

@@ -55,6 +55,18 @@ It warns when no everyday noun from `scripts/everyday.json` appears. The same ru
 
 A demo lives in `src/components/demos/<area>/<Name>.tsx`, exports a default component with no props, renders inside `DemoFrame` (fixed 320 px box, visible title, a Reset control), works with keyboard only, never requires typing (pre-fill a friendly sentence where text input helps), and reads `useMotionSafe()` to replace autoplay with a Step button when motion is reduced.
 
+## Build a Project
+
+Every production concept (11–20) ends with one stage of its area's hands-on Python project, stored in `src/content/build-project/<area>.ts` and typed by `types.ts`. Concept 11 also shows the one-time `setup`; concept 20 also shows the `finale`. The project text is English only; German pages show it with a note.
+
+- **One codebase.** Each stage continues the same folder and repository. Later code must agree with earlier code: file paths, function names, signatures and imports.
+- **Full files vs. snippets.** A plain `file` path means "create or replace this file". A path with a note in parentheses is a partial snippet: `(append …)`, `(update <function>)`, or a note saying exactly where it goes. Keep each Python block valid on its own; split a top-level import and an indented method into two blocks.
+- **Offline tests.** Every stage's tests run without API keys, using fakes from `tests/conftest.py`. Every project's setup appends the shared pytest settings from `shared.ts` to `pyproject.toml`, which is what lets tests import `tests.conftest`.
+- **"N passed" claims.** A test step's `expected` says `N passed`, where N is the total number of test functions written up to that concept. Update it whenever you add or remove a test.
+- **Strings inside template literals.** `source` is a JS template literal: write `\\"` to get `\"` in the Python, and never use a backtick or `${` inside it.
+- **Don't reorder steps.** Checkmarks are saved per step position (`<conceptId>:<group>:<index>`). Inserting, removing or reordering steps moves learners' saved checkmarks onto other steps. Add new material to an existing step or as the last step.
+- **Checks.** `npm run test` fails if a Python block does not parse or an `N passed` claim does not match the tests written so far. It does not run the projects: after larger changes, rebuild a project from its stages and run `uv run pytest` in it.
+
 ## Worked example
 
 See `llm-05` (KV Cache) in `src/content/concepts/llm.ts` and `src/components/demos/llm/KvCacheDemo.tsx`.

@@ -327,8 +327,8 @@ class EditorAgent:
         {
           title: "Implement the bounded handoff dispatcher",
           instruction:
-            "Add `dispatch_request(request, client=None, max_handoffs=2)` in `src/researchdesk/handoffs.py` that routes from `TriageAgent` to the target specialist and caps transfers.",
-          why: "Bounding `max_handoffs` prevents misconfigured agents from bouncing a conversation back and forth forever.",
+            "Add `dispatch_request(request, client=None, max_handoffs=2)` in `src/researchdesk/handoffs.py` that routes from `TriageAgent` to the target specialist in exactly one transfer, and rejects a `max_handoffs` budget below 1.",
+          why: "Here triage always makes a single hop, so the budget is only validated. Putting it in the signature now means that once specialists can hand off to each other, you count transfers against `max_handoffs` and stop, which prevents misconfigured agents from bouncing a conversation back and forth forever.",
           code: [
             {
               lang: "python",
@@ -611,7 +611,7 @@ def test_orchestrator_runs_workers_concurrently():
             },
             { lang: "bash", source: `uv run pytest -q` },
           ],
-          expected: "`4 passed`",
+          expected: "`3 passed`",
         },
       ],
       commit: "feat(agents-12): parallel orchestrator-worker research fan-out",
@@ -791,7 +791,7 @@ def test_graph_stops_at_max_loops_even_if_critique_fails():
             },
             { lang: "bash", source: `uv run pytest -q` },
           ],
-          expected: "`6 passed`",
+          expected: "`5 passed`",
         },
       ],
       commit: "feat(agents-13): stateful research workflow in LangGraph",
@@ -940,7 +940,7 @@ def test_input_guardrail_tripwire():
             },
             { lang: "bash", source: `uv run pytest -q` },
           ],
-          expected: "`8 passed`",
+          expected: "`7 passed`",
         },
       ],
       commit: "feat(agents-14): declarative agents and guardrails with OpenAI Agents SDK",
@@ -1041,7 +1041,7 @@ class CheckpointStore:
         {
           title: "Add resumable step runner",
           instruction:
-            "Append `run_resumable_pipeline(thread_id, topic, steps, store, initial_state=None)` to `src/researchdesk/checkpoints.py` that skips already-completed steps found in `store` and resumes from `latest.step + 1`.",
+            "Append `run_resumable_pipeline(thread_id, topic, steps, store)` to `src/researchdesk/checkpoints.py` that skips already-completed steps found in `store` and resumes from `latest.step + 1`.",
           why: "Resuming from `latest.step + 1` avoids re-running expensive LLM or search steps that already succeeded prior to a crash.",
           code: [
             {
@@ -1159,7 +1159,7 @@ def test_crash_mid_run_resumes_from_last_sqlite_checkpoint(tmp_path: Path):
             },
             { lang: "bash", source: `uv run pytest -q` },
           ],
-          expected: "`10 passed`",
+          expected: "`8 passed`",
         },
       ],
       commit: "feat(agents-15): durable SQLite state checkpoints and thread resume",
@@ -1365,7 +1365,7 @@ def test_hitl_reject_never_runs_external_action(tmp_path: Path):
             },
             { lang: "bash", source: `uv run pytest -q` },
           ],
-          expected: "`12 passed`",
+          expected: "`10 passed`",
         },
       ],
       commit: "feat(agents-16): human-in-the-loop approval gate for external actions",
@@ -1541,7 +1541,7 @@ def test_context_prunes_oldest_findings_within_budget():
             },
             { lang: "bash", source: `uv run pytest -q` },
           ],
-          expected: "`14 passed`",
+          expected: "`12 passed`",
         },
       ],
       commit: "feat(agents-17): structured context assembly with token budgets",
@@ -1718,7 +1718,7 @@ def test_compaction_keeps_pinned_goal_and_recent_turns_verbatim():
             },
             { lang: "bash", source: `uv run pytest -q` },
           ],
-          expected: "`16 passed`",
+          expected: "`14 passed`",
         },
       ],
       commit: "feat(agents-18): rolling context compaction for long agent runs",
@@ -1922,7 +1922,7 @@ def test_guard_triggers_loop_detected_on_duplicate_call():
             },
             { lang: "bash", source: `uv run pytest -q` },
           ],
-          expected: "`21 passed`",
+          expected: "`19 passed`",
         },
       ],
       commit: "feat(agents-19): step, budget, timeout, and loop stop conditions",
@@ -2131,7 +2131,7 @@ def test_a2a_handles_unknown_task_and_method():
             },
             { lang: "bash", source: `uv run pytest -q` },
           ],
-          expected: "`23 passed`",
+          expected: "`21 passed`",
         },
         {
           title: "Smoke-check the live A2A server locally",

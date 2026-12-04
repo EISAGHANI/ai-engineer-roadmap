@@ -1289,7 +1289,8 @@ def create_app(
         return GenerateResponse(text=gen(req.prompt, model), model=model)
 
     @app.post("/v1/jobs", response_model=JobRecord, status_code=202)
-    def create_job(req: JobCreateRequest) -> JobRecord:
+    async def create_job(req: JobCreateRequest) -> JobRecord:
+        # async def: runs on the event loop, where asyncio.Queue.put_nowait is safe.
         return jobs.enqueue(req.prompt)
 
     @app.get("/v1/jobs/{job_id}", response_model=JobRecord)
@@ -1755,7 +1756,8 @@ def create_app(
         return GenerateResponse(text=gen(req.prompt, model), model=model)
 
     @app.post("/v1/jobs", response_model=JobRecord, status_code=202)
-    def create_job(req: JobCreateRequest) -> JobRecord:
+    async def create_job(req: JobCreateRequest) -> JobRecord:
+        # async def: runs on the event loop, where asyncio.Queue.put_nowait is safe.
         return jobs.enqueue(req.prompt)
 
     @app.get("/v1/jobs/{job_id}", response_model=JobRecord)
@@ -2509,7 +2511,8 @@ def create_app(
         )
 
     @app.post("/v1/jobs", response_model=JobRecord, status_code=202)
-    def create_job(req: JobCreateRequest) -> JobRecord:
+    async def create_job(req: JobCreateRequest) -> JobRecord:
+        # async def: runs on the event loop, where asyncio.Queue.put_nowait is safe.
         return jobs.enqueue(req.prompt)
 
     @app.get("/v1/jobs/{job_id}", response_model=JobRecord)

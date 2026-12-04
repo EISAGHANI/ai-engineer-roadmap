@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { getContent } from "@/content/localized";
 import { buildConceptView } from "@/lib/views";
-import { stepKey, useBuildSteps } from "@/lib/build-steps-store";
+import { sanitizeBuildSteps, stepKey, useBuildSteps } from "@/lib/build-steps-store";
 
 describe("stepKey", () => {
   it("produces stable colon-delimited keys for every step group", () => {
@@ -112,5 +112,41 @@ describe("buildConceptView buildProject metadata", () => {
       isStart: false,
       isFinale: true,
     });
+  });
+});
+
+describe("build steps reset and import", () => {
+  beforeEach(() => {
+    useBuildSteps.setState({ done: {} });
+  });
+
+  it("resetAll clears every concept's steps", () => {
+    const { toggleStep, resetAll } = useBuildSteps.getState();
+    toggleStep(stepKey("llm-11", "impl", 0));
+    toggleStep(stepKey("rag-15", "test", 1));
+    resetAll();
+    expect(useBuildSteps.getState().done).toEqual({});
+  });
+
+  it("replaceAll keeps only well-formed checked keys from untrusted data", () => {
+    useBuildSteps.getState().toggleStep(stepKey("llm-11", "impl", 0));
+    useBuildSteps.getState().replaceAll({
+      "rag-12:impl:2": true,
+      "system-design-20:commit:0": true,
+      "rag-12:impl:3": false,
+      "rag-12:other:0": true,
+      "not a key": true,
+      "rag-13:test:0": "yes",
+    });
+    expect(useBuildSteps.getState().done).toEqual({
+      "rag-12:impl:2": true,
+      "system-design-20:commit:0": true,
+    });
+  });
+
+  it("sanitizeBuildSteps returns an empty map for non-object input", () => {
+    expect(sanitizeBuildSteps(null)).toEqual({});
+    expect(sanitizeBuildSteps("x")).toEqual({});
+    expect(sanitizeBuildSteps(["llm-11:impl:0"])).toEqual({});
   });
 });

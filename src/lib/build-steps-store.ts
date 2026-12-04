@@ -10,6 +10,20 @@ export interface BuildStepsState {
   done: Record<string, boolean>;
   toggleStep: (key: string) => void;
   resetConcept: (conceptIdOrPrefix: string) => void;
+  /** Clear every checked step (used by "Reset all progress"). */
+  resetAll: () => void;
+  /** Replace all checked steps with the valid entries of untrusted data (used by progress import). */
+  replaceAll: (done: unknown) => void;
+}
+
+/** Keep only well-formed entries ("<conceptId>:<group>:<index>" -> true) from untrusted JSON. */
+export function sanitizeBuildSteps(value: unknown): Record<string, boolean> {
+  const done: Record<string, boolean> = {};
+  if (!value || typeof value !== "object" || Array.isArray(value)) return done;
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (v === true && /^[a-z0-9-]+:(setup|impl|test|commit):\d+$/.test(k)) done[k] = true;
+  }
+  return done;
 }
 
 /** Build a stable persistence key for one Build-a-Project checklist item. */
@@ -66,6 +80,8 @@ export const useBuildSteps = create<BuildStepsState>()(
           }
           return { done };
         }),
+      resetAll: () => set({ done: {} }),
+      replaceAll: (done) => set({ done: sanitizeBuildSteps(done) }),
     }),
     {
       name: "aier-build-steps-v1",

@@ -13,7 +13,13 @@ import type { AreaId } from "@/content/schema";
 export interface BuildCode {
   /** Shiki language id: "bash", "powershell", "python", "toml", "yaml", "json", "dockerfile", "text", ... */
   lang: string;
-  /** File path relative to the project root, e.g. "src/docextract/extract.py". Omit for terminal commands. */
+  /**
+   * File path relative to the project root, e.g. "src/docextract/extract.py". Omit for terminal commands.
+   * A plain path means "create or replace this file with `source`". A path followed by a note in
+   * parentheses marks a partial snippet: "src/x.py (append run_batch)" adds to the end of the file,
+   * "src/x.py (update build_messages)" replaces that function, "src/x.py (add property inside the
+   * CallStats class, indented one level)" says where it goes. The note is shown to the learner.
+   */
   file?: string;
   source: string;
 }

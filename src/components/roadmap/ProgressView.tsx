@@ -7,6 +7,7 @@ import { ProgressRing } from "@/components/ui/ProgressRing";
 import { Button } from "@/components/ui/Button";
 import { AccountCard } from "@/components/auth/AccountCard";
 import { useProgress, useHydrated, countUsed, streakDays } from "@/lib/progress";
+import { useBuildSteps } from "@/lib/build-steps-store";
 import { areaVar, pad2, cn } from "@/lib/utils";
 import type { Prerequisite } from "@/content/schema";
 import { useLocalePath, useT } from "@/i18n/client";
@@ -33,12 +34,21 @@ export function ProgressView({ areas, prerequisites }: ProgressViewProps) {
   const fileRef = React.useRef<HTMLInputElement>(null);
   const [message, setMessage] = React.useState<string | null>(null);
 
+  // Build-a-Project checkmarks live in their own store, which only loads on concept pages.
+  // Load it here too so export, import and reset include them.
+  React.useEffect(() => {
+    if (!useBuildSteps.persist.hasHydrated()) {
+      void useBuildSteps.persist.rehydrate();
+    }
+  }, []);
+
   const total = hydrated ? countUsed(used) : 0;
   const streak = hydrated ? streakDays(used) : 0;
   const prereqDone = prerequisites.filter((p) => hydrated && prereqs[p.id]).length;
 
   function download() {
-    const blob = new Blob([exportJson()], { type: "application/json" });
+    const data = { ...JSON.parse(exportJson()), buildSteps: useBuildSteps.getState().done };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -52,6 +62,11 @@ export function ProgressView({ areas, prerequisites }: ProgressViewProps) {
     if (!f) return;
     const text = await f.text();
     const r = importJson(text);
+    if (r.ok) {
+      // Older exports have no buildSteps: keep the current checkmarks in that case.
+      const buildSteps = (JSON.parse(text) as { buildSteps?: unknown }).buildSteps;
+      if (buildSteps !== undefined) useBuildSteps.getState().replaceAll(buildSteps);
+    }
     setMessage(r.ok ? t.progress.imported(r.count) : t.progress.importFailed);
     e.target.value = "";
   }
@@ -84,6 +99,7 @@ export function ProgressView({ areas, prerequisites }: ProgressViewProps) {
           onClick={() => {
             if (window.confirm(t.progress.resetConfirm)) {
               reset();
+              useBuildSteps.getState().resetAll();
               setMessage(t.progress.resetDone);
             }
           }}
