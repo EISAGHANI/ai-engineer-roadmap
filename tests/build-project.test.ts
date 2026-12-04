@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { areas, concepts } from "@/content";
-import type { AreaId } from "@/content/schema";
+import { AREA_IDS, type AreaId } from "@/content/schema";
 import {
   buildProjects,
   getBuildProject,
@@ -185,5 +185,29 @@ describe("build-a-project content", () => {
     expect(project).toBeDefined();
     expect(buildProjects["system-design"]).toBe(project);
     assertValidAreaProject("system-design", project!);
+  });
+
+  it("validates all 8 AREA_IDS with distinct repo slugs and 80 globally unique commits", () => {
+    const repos = new Set<string>();
+    const commits = new Set<string>();
+
+    for (const areaId of AREA_IDS) {
+      const project = buildProjects[areaId];
+      expect(project, `missing buildProject for ${areaId}`).toBeDefined();
+      expect(getBuildProject(areaId)).toBe(project);
+      assertValidAreaProject(areaId, project!);
+
+      expect(repos.has(project!.repo), `duplicate repo slug ${project!.repo}`).toBe(false);
+      repos.add(project!.repo);
+
+      for (const n of [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]) {
+        const commit = project!.stages[n].commit;
+        expect(commits.has(commit), `duplicate commit across areas: ${commit}`).toBe(false);
+        commits.add(commit);
+      }
+    }
+
+    expect(repos.size).toBe(AREA_IDS.length);
+    expect(commits.size).toBe(AREA_IDS.length * 10);
   });
 });
