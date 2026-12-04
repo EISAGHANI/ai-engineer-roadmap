@@ -339,6 +339,26 @@ const en = {
     finish: "Finish",
     done: (right: number, total: number) => `Done for today: ${right} of ${total} right.`,
   },
+  startCheck: {
+    title: "Not sure where to begin? Take a 5-minute check",
+    intro: "16 questions, two from each area. It only suggests where to start: nothing is ticked for you.",
+    open: "Start the check",
+    loading: "Loading questions…",
+    unavailable: "The check is unavailable right now. Please try again later.",
+    answered: (n: number, total: number) => `${n} of ${total} answered`,
+    submit: "See my result",
+    resultTitle: "Your result",
+    level: {
+      2: "You know the basics: skim concepts 01–10 and start the project at 11.",
+      1: "Start at 01 and move quickly.",
+      0: "Start at 01.",
+    },
+    recommend: (area: string) => `Recommended: start with ${area}.`,
+    allKnown: "You know the basics of every area. Start each area's project at concept 11.",
+    goTo: (area: string) => `Go to ${area} →`,
+    retake: "Take it again",
+    areaHint: (line: string) => `From your start check: ${line}`,
+  },
   myProjects: {
     cardTitle: "Your GitHub repository",
     cardIntro:

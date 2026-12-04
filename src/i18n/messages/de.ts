@@ -341,6 +341,26 @@ const de: Messages = {
     finish: "Fertig",
     done: (right: number, total: number) => `Für heute fertig: ${right} von ${total} richtig.`,
   },
+  startCheck: {
+    title: "Unsicher, wo du anfangen sollst? Mach den 5-Minuten-Check",
+    intro: "16 Fragen, zwei aus jedem Bereich. Er schlägt nur vor, wo du anfangen kannst: Nichts wird für dich abgehakt.",
+    open: "Check starten",
+    loading: "Fragen werden geladen…",
+    unavailable: "Der Check ist gerade nicht verfügbar. Bitte versuche es später noch einmal.",
+    answered: (n: number, total: number) => `${n} von ${total} beantwortet`,
+    submit: "Ergebnis ansehen",
+    resultTitle: "Dein Ergebnis",
+    level: {
+      2: "Du kennst die Grundlagen: Überfliege die Konzepte 01–10 und starte das Projekt bei 11.",
+      1: "Beginne bei 01 und geh zügig voran.",
+      0: "Beginne bei 01.",
+    },
+    recommend: (area: string) => `Empfehlung: Beginne mit ${area}.`,
+    allKnown: "Du kennst die Grundlagen aller Bereiche. Starte das Projekt jedes Bereichs bei Konzept 11.",
+    goTo: (area: string) => `Zu ${area} →`,
+    retake: "Noch einmal machen",
+    areaHint: (line: string) => `Aus deinem Start-Check: ${line}`,
+  },
   myProjects: {
     cardTitle: "Dein GitHub-Repository",
     cardIntro:
