@@ -7,6 +7,8 @@ import { Search, Sun, Moon, Sparkles, Menu, X, Accessibility, User, Languages } 
 import { useSettings } from "@/lib/settings";
 import { useProgress, useHydrated, countUsed } from "@/lib/progress";
 import { useAuth } from "@/lib/auth-client";
+import { useLearning } from "@/lib/learning-store";
+import { dueConcepts } from "@/lib/review";
 import dynamic from "next/dynamic";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import type { SearchItem } from "@/lib/search";
@@ -59,6 +61,7 @@ export function Header({ areas, searchItems, totalConcepts }: HeaderProps) {
   const setReduce = useSettings((s) => s.setReduceMotion);
   const used = useProgress((s) => s.used);
   const user = useAuth((s) => s.user);
+  const quizRecords = useLearning((s) => s.quiz);
   const hydrated = useHydrated();
   const done = hydrated ? countUsed(used) : 0;
   const areaNames = React.useMemo(
@@ -84,7 +87,18 @@ export function Header({ areas, searchItems, totalConcepts }: HeaderProps) {
     { href: "/projects", label: t.header.nav.projects },
     { href: "/portfolio", label: t.header.nav.portfolio },
     { href: "/progress", label: t.header.nav.progress },
+    { href: "/review", label: t.header.nav.review },
   ];
+  const dueCount = hydrated ? dueConcepts(quizRecords, new Date(), 99).length : 0;
+  const badge = (href: string) =>
+    href === "/review" && dueCount > 0 ? (
+      <span
+        className="ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 font-mono text-[11px] text-accent-ink"
+        aria-label={t.header.reviewDue(dueCount)}
+      >
+        {dueCount}
+      </span>
+    ) : null;
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg/85 backdrop-blur">
@@ -129,6 +143,7 @@ export function Header({ areas, searchItems, totalConcepts }: HeaderProps) {
               )}
             >
               {n.label}
+              {badge(n.href)}
             </Link>
           ))}
         </nav>
@@ -236,6 +251,7 @@ export function Header({ areas, searchItems, totalConcepts }: HeaderProps) {
               <li key={n.href}>
                 <Link href={lp(n.href)} className="block rounded-lg px-3 py-2 text-sm text-muted hover:bg-surface-2">
                   {n.label}
+                  {badge(n.href)}
                 </Link>
               </li>
             ))}

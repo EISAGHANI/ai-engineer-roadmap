@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { useEffect, useState } from "react";
+import { useLearning } from "./learning-store";
 
 export interface ProgressState {
   /** conceptId -> ISO date when the user marked it as used */
@@ -73,11 +74,13 @@ export const useProgress = create<ProgressState>()(
           return { used };
         });
         syncToServer("PATCH", { type: "concept", id, value, usedAt });
+        if (value) useLearning.getState().recordActivity();
       },
       togglePrereq: (id) => {
         const nextValue = !get().prereqs[id];
         set((s) => ({ prereqs: { ...s.prereqs, [id]: nextValue } }));
         syncToServer("PATCH", { type: "prereq", id, value: nextValue });
+        if (nextValue) useLearning.getState().recordActivity();
       },
       reset: () => {
         set({ used: {}, prereqs: {} });
@@ -117,7 +120,7 @@ export const useProgress = create<ProgressState>()(
   ),
 );
 
-export { countUsed, streakDays } from "./progress-utils";
+export { countUsed } from "./progress-utils";
 
 /**
  * Persisted stores are empty on the server and during the first client render.

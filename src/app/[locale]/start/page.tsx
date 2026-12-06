@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ContinueButton } from "@/components/roadmap/ContinueButton";
+import { StartCheck } from "@/components/start/StartCheck";
+import { continueItems } from "@/lib/continue-items";
 import { PhaseTimeline } from "@/components/roadmap/PhaseTimeline";
 import { PrereqChecklist } from "@/components/roadmap/PrereqChecklist";
 import { buttonClass } from "@/components/ui/Button";
@@ -25,6 +28,11 @@ export default async function StartPage({ params }: Params) {
       <p className="font-mono text-xs tracking-wide text-accent uppercase">{t.start.eyebrow}</p>
       <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">{t.start.title}</h1>
       <p className="prose-max mt-3 text-lg text-muted">{t.start.lead}</p>
+      <div className="mt-5">
+        <ContinueButton items={continueItems(content)} />
+      </div>
+
+      <StartCheck areas={content.areasInLearningOrder.map((a) => ({ id: a.id, name: a.name }))} />
 
       <section className="mt-10" aria-labelledby="before">
         <h2 id="before" className="font-mono text-sm tracking-wide text-accent uppercase">

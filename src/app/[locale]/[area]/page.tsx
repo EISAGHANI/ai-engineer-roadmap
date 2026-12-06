@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PlacementHint } from "@/components/start/StartCheck";
 import { notFound } from "next/navigation";
 import { AreaView } from "@/components/roadmap/AreaView";
 import { areas } from "@/content";
@@ -42,19 +43,22 @@ export default async function AreaPage({ params }: Params) {
   const projectViews = ordered.map((p) => buildProjectView(content, p, p.github ? (repos[p.github] ?? null) : null));
 
   return (
-    <AreaView
-      area={{
-        id: a.id,
-        number: a.number,
-        code: a.code,
-        name: a.name,
-        summary: a.summary,
-        phase: a.phase,
-        weeks: a.weeks,
-        learnFrom: a.learnFrom,
-      }}
-      concepts={views}
-      projects={projectViews}
-    />
+    <>
+      <PlacementHint area={a.id} />
+      <AreaView
+        area={{
+          id: a.id,
+          number: a.number,
+          code: a.code,
+          name: a.name,
+          summary: a.summary,
+          phase: a.phase,
+          weeks: a.weeks,
+          learnFrom: a.learnFrom,
+        }}
+        concepts={views}
+        projects={projectViews}
+      />
+    </>
   );
 }

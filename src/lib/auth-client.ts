@@ -1,6 +1,9 @@
 "use client";
 
 import { create } from "zustand";
+import { syncAccountStores } from "./account-sync";
+import { useBuildSteps } from "./build-steps-store";
+import { useLearning } from "./learning-store";
 import { useProgress } from "./progress";
 
 export interface ClientUser {
@@ -8,6 +11,9 @@ export interface ClientUser {
   email: string;
   name: string;
   createdAt: string;
+  handle: string | null;
+  profilePublic: boolean;
+  profileShowName: boolean;
 }
 
 interface AuthState {
@@ -17,6 +23,7 @@ interface AuthState {
   login: (params: { email: string; password: string }) => Promise<{ ok: boolean; error?: string }>;
   register: (params: { name: string; email: string; password: string }) => Promise<{ ok: boolean; error?: string }>;
   logout: () => Promise<void>;
+  setUser: (user: ClientUser) => void;
 }
 
 export const useAuth = create<AuthState>()((set) => ({
@@ -67,6 +74,7 @@ export const useAuth = create<AuthState>()((set) => ({
           prereqs: data.progress.prereqs ?? {},
         });
       }
+      void syncAccountStores();
       return { ok: true };
     } catch {
       return { ok: false, error: "Network error while signing in." };
@@ -103,11 +111,13 @@ export const useAuth = create<AuthState>()((set) => ({
           prereqs: data.progress.prereqs ?? {},
         });
       }
+      void syncAccountStores();
       return { ok: true };
     } catch {
       return { ok: false, error: "Network error while creating account." };
     }
   },
+  setUser: (user) => set({ user }),
   logout: async () => {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
@@ -116,5 +126,7 @@ export const useAuth = create<AuthState>()((set) => ({
     }
     set({ user: null, loading: false });
     useProgress.setState({ used: {}, prereqs: {} });
+    useBuildSteps.getState().clearLocal();
+    useLearning.getState().clearLocal();
   },
 }));

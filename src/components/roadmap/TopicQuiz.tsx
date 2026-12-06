@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useLearning } from "@/lib/learning-store";
 import { motion } from "motion/react";
 import { Check, ChevronDown, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -43,6 +44,13 @@ export function TopicQuiz({ quiz, color }: TopicQuizProps) {
   function choose(questionIndex: number, optionIndex: number) {
     if (submitted) return;
     setAnswers((current) => current.map((a, i) => (i === questionIndex ? optionIndex : a)));
+  }
+
+  function submit() {
+    if (!allAnswered) return;
+    setSubmitted(true);
+    const correct = questions.filter((q, i) => answers[i] === q.correctAnswer).length;
+    useLearning.getState().recordQuiz(quiz.conceptId, correct, questions.length);
   }
 
   function nextSet() {
@@ -254,7 +262,7 @@ export function TopicQuiz({ quiz, color }: TopicQuizProps) {
                     : t.quiz.answered(answeredCount, questions.length)}
               </p>
               {!submitted ? (
-                <Button onClick={() => allAnswered && setSubmitted(true)} disabled={!allAnswered}>
+                <Button onClick={submit} disabled={!allAnswered}>
                   {t.quiz.submit}
                 </Button>
               ) : (

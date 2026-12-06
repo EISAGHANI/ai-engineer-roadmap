@@ -69,12 +69,65 @@ await sql`
   )
 `;
 
+await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS handle TEXT`;
+await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_public BOOLEAN NOT NULL DEFAULT FALSE`;
+await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_show_name BOOLEAN NOT NULL DEFAULT FALSE`;
+await sql`CREATE UNIQUE INDEX IF NOT EXISTS users_handle_key ON users (lower(handle))`;
+
 await sql`
   CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY,
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     expires_at TIMESTAMPTZ NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )
+`;
+
+await sql`
+  CREATE TABLE IF NOT EXISTS user_build_projects (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    area TEXT NOT NULL,
+    repo_url TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'in_progress' CHECK (status IN ('in_progress', 'completed')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    completed_at TIMESTAMPTZ,
+    PRIMARY KEY (user_id, area)
+  )
+`;
+
+await sql`
+  CREATE TABLE IF NOT EXISTS build_step_progress (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    step_key TEXT NOT NULL,
+    done_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_id, step_key)
+  )
+`;
+
+await sql`
+  CREATE TABLE IF NOT EXISTS quiz_results (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    concept_id TEXT NOT NULL,
+    record JSONB NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_id, concept_id)
+  )
+`;
+
+await sql`
+  CREATE TABLE IF NOT EXISTS activity_days (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    day DATE NOT NULL,
+    PRIMARY KEY (user_id, day)
+  )
+`;
+
+await sql`
+  CREATE TABLE IF NOT EXISTS user_placement (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    data JSONB NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )
 `;
 
@@ -102,4 +155,4 @@ await sql`
 
 // Topic quizzes are seeded by the app itself (src/lib/quizzes.ts) the first time a quiz is
 // loaded, so every deployment gets the current question set without a manual step.
-console.log("Migration complete: progress, auth and quiz tables are ready. Quizzes are seeded by the app.");
+console.log("Migration complete: progress, auth, project and quiz tables are ready. Quizzes are seeded by the app.");

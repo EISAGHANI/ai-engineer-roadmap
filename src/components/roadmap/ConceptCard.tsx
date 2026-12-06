@@ -70,8 +70,13 @@ export function ConceptCard({ view, expanded, onToggle, onOpenProject, animate }
             <span className={cn("block font-medium", isUsed && "line-through decoration-muted/60")}>{c.name}</span>
             <span className="block truncate text-sm text-muted">{c.officialTranslation ?? c.official}</span>
           </span>
+          {view.buildProject && (
+            <Badge color={color} className="hidden shrink-0 whitespace-nowrap sm:inline-flex">
+              {t.buildProject.badge}
+            </Badge>
+          )}
           {c.demo && (
-            <Badge color={color} className="hidden sm:inline-flex">
+            <Badge color={color} className="hidden shrink-0 whitespace-nowrap sm:inline-flex">
               {t.concept.tryBadge}
             </Badge>
           )}

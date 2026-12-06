@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import { useSettings } from "@/lib/settings";
 import { syncProgressWithServer, useProgress } from "@/lib/progress";
 import { useAuth } from "@/lib/auth-client";
+import { syncAccountStores } from "@/lib/account-sync";
+import { backfillActivity, useLearning } from "@/lib/learning-store";
 
 /**
  * 1. Loads the persisted settings and progress from localStorage after mount
@@ -18,10 +20,16 @@ export function SettingsEffect() {
 
   useEffect(() => {
     void useSettings.persist.rehydrate();
-    void Promise.resolve(useProgress.persist.rehydrate()).then(async () => {
+    void Promise.all([useProgress.persist.rehydrate(), useLearning.persist.rehydrate()]).then(async () => {
+      // Learners from before the weekly goal start with the days they ticked concepts.
+      const used = useProgress.getState().used;
+      if (useLearning.getState().activity.length === 0 && Object.keys(used).length > 0) {
+        useLearning.getState().addDays(backfillActivity(used, []));
+      }
       const user = await useAuth.getState().fetchMe();
       if (user) {
         await syncProgressWithServer();
+        await syncAccountStores();
       }
     });
   }, []);

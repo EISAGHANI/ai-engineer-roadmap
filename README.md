@@ -41,7 +41,8 @@ Useful scripts:
 
 ```
 src/
-  app/[locale]/        routes (English unprefixed, German under /de): /, /start, /[area], /[area]/[slug], /projects, /projects/[id], /portfolio, /progress, /about
+  app/[locale]/        routes (English unprefixed, German under /de): /, /start, /[area], /[area]/[slug], /projects, /projects/[id], /portfolio, /progress, /review, /u/[handle], /about
+  app/api/             auth, progress, build-steps, learning (quiz results, activity, start check), review/questions, build-projects, profile
   components/
     ui/                Button, Card, Badge, Tabs, Modal, ProgressRing, Switch, Checkbox, Skeleton
     layout/            Header (search, simple mode, reduce motion, theme), Footer, CommandPalette
@@ -49,6 +50,10 @@ src/
     demos/             one interactive demo per concept, lazily loaded through demos/index.tsx
     illustrations/     static SVGs for concepts without a demo yet
     projects/          ProjectCard, ProjectModal, ProjectDetails (live GitHub stats via ISR)
+    build-project/     ConceptBuildProject: the step-by-step "Build a Project" guide on concepts 11-20, ProjectRepoCard
+    review/            ReviewSession: the daily spaced review
+    start/             StartCheck: the 16-question placement check
+    auth/              AccountCard, ProfileSettings
   i18n/                locales, UI dictionaries (messages/en.ts, de.ts), LocaleProvider, hreflang helpers
   content/
     schema.ts          Zod schemas (Concept, Area, Project, Phase)
@@ -56,7 +61,11 @@ src/
     i18n/de/           German content: areas, phases, projects, concepts/<area>.ts
     areas.ts phases.ts projects.ts
     concepts/<area>.ts 20 concepts per area — the `official` line is verbatim from the roadmap
-  lib/                 progress store, settings, search index, motion helpers, GitHub fetch, view builders
+    build-project/     one hands-on Python project per area, one stage per production concept (11-20)
+  lib/                 progress store, settings, search index, motion helpers, GitHub fetch, view builders;
+                       learning-store (quiz results, activity, start check) and build-steps-store sync to the
+                       account via pending-sync (server copy wins, unsent changes are replayed); review.ts
+                       (1/7/30-day schedule), weekly-goal.ts, continue.ts, placement.ts, profile.ts
 scripts/               check-kid-text.mjs + jargon/everyday word lists
 tests/                 Vitest
 ```
@@ -68,6 +77,10 @@ Read [CONTENT-GUIDE.md](./CONTENT-GUIDE.md). In short: every concept in `src/con
 ## Adding a project
 
 Add an entry to `src/content/projects.ts` with `github: "owner/repo"`, the concept ids it proves and a `status`. Stars, language and last push are fetched from the GitHub API at build time and revalidated hourly. Optional: a screenshot in `public/projects/<id>.webp` and a `demoUrl`.
+
+## Editing a Build a Project guide
+
+Each area's project lives in `src/content/build-project/<area>.ts`: a setup shown on concept 11, one stage per concept 11-20, and a finale on concept 20. See the "Build a Project" section of [CONTENT-GUIDE.md](./CONTENT-GUIDE.md) for the conventions; `npm run test` checks that every Python block parses and that every "N passed" claim matches the tests written so far.
 
 ## Deploy
 

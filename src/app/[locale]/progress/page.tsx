@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ProgressView } from "@/components/roadmap/ProgressView";
+import { buildProjects } from "@/content/build-project";
 import { getContent } from "@/content/localized";
 import { getMessages, isLocale, type Locale } from "@/i18n";
 import { pageMetadata } from "@/i18n/metadata";
@@ -21,5 +22,14 @@ export default async function ProgressPage({ params }: Params) {
     number: a.number,
     concepts: content.getConceptsForArea(a.id).map((c) => ({ id: c.id, name: c.name, slug: c.slug, number: c.number })),
   }));
-  return <ProgressView areas={areas} prerequisites={content.prerequisites} />;
+  const projectAreas = content.areasInLearningOrder.map((a) => ({
+    id: a.id,
+    name: a.name,
+    project: { name: buildProjects[a.id].name, repo: buildProjects[a.id].repo },
+    stages: content
+      .getConceptsForArea(a.id)
+      .filter((c) => c.number >= 11 && c.number <= 20)
+      .map((c) => ({ id: c.id, number: c.number, slug: c.slug })),
+  }));
+  return <ProgressView areas={areas} prerequisites={content.prerequisites} projectAreas={projectAreas} />;
 }

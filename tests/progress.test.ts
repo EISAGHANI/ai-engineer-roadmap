@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countUsed, streakDays } from "@/lib/progress-utils";
+import { countUsed } from "@/lib/progress-utils";
 
 describe("progress helpers", () => {
   it("counts used concepts overall and per area", () => {
@@ -10,12 +10,4 @@ describe("progress helpers", () => {
     expect(countUsed(used, "backend")).toBe(0);
   });
 
-  it("computes a streak ending today", () => {
-    const today = new Date();
-    const yesterday = new Date(today);
-    yesterday.setDate(today.getDate() - 1);
-    const used = { "llm-01": today.toISOString(), "llm-02": yesterday.toISOString() };
-    expect(streakDays(used)).toBe(2);
-    expect(streakDays({})).toBe(0);
-  });
 });

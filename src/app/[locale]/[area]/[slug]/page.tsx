@@ -9,8 +9,10 @@ import { getMessages, isLocale, type Locale } from "@/i18n";
 import { pageMetadata } from "@/i18n/metadata";
 import { buildConceptView, highlight } from "@/lib/views";
 import { deepDives } from "@/content/deep-dives";
+import { getBuildProject } from "@/content/build-project";
+import { ConceptBuildProject } from "@/components/build-project/ConceptBuildProject";
 import { ConceptDeepDive } from "@/components/deep-dive/ConceptDeepDive";
-import { areaVar, pad2 } from "@/lib/utils";
+import { areaVar, buildCommitCommand, pad2 } from "@/lib/utils";
 import { getQuiz } from "@/lib/quizzes";
 
 export const dynamicParams = false;
@@ -56,6 +58,47 @@ export default async function ConceptPage({ params }: Params) {
     );
   }
 
+  const buildProject = c.tier === "production" ? getBuildProject(c.area) : undefined;
+  const buildStage = buildProject?.stages[c.number];
+  const buildCode: Record<string, string | undefined> = {};
+  const buildSiblings =
+    buildProject && buildStage
+      ? content
+          .getConceptsForArea(c.area)
+          .filter((x) => x.tier === "production")
+          .map((x) => ({
+            id: x.id,
+            number: x.number,
+            name: x.name,
+            slug: x.slug,
+            href: `${content.conceptHref(x)}#build-project`,
+          }))
+      : [];
+
+  if (buildProject && buildStage) {
+    const tasks: Array<Promise<void>> = [];
+    const highlightSteps = (group: "setup" | "impl" | "test", steps: typeof buildStage.steps) => {
+      steps.forEach((step, si) => {
+        step.code?.forEach((block, ci) => {
+          tasks.push(
+            highlight({ lang: block.lang, source: block.source }).then((html) => {
+              buildCode[`${group}:${si}:${ci}`] = html;
+            }),
+          );
+        });
+      });
+    };
+    if (c.number === 11) highlightSteps("setup", buildProject.setup);
+    highlightSteps("impl", buildStage.steps);
+    highlightSteps("test", buildStage.test);
+    tasks.push(
+      highlight({ lang: "bash", source: buildCommitCommand(buildStage.commit) }).then((html) => {
+        buildCode.commit = html;
+      }),
+    );
+    await Promise.all(tasks);
+  }
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <Link
@@ -69,8 +112,34 @@ export default async function ConceptPage({ params }: Params) {
         className="mt-4 rounded-card border border-border bg-surface p-5 sm:p-8"
         style={{ borderTopColor: areaVar(c.area), borderTopWidth: 4 }}
       >
-        <ConceptBody view={view} quiz={quiz} showNav deepDiveHref={deepDive ? "#deep-dive" : undefined} />
+        <ConceptBody
+          view={view}
+          quiz={quiz}
+          showNav
+          deepDiveHref={deepDive ? "#deep-dive" : undefined}
+          buildProjectAnchor={buildProject && buildStage ? "#build-project" : undefined}
+        />
       </div>
+      {buildProject && buildStage && (
+        <ConceptBuildProject
+          concept={{ id: c.id, area: c.area, number: c.number, name: c.name, slug: c.slug }}
+          project={{
+            area: buildProject.area,
+            name: buildProject.name,
+            repo: buildProject.repo,
+            pitch: buildProject.pitch,
+            stack: buildProject.stack,
+            prerequisites: buildProject.prerequisites,
+            setup: c.number === 11 ? buildProject.setup : undefined,
+            finale: c.number === 20 ? buildProject.finale : undefined,
+          }}
+          stage={buildStage}
+          siblings={buildSiblings}
+          codeHtml={buildCode}
+          color={areaVar(c.area)}
+          showLanguageNote={locale !== "en"}
+        />
+      )}
       {deepDive && (
         <ConceptDeepDive
           deepDive={deepDive}

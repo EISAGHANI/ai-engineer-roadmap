@@ -1,5 +1,16 @@
 import type { Concept, Quiz } from "@/content/schema";
 
+export interface ConceptBuildProjectSummary {
+  projectName: string;
+  repo: string;
+  stageNumber: number;
+  stageIndex: number;
+  goal: string;
+  commit: string;
+  isStart: boolean;
+  isFinale: boolean;
+}
+
 /** Serialisable data a concept card needs (server components build it, client components render it). */
 export interface ConceptView {
   concept: Concept;
@@ -12,4 +23,6 @@ export interface ConceptView {
   next?: { name: string; href: string };
   /** Topic check for this concept, when the database has one. */
   quiz?: Quiz | null;
+  /** Build-a-Project stage summary attached only for production concepts (11-20). */
+  buildProject?: ConceptBuildProjectSummary;
 }

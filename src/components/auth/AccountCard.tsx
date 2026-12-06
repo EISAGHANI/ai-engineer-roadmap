@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth-client";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
+import { ProfileSettings } from "./ProfileSettings";
 
 export function AccountCard() {
   const t = useT().account;
@@ -178,12 +179,13 @@ export function AccountCard() {
           </form>
 
           {error && (
-            <p className="mt-3 text-sm text-danger" role="alert">
+            <p className="mt-3 text-sm text-bad" role="alert">
               {error}
             </p>
           )}
         </div>
       )}
+      {!loading && user && <ProfileSettings key={user.id} user={user} />}
     </section>
   );
 }
