@@ -32,8 +32,4 @@ export const SITE = {
   repoUrl: "https://github.com/EISAGHANI/ai-engineer-roadmap",
   authorName: "Mohammad Eisa",
   authorUrl: "https://github.com/EISAGHANI",
-  roadmapAuthor: "@ai.learnvora (LearnVora)",
-  roadmapAuthorUrl: "https://www.instagram.com/ai.learnvora/",
-  roadmapUrl: "https://www.instagram.com/ai.learnvora/",
-  roadmapEdition: "Edition · November 2026",
 };

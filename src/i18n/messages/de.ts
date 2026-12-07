@@ -47,9 +47,7 @@ const de: Messages = {
     help: "Gib ein Wort ein. Mit ↑ ↓ wählen, mit Enter öffnen.",
   },
   footer: {
-    basedOn: "Basiert auf der",
-    by: "von",
-    rest: "(LearnVora), Ausgabe November 2026. 8 Bereiche · je 20 Konzepte · 160 Dinge zum Meistern. Diese Seite begleitet die Roadmap beim Lernen und ersetzt sie nicht.",
+    note: "8 Bereiche · je 20 Konzepte · 160 Dinge zum Meistern, so erklärt, dass alle mitkommen.",
     about: "Über",
     builtBy: "Gebaut von",
   },
@@ -450,12 +448,11 @@ const de: Messages = {
   about: {
     metaTitle: "Über",
     metaDescription:
-      "Wer diese Seite gemacht hat, woher die Roadmap kommt und wie die Seite gebaut ist.",
+      "Was diese Seite abdeckt, wer sie gemacht hat und wie sie gebaut ist.",
     title: "Über diese Seite",
     roadmapTitle: "Die Roadmap",
-    roadmapBefore: "Inhalt, Aufbau und die 160 Einzeiler-Definitionen stammen aus der ",
-    roadmapAfter: (author, edition) =>
-      ` von ${author}, ${edition}. Die Roadmap gehört ihnen; diese Seite begleitet sie beim Lernen und ergänzt einfache Erklärungen, Alltagsgeschichten, Engineering-Notizen, interaktive Demos und Fortschritts-Tracking. Wenn sie dir hilft, folge @ai.learnvora für ein Konzept pro Tag.`,
+    roadmapText:
+      "Die AI Engineer Roadmap umfasst 8 Bereiche mit je 20 Konzepten: 160 Dinge zum Meistern, in einer empfohlenen Reihenfolge über etwa sechs Monate. Jedes Konzept hat eine Einzeiler-Definition, einfache Erklärungen, eine Alltagsgeschichte, Engineering-Notizen mit Code, eine interaktive Demo, ein Quiz und einen Platz, um deinen Fortschritt festzuhalten.",
     whyTitle: "Warum drei Erklärungen",
     whyText:
       "Jedes Konzept ist für drei Leser an derselben Stelle geschrieben: ein achtjähriges Kind (oder jeden neugierigen Erwachsenen ohne Technik-Hintergrund), jemanden, der am besten mit einer Geschichte aus dem Alltag lernt, und Engineers, die die genaue Version mit Code wollen. Die einfache Ebene kommt immer zuerst, die Engineering-Ebene ist einen Klick entfernt. Der „Einfache Modus“ im Header blendet die Engineering-Ebene überall aus.",

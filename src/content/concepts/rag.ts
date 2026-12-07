@@ -1,6 +1,6 @@
 import type { ConceptInput } from "../schema";
 
-/** Area: rag. Official one-liners are verbatim from the AI Engineer Roadmap (LearnVora, Nov 2026). */
+/** Area: rag. Official one-line definitions. */
 const concepts: ConceptInput[] = [
   {
     id: "rag-01",

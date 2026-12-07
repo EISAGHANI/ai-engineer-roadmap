@@ -2,7 +2,7 @@
   "name": "ai-engineer-roadmap",
   "version": "0.1.0",
   "private": true,
-  "description": "An animated, interactive learning site for the AI Engineer Roadmap (8 areas, 160 concepts) by @ai.learnvora.",
+  "description": "An animated, interactive learning site for the AI Engineer Roadmap (8 areas, 160 concepts).",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

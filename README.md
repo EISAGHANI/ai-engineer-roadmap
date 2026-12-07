@@ -1,10 +1,8 @@
 # AI Engineer Roadmap — interactive learning site
 
-An animated, interactive website for the **AI Engineer Roadmap** by [@ai.learnvora](https://www.instagram.com/ai.learnvora/) (LearnVora, Edition November 2026): 8 areas · 20 concepts each · 160 things to master.
+An animated, interactive website for the **AI Engineer Roadmap**: 8 areas · 20 concepts each · 160 things to master.
 
 Every one of the 160 concepts is explained three ways — **"Explain like I'm 8"**, **"In the real world"** and **"For engineers"** (with code) — with an interactive demo, links to the project you build it in, and a checkbox you tick only once you have used the concept in code.
-
-> **Credit.** The roadmap, its structure, the concept names and the one-line definitions belong to LearnVora. This site is a learning companion built on top of it, not a replacement. See [LICENSE](./LICENSE).
 
 ## Languages
 

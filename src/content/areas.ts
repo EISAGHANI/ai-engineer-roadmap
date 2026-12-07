@@ -1,7 +1,7 @@
 import type { Area } from "./schema";
 
 /**
- * The 8 areas of the AI Engineer Roadmap (LearnVora, Nov 2026).
+ * The 8 areas of the AI Engineer Roadmap.
  * `number` is the area number as printed in the PDF; learning order comes from phases.ts.
  */
 const areas: Area[] = [
