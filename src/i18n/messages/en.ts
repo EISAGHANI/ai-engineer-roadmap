@@ -313,6 +313,13 @@ const en = {
     importFailed: "That file could not be read.",
     areaProgress: (name: string) => `${name} progress`,
     usedOf: (done: number) => `${done} of 20 used in code`,
+    activityTitle: "Learning activity",
+    activitySummary: (days: number, weeks: number) => `${days} active ${days === 1 ? "day" : "days"} in the last ${weeks} weeks`,
+    activityStreak: (n: number) => `streak ${n} ${n === 1 ? "day" : "days"}`,
+    activityCell: (day: string, count: number) =>
+      count === 0 ? `${day}: no activity` : `${day}: ${count} ${count === 1 ? "action" : "actions"}`,
+    activityLess: "Less",
+    activityMore: "More",
     usedSuffix: " (used)",
   },
   continueLearning: {
