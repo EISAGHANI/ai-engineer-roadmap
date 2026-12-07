@@ -41,7 +41,7 @@ Useful scripts:
 
 ```
 src/
-  app/[locale]/        routes (English unprefixed, German under /de): /, /start, /[area], /[area]/[slug], /projects, /projects/[id], /portfolio, /progress, /review, /u/[handle], /about
+  app/[locale]/        routes (English unprefixed, German under /de): /, /start, /[area], /[area]/[slug], /projects, /projects/[id], /portfolio, /progress, /review, /interview, /papers, /from-software-engineering, /u/[handle], /about
   app/api/             auth, progress, build-steps, learning (quiz results, activity, start check), review/questions, build-projects, profile
   components/
     ui/                Button, Card, Badge, Tabs, Modal, ProgressRing, Switch, Checkbox, Skeleton
@@ -52,6 +52,7 @@ src/
     projects/          ProjectCard, ProjectModal, ProjectDetails (live GitHub stats via ISR)
     build-project/     ConceptBuildProject: the step-by-step "Build a Project" guide on concepts 11-20, ProjectRepoCard
     review/            ReviewSession: the daily spaced review
+    interview/         InterviewCard (write, then reveal the model answer), ConceptInterview
     start/             StartCheck: the 16-question placement check
     auth/              AccountCard, ProfileSettings
   i18n/                locales, UI dictionaries (messages/en.ts, de.ts), LocaleProvider, hreflang helpers
@@ -62,11 +63,14 @@ src/
     areas.ts phases.ts projects.ts
     concepts/<area>.ts 20 concepts per area — the `official` line is verbatim from the roadmap
     build-project/     one hands-on Python project per area, one stage per production concept (11-20)
+    extras/            content outside the roadmap's 160: bridges.ts ("You already know this" links for
+                       software engineers), interview.ts (5 questions per area), papers.ts (reading order),
+                       project-ideas.ts (extra portfolio projects on /portfolio); short texts in en + de
   lib/                 progress store, settings, search index, motion helpers, GitHub fetch, view builders;
                        learning-store (quiz results, activity, start check) and build-steps-store sync to the
                        account via pending-sync (server copy wins, unsent changes are replayed); review.ts
                        (1/7/30-day schedule), weekly-goal.ts, continue.ts, placement.ts, profile.ts
-scripts/               check-kid-text.mjs + jargon/everyday word lists
+scripts/               check-kid-text.mjs + jargon/everyday word lists; check-links.mjs (all reading and extras links)
 tests/                 Vitest
 ```
 
@@ -84,7 +88,7 @@ Each area's project lives in `src/content/build-project/<area>.ts`: a setup show
 
 ## Deploy
 
-Push to `main`; Vercel builds from the repo. Environment variables: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GITHUB_OWNER`, optional `GITHUB_TOKEN` (read-only, raises the API limit). CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, the kid-text check and a production build on every push and PR.
+Push to `main`; Vercel builds from the repo. Environment variables: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GITHUB_OWNER`, optional `GITHUB_TOKEN` (read-only, raises the API limit). CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, the kid-text check and a production build on every push and PR. Every Monday `.github/workflows/links.yml` checks all reading links and keeps one issue labelled `broken-links` up to date (opened when links fail, closed when they pass again); run it any time from the Actions tab.
 
 ## Status
 
