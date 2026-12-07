@@ -4,7 +4,7 @@ import { AreaId } from "@/content/schema";
 import { getSessionUser } from "@/lib/auth";
 import { deleteUserBuildProject, getUserBuildProjects, upsertUserBuildProject } from "@/lib/db";
 import { getRepoStatsMap } from "@/lib/github";
-import { normalizeGithubRepoUrl, PROJECT_STATUSES, repoFullName } from "@/lib/project-repo";
+import { normalizeDemoUrl, normalizeGithubRepoUrl, PROJECT_STATUSES, repoFullName } from "@/lib/project-repo";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +12,7 @@ const putSchema = z.object({
   area: AreaId,
   repoUrl: z.string().max(300),
   status: z.enum(PROJECT_STATUSES),
+  demoUrl: z.string().max(300).optional().default(""),
 });
 
 const unauthenticated = () => NextResponse.json({ error: "Sign in to save your projects." }, { status: 401 });
@@ -52,7 +53,12 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: "INVALID_REPO_URL" }, { status: 400 });
     }
 
-    const project = await upsertUserBuildProject(user.id, parsed.data.area, repoUrl, parsed.data.status);
+    const demoUrl = normalizeDemoUrl(parsed.data.demoUrl);
+    if (demoUrl === null) {
+      return NextResponse.json({ error: "INVALID_DEMO_URL" }, { status: 400 });
+    }
+
+    const project = await upsertUserBuildProject(user.id, parsed.data.area, repoUrl, parsed.data.status, demoUrl || null);
     return NextResponse.json({ project });
   } catch (error) {
     return failure(error, "Failed to save project");

@@ -83,6 +83,7 @@ export async function ensureProgressTables(): Promise<void> {
           PRIMARY KEY (user_id, area)
         )
       `;
+      await sql`ALTER TABLE user_build_projects ADD COLUMN IF NOT EXISTS demo_url TEXT`;
       await sql`
         CREATE TABLE IF NOT EXISTS build_step_progress (
           user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -382,6 +383,7 @@ type UserBuildProjectRow = {
   created_at: Date | string;
   updated_at: Date | string;
   completed_at: Date | string | null;
+  demo_url: string | null;
 };
 
 const toIso = (v: Date | string) => (v instanceof Date ? v : new Date(v)).toISOString();
@@ -394,6 +396,7 @@ function toUserBuildProject(row: UserBuildProjectRow): UserBuildProject {
     createdAt: toIso(row.created_at),
     updatedAt: toIso(row.updated_at),
     completedAt: row.completed_at ? toIso(row.completed_at) : null,
+    demoUrl: row.demo_url || null,
   };
 }
 
@@ -401,7 +404,7 @@ export async function getUserBuildProjects(userId: string): Promise<UserBuildPro
   await ensureProgressTables();
   const sql = getSql();
   const rows = (await sql`
-    SELECT area, repo_url, status, created_at, updated_at, completed_at
+    SELECT area, repo_url, status, created_at, updated_at, completed_at, demo_url
     FROM user_build_projects
     WHERE user_id = ${userId}
     ORDER BY updated_at DESC
@@ -414,21 +417,23 @@ export async function upsertUserBuildProject(
   area: AreaId,
   repoUrl: string,
   status: ProjectStatus,
+  demoUrl: string | null,
 ): Promise<UserBuildProject> {
   await ensureProgressTables();
   const sql = getSql();
   // completed_at keeps the first completion time; going back to in_progress clears it.
   const rows = (await sql`
-    INSERT INTO user_build_projects (user_id, area, repo_url, status, completed_at)
-    VALUES (${userId}, ${area}, ${repoUrl}, ${status}, CASE WHEN ${status}::text = 'completed' THEN NOW() END)
+    INSERT INTO user_build_projects (user_id, area, repo_url, status, completed_at, demo_url)
+    VALUES (${userId}, ${area}, ${repoUrl}, ${status}, CASE WHEN ${status}::text = 'completed' THEN NOW() END, ${demoUrl})
     ON CONFLICT (user_id, area) DO UPDATE SET
       repo_url = EXCLUDED.repo_url,
+      demo_url = EXCLUDED.demo_url,
       status = EXCLUDED.status,
       updated_at = NOW(),
       completed_at = CASE
         WHEN EXCLUDED.status = 'completed' THEN COALESCE(user_build_projects.completed_at, NOW())
       END
-    RETURNING area, repo_url, status, created_at, updated_at, completed_at
+    RETURNING area, repo_url, status, created_at, updated_at, completed_at, demo_url
   `) as UserBuildProjectRow[];
   return toUserBuildProject(rows[0]!);
 }

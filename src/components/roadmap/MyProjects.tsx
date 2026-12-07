@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { ExternalLink, FolderGit2 } from "lucide-react";
-import { StatusBadge } from "@/components/build-project/ProjectRepoCard";
+import { DemoLink, StatusBadge } from "@/components/build-project/ProjectRepoCard";
 import type { AreaId } from "@/content/schema";
 import { useLocale, useLocalePath, useT } from "@/i18n/client";
 import { stepKey, useBuildSteps } from "@/lib/build-steps-store";
@@ -83,6 +83,11 @@ export function MyProjects({ areas }: { areas: MyProjectsArea[] }) {
                   <span className="truncate">{p.repoUrl.replace("https://github.com/", "")}</span>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </a>
+                {p.demoUrl && (
+                  <div className="mt-1">
+                    <DemoLink href={p.demoUrl} />
+                  </div>
+                )}
                 <p className="mt-2 text-xs text-muted">
                   {t.partsCommitted(committed)} ·{" "}
                   {p.status === "completed" && p.completedAt ? t.completedOn(formatDate(p.completedAt)) : t.updated(formatDate(p.updatedAt))}

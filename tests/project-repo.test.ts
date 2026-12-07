@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeGithubRepoUrl, repoFullName } from "@/lib/project-repo";
+import { normalizeDemoUrl, normalizeGithubRepoUrl, repoFullName } from "@/lib/project-repo";
 
 describe("normalizeGithubRepoUrl", () => {
   it.each([
@@ -38,5 +38,33 @@ describe("repoFullName", () => {
   });
   it("returns null for anything else", () => {
     expect(repoFullName("https://gitlab.com/a/b")).toBeNull();
+  });
+});
+
+describe("normalizeDemoUrl", () => {
+  it.each([
+    ["", ""],
+    ["   ", ""],
+    ["https://www.youtube.com/watch?v=abc123", "https://www.youtube.com/watch?v=abc123"],
+    ["youtube.com/watch?v=abc123#t=3", "https://www.youtube.com/watch?v=abc123"],
+    ["https://m.youtube.com/watch?v=abc", "https://www.youtube.com/watch?v=abc"],
+    ["http://youtu.be/abc123", "https://youtu.be/abc123"],
+    ["https://www.loom.com/share/0123abcd", "https://loom.com/share/0123abcd"],
+    ["https://vimeo.com/123456", "https://vimeo.com/123456"],
+    ["https://github.com/user-attachments/assets/1234-abcd", "https://github.com/user-attachments/assets/1234-abcd"],
+  ])("accepts %s", (input, expected) => {
+    expect(normalizeDemoUrl(input)).toBe(expected);
+  });
+
+  it.each([
+    "https://example.com/video.mp4",
+    "https://youtube.com.evil.io/watch?v=1",
+    "https://www.youtube.com/",
+    "javascript:alert(1)",
+    "ftp://vimeo.com/1",
+    "https://user:pw@vimeo.com/1",
+    `https://vimeo.com/${"1".repeat(300)}`,
+  ])("rejects %s", (input) => {
+    expect(normalizeDemoUrl(input)).toBeNull();
   });
 });

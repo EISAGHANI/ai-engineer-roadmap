@@ -6,7 +6,7 @@ import type { AreaId } from "@/content/schema";
 import { useAuth } from "./auth-client";
 import type { ProjectStatus, UserBuildProject } from "./project-repo";
 
-export type SaveResult = { ok: true } | { ok: false; error: "invalid_url" | "unauthenticated" | "failed" };
+export type SaveResult = { ok: true } | { ok: false; error: "invalid_url" | "invalid_demo" | "unauthenticated" | "failed" };
 
 interface MyProjectsState {
   /** Whose projects are loaded; null when signed out or not loaded yet. */
@@ -15,7 +15,7 @@ interface MyProjectsState {
   projects: Partial<Record<AreaId, UserBuildProject>>;
   load: (userId: string) => Promise<void>;
   clear: () => void;
-  save: (area: AreaId, repoUrl: string, status: ProjectStatus) => Promise<SaveResult>;
+  save: (area: AreaId, repoUrl: string, status: ProjectStatus, demoUrl?: string | null) => Promise<SaveResult>;
   remove: (area: AreaId) => Promise<boolean>;
 }
 
@@ -37,16 +37,17 @@ export const useMyProjects = create<MyProjectsState>()((set, get) => ({
     }
   },
   clear: () => set({ userId: null, loaded: false, projects: {} }),
-  save: async (area, repoUrl, status) => {
+  save: async (area, repoUrl, status, demoUrl) => {
     try {
       const res = await fetch("/api/build-projects", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ area, repoUrl, status }),
+        body: JSON.stringify({ area, repoUrl, status, demoUrl: demoUrl ?? "" }),
       });
       if (res.status === 401) return { ok: false, error: "unauthenticated" };
       const data = (await res.json()) as { project?: UserBuildProject; error?: string };
       if (data.error === "INVALID_REPO_URL") return { ok: false, error: "invalid_url" };
+      if (data.error === "INVALID_DEMO_URL") return { ok: false, error: "invalid_demo" };
       if (!res.ok || !data.project) return { ok: false, error: "failed" };
       set((s) => ({ projects: { ...s.projects, [area]: data.project } }));
       return { ok: true };
