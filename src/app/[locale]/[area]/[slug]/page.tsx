@@ -7,7 +7,9 @@ import { concepts } from "@/content";
 import { getContent } from "@/content/localized";
 import { getMessages, isLocale, type Locale } from "@/i18n";
 import { pageMetadata } from "@/i18n/metadata";
-import { buildConceptView, highlight } from "@/lib/views";
+import { buildConceptView, buildInterviewCards, highlight } from "@/lib/views";
+import { interviewFor } from "@/content/extras/interview";
+import { ConceptInterview } from "@/components/interview/ConceptInterview";
 import { deepDives } from "@/content/deep-dives";
 import { getBuildProject } from "@/content/build-project";
 import { ConceptBuildProject } from "@/components/build-project/ConceptBuildProject";
@@ -57,6 +59,8 @@ export default async function ConceptPage({ params }: Params) {
       ),
     );
   }
+
+  const interview = buildInterviewCards(content, interviewFor(c.id));
 
   const buildProject = c.tier === "production" ? getBuildProject(c.area) : undefined;
   const buildStage = buildProject?.stages[c.number];
@@ -118,6 +122,7 @@ export default async function ConceptPage({ params }: Params) {
           showNav
           deepDiveHref={deepDive ? "#deep-dive" : undefined}
           buildProjectAnchor={buildProject && buildStage ? "#build-project" : undefined}
+          interviewHref={interview.length > 0 ? "#interview" : undefined}
         />
       </div>
       {buildProject && buildStage && (
@@ -149,6 +154,14 @@ export default async function ConceptPage({ params }: Params) {
           showLanguageNote={locale !== "en"}
         />
       )}
+      <ConceptInterview
+        questions={interview}
+        color={areaVar(c.area)}
+        t={t.interview}
+        showLanguageNote={locale !== "en"}
+        allHref={content.href(`/interview#${c.area}`)}
+        allLabel={t.interview.allLink}
+      />
     </div>
   );
 }

@@ -32,6 +32,31 @@ export default async function StartPage({ params }: Params) {
         <ContinueButton items={continueItems(content)} />
       </div>
 
+      <section className="mt-10" aria-labelledby="extras">
+        <h2 id="extras" className="font-mono text-sm tracking-wide text-accent uppercase">
+          {t.extras.heading}
+        </h2>
+        <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+          {(
+            [
+              ["/from-software-engineering", t.extras.swe],
+              ["/interview", t.extras.interview],
+              ["/papers", t.extras.papers],
+            ] as const
+          ).map(([href, item]) => (
+            <li key={href}>
+              <Link
+                href={content.href(href)}
+                className="block h-full rounded-xl border border-border bg-surface p-4 transition-colors hover:border-accent/60"
+              >
+                <span className="font-semibold">{item.title}</span>
+                <span className="mt-1 block text-sm text-muted">{item.text}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <StartCheck areas={content.areasInLearningOrder.map((a) => ({ id: a.id, name: a.name }))} />
 
       <section className="mt-10" aria-labelledby="before">

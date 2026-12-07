@@ -8,7 +8,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = SITE.url.replace(/\/$/, "");
   const now = new Date();
   const pages: Array<{ path: string; changeFrequency: "weekly" | "monthly"; priority: number }> = [
-    ...["/", "/start", "/projects", "/portfolio", "/progress", "/review", "/about"].map((path) => ({
+    ...[
+      "/",
+      "/start",
+      "/projects",
+      "/portfolio",
+      "/progress",
+      "/review",
+      "/interview",
+      "/papers",
+      "/from-software-engineering",
+      "/about",
+    ].map((path) => ({
       path,
       changeFrequency: "weekly" as const,
       priority: path === "/" ? 1 : 0.7,

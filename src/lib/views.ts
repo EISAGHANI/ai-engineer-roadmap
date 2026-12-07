@@ -1,5 +1,8 @@
 import { codeToHtml } from "shiki";
 import { getBuildProject } from "@/content/build-project";
+import { bridgesFor } from "@/content/extras/bridges";
+import { interviewFor, type InterviewQuestion } from "@/content/extras/interview";
+import type { InterviewCardData } from "@/components/interview/InterviewCard";
 import type { Concept, Project } from "@/content/schema";
 import type { LocalizedContent } from "@/content/localized";
 import type { ConceptView } from "@/components/roadmap/types";
@@ -65,7 +68,26 @@ export async function buildConceptView(content: LocalizedContent, c: Concept, wi
       };
     }
   }
-  return { concept: c, areaName: area?.name ?? c.area, codeHtml, related, projects, prev, next, buildProject };
+  const bridges = bridgesFor(c.id).map((b) => {
+    if ("concept" in b.known) {
+      const k = content.getConcept(b.known.concept);
+      return { known: k?.name ?? b.known.concept, knownHref: k ? content.conceptHref(k) : undefined, text: b.text[content.locale] };
+    }
+    return { known: b.known.label[content.locale], text: b.text[content.locale] };
+  });
+  const interviewCount = interviewFor(c.id).length;
+  return {
+    concept: c,
+    areaName: area?.name ?? c.area,
+    codeHtml,
+    related,
+    projects,
+    prev,
+    next,
+    buildProject,
+    bridges,
+    interviewCount,
+  };
 }
 
 export function buildProjectView(content: LocalizedContent, p: Project, repo: RepoStats | null): ProjectView {
@@ -75,4 +97,19 @@ export function buildProjectView(content: LocalizedContent, p: Project, repo: Re
     .filter((x): x is Concept => Boolean(x))
     .map(conceptRef);
   return { project: p, areaName: area?.name, repo, concepts };
+}
+
+/** Interview questions with their concepts resolved to names and locale-aware links. */
+export function buildInterviewCards(content: LocalizedContent, questions: InterviewQuestion[]): InterviewCardData[] {
+  return questions.map((q) => ({
+    id: q.id,
+    question: q.question,
+    answer: q.answer,
+    listenFor: q.listenFor,
+    deeper: q.deeper,
+    concepts: q.concepts
+      .map((id) => content.getConcept(id))
+      .filter((c): c is Concept => Boolean(c))
+      .map((c) => ({ id: c.id, name: c.name, href: content.conceptHref(c) })),
+  }));
 }

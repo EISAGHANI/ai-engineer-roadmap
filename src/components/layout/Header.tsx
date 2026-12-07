@@ -88,6 +88,7 @@ export function Header({ areas, searchItems, totalConcepts }: HeaderProps) {
     { href: "/portfolio", label: t.header.nav.portfolio },
     { href: "/progress", label: t.header.nav.progress },
     { href: "/review", label: t.header.nav.review },
+    { href: "/interview", label: t.header.nav.interview },
   ];
   const dueCount = hydrated ? dueConcepts(quizRecords, new Date(), 99).length : 0;
   const badge = (href: string) =>
@@ -113,7 +114,7 @@ export function Header({ areas, searchItems, totalConcepts }: HeaderProps) {
           <span className="hidden sm:inline">AI Engineer Roadmap</span>
         </Link>
 
-        <nav className="ml-4 hidden items-center gap-1 md:flex" aria-label={t.header.mainNav}>
+        <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label={t.header.mainNav}>
           <details className="group relative">
             <summary className="cursor-pointer list-none rounded-full px-3 py-1.5 text-sm text-muted hover:bg-surface-2 hover:text-text">
               {t.header.areas}
@@ -226,7 +227,7 @@ export function Header({ areas, searchItems, totalConcepts }: HeaderProps) {
           </Link>
           <button
             type="button"
-            className="ml-1 flex h-9 w-9 items-center justify-center rounded-full text-muted md:hidden"
+            className="ml-1 flex h-9 w-9 items-center justify-center rounded-full text-muted lg:hidden"
             aria-label={menuOpen ? t.header.closeMenu : t.header.openMenu}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((o) => !o)}
@@ -237,7 +238,7 @@ export function Header({ areas, searchItems, totalConcepts }: HeaderProps) {
       </div>
 
       {menuOpen && (
-        <nav className="border-t border-border bg-surface px-4 py-3 md:hidden" aria-label={t.header.mobileNav}>
+        <nav className="border-t border-border bg-surface px-4 py-3 lg:hidden" aria-label={t.header.mobileNav}>
           <ul className="grid grid-cols-2 gap-1">
             {areas.map((a) => (
               <li key={a.id}>
