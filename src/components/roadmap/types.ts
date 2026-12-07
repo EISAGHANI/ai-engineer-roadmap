@@ -23,6 +23,10 @@ export interface ConceptView {
   next?: { name: string; href: string };
   /** Topic check for this concept, when the database has one. */
   quiz?: Quiz | null;
+  /** "You already know this" links to familiar software engineering ideas. */
+  bridges?: Array<{ known: string; knownHref?: string; text: string }>;
+  /** Interview questions about this concept (English only). */
+  interviewCount?: number;
   /** Build-a-Project stage summary attached only for production concepts (11-20). */
   buildProject?: ConceptBuildProjectSummary;
 }
