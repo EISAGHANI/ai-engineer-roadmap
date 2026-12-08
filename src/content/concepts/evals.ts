@@ -1,6 +1,6 @@
 import type { ConceptInput } from "../schema";
 
-/** Area: evals. Official one-liners are verbatim from the AI Engineer Roadmap (LearnVora, Nov 2026). */
+/** Area: evals. Official one-line definitions. */
 const concepts: ConceptInput[] = [
   {
     id: "evals-01",

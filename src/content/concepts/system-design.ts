@@ -1,6 +1,6 @@
 import type { ConceptInput } from "../schema";
 
-/** Area: system-design. Official one-liners are verbatim from the AI Engineer Roadmap (LearnVora, Nov 2026). */
+/** Area: system-design. Official one-line definitions. */
 const concepts: ConceptInput[] = [
   {
     id: "system-design-01",

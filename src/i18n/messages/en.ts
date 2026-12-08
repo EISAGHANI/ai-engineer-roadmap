@@ -48,9 +48,7 @@ const en = {
     help: "Type a word. Use ↑ ↓ to move and Enter to open a concept.",
   },
   footer: {
-    basedOn: "Based on the",
-    by: "by",
-    rest: "(LearnVora), Edition November 2026. 8 areas · 20 concepts each · 160 things to master. This site is a learning companion to that roadmap, not a replacement.",
+    note: "8 areas · 20 concepts each · 160 things to master, explained so anyone can follow.",
     about: "About",
     builtBy: "Built by",
   },
@@ -447,12 +445,11 @@ const en = {
   },
   about: {
     metaTitle: "About",
-    metaDescription: "Who made this site, where the roadmap comes from, and how it was built.",
+    metaDescription: "What this site covers, who made it, and how it was built.",
     title: "About this site",
     roadmapTitle: "The roadmap",
-    roadmapBefore: "The content, structure and the 160 one-line definitions come from the ",
-    roadmapAfter: (author: string, edition: string) =>
-      ` by ${author}, ${edition}. The roadmap is theirs; this site is a learning companion that adds simple explanations, real-world stories, engineering notes, interactive demos and progress tracking on top of it. If you find it useful, follow @ai.learnvora for one concept a day.`,
+    roadmapText:
+      "The AI Engineer Roadmap covers 8 areas with 20 concepts each: 160 things to master, in a suggested order over about six months. Every concept has a one-line definition, simple explanations, a real-world story, engineering notes with code, an interactive demo, a quiz and a place to track your progress.",
     whyTitle: "Why three explanations",
     whyText:
       "Every concept is written for three readers in the same place: an eight-year-old (or any curious adult with no technical background), someone who learns best from a story about the real world, and an engineer who wants the precise version with code. The simple layer always comes first, and the engineering layer is one tap away. “Simple mode” in the header hides the engineering layer everywhere.",

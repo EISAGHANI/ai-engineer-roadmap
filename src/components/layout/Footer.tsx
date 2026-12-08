@@ -8,15 +8,7 @@ export function Footer({ locale }: { locale: Locale }) {
     <footer className="mt-20 border-t border-border">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 text-sm text-muted md:flex-row md:items-center md:justify-between">
         <p className="prose-max">
-          {t.basedOn}{" "}
-          <a href={SITE.roadmapUrl} className="text-text underline-offset-4 hover:underline" rel="noopener">
-            AI Engineer Roadmap
-          </a>{" "}
-          {t.by}{" "}
-          <a href={SITE.roadmapAuthorUrl} className="text-text underline-offset-4 hover:underline" rel="noopener">
-            @ai.learnvora
-          </a>{" "}
-          {t.rest}
+          <span className="text-text">{SITE.name}</span> · {t.note}
         </p>
         <div className="flex items-center gap-4">
           <Link href={localePath(locale, "/about")} className="hover:text-text">

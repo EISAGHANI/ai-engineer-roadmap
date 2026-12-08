@@ -16,20 +16,13 @@ const link = "text-accent underline-offset-4 hover:underline";
 
 export default async function AboutPage({ params }: Params) {
   const t = getMessages((await params).locale as Locale).about;
-  const edition = getMessages((await params).locale as Locale).site.edition;
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="text-4xl font-semibold sm:text-5xl">{t.title}</h1>
 
       <section className="prose-max mt-6 space-y-4">
         <h2 className="text-xl font-semibold">{t.roadmapTitle}</h2>
-        <p>
-          {t.roadmapBefore}
-          <a href={SITE.roadmapUrl} className={link} rel="noopener">
-            AI Engineer Roadmap
-          </a>
-          {t.roadmapAfter(SITE.roadmapAuthor, edition)}
-        </p>
+        <p>{t.roadmapText}</p>
 
         <h2 className="text-xl font-semibold">{t.whyTitle}</h2>
         <p>{t.whyText}</p>
