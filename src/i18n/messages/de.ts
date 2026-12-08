@@ -218,6 +218,9 @@ const de: Messages = {
       "Die Projektschritte und der Code sind auf Englisch, passend zu den verwendeten Bibliotheken und Befehlen.",
   },
   quiz: {
+    runLabel: "Deine Antworten als Testlauf",
+    nextReview: (days: number) =>
+      days === 0 ? "kommt heute zur Wiederholung" : `kommt in ${days} ${days === 1 ? "Tag" : "Tagen"} zur Wiederholung`,
     title: "Themen-Check",
     intro: "Beantworte alle 5 Fragen und schick sie dann ab.",
     score: "Ergebnis:",

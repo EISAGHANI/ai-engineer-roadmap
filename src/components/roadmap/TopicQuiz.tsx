@@ -10,15 +10,18 @@ import { transitions, useMotionSafe } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import type { Quiz } from "@/content/schema";
 import { useT } from "@/i18n/client";
+import { buildQuizRun, daysUntil } from "@/lib/quiz-run";
 
 interface TopicQuizProps {
   quiz: Quiz;
   color: string;
+  /** Concept slug, used in the test-run command line ("pytest quiz/llm-03-self-attention"). */
+  slug?: string;
 }
 
 const LETTERS = ["A", "B", "C", "D"];
 
-export function TopicQuiz({ quiz, color }: TopicQuizProps) {
+export function TopicQuiz({ quiz, color, slug }: TopicQuizProps) {
   const t = useT();
   const motionSafe = useMotionSafe();
   const questionSets = React.useMemo(() => [quiz.questions, ...(quiz.retakes ?? [])], [quiz]);
@@ -29,12 +32,16 @@ export function TopicQuiz({ quiz, color }: TopicQuizProps) {
     questions.map(() => null),
   );
   const [submitted, setSubmitted] = React.useState(false);
+  const startedAt = React.useRef<number | null>(null);
+  const [durationMs, setDurationMs] = React.useState(0);
+  const record = useLearning((s) => s.quiz[quiz.conceptId]);
 
   React.useEffect(() => {
     setOpen(false);
     setSetIndex(0);
     setAnswers(quiz.questions.map(() => null));
     setSubmitted(false);
+    startedAt.current = null;
   }, [quiz]);
 
   const answeredCount = answers.filter((a) => a !== null).length;
@@ -43,12 +50,14 @@ export function TopicQuiz({ quiz, color }: TopicQuizProps) {
 
   function choose(questionIndex: number, optionIndex: number) {
     if (submitted) return;
+    if (startedAt.current === null) startedAt.current = Date.now();
     setAnswers((current) => current.map((a, i) => (i === questionIndex ? optionIndex : a)));
   }
 
   function submit() {
     if (!allAnswered) return;
     setSubmitted(true);
+    setDurationMs(startedAt.current === null ? 0 : Date.now() - startedAt.current);
     const correct = questions.filter((q, i) => answers[i] === q.correctAnswer).length;
     useLearning.getState().recordQuiz(quiz.conceptId, correct, questions.length);
   }
@@ -58,7 +67,18 @@ export function TopicQuiz({ quiz, color }: TopicQuizProps) {
     setSetIndex(next);
     setAnswers(questionSets[next].map(() => null));
     setSubmitted(false);
+    startedAt.current = null;
   }
+
+  const run = submitted
+    ? buildQuizRun({
+        path: `quiz/${quiz.conceptId}${slug ? `-${slug}` : ""}`,
+        prompts: questions.map((q) => q.prompt),
+        correct: questions.map((q, i) => answers[i] === q.correctAnswer),
+        durationMs,
+      })
+    : null;
+  const reviewDays = submitted && record ? daysUntil(record.dueAt) : null;
 
   const headingId = `quiz-${quiz.conceptId}`;
   const panelId = `quiz-panel-${quiz.conceptId}`;
@@ -143,6 +163,47 @@ export function TopicQuiz({ quiz, color }: TopicQuizProps) {
               </p>
             )}
 
+            {run && (
+              <div
+                className="mt-1 overflow-x-auto rounded-lg border border-border px-4 py-3 font-mono text-[13px] leading-relaxed"
+                style={{ backgroundColor: "#0d1117", color: "#c9d1d9" }}
+                aria-label={t.quiz.runLabel}
+                role="group"
+              >
+                <p style={{ color: "#8b949e" }}>
+                  <span aria-hidden="true">$ </span>
+                  {run.command}
+                </p>
+                <ol className="mt-1">
+                  {run.lines.map((line) => (
+                    <li key={line.index}>
+                      <a
+                        href={`#${panelId}-q${line.index}`}
+                        className="flex justify-between gap-4 rounded px-1 -mx-1 hover:bg-white/5 focus-visible:outline-1 focus-visible:outline-offset-0"
+                      >
+                        <span className="truncate">{line.name}</span>
+                        <span className="shrink-0 font-semibold" style={{ color: line.passed ? "#3fb950" : "#f85149" }}>
+                          {line.passed ? "PASSED" : "FAILED"}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+                <p
+                  className="mt-2 border-t pt-2 font-semibold"
+                  style={{ borderColor: "#30363d", color: run.failed > 0 ? "#f85149" : "#3fb950" }}
+                >
+                  {run.summary}
+                </p>
+                {reviewDays !== null && (
+                  <p className="mt-0.5" style={{ color: "#8b949e" }}>
+                    <span aria-hidden="true">→ </span>
+                    {t.quiz.nextReview(reviewDays)}
+                  </p>
+                )}
+              </div>
+            )}
+
             <ol
               className={cn("space-y-6", !submitted || t.quiz.languageNote ? "mt-5" : "")}
               lang="en"
@@ -152,7 +213,7 @@ export function TopicQuiz({ quiz, color }: TopicQuizProps) {
                 const name = `quiz-${quiz.conceptId}-${setIndex}-${qi}`;
                 const wasRight = submitted && selected === question.correctAnswer;
                 return (
-                  <li key={`${setIndex}-${qi}`}>
+                  <li key={`${setIndex}-${qi}`} id={`${panelId}-q${qi}`} className="scroll-mt-24">
                     <fieldset>
                       <legend className="flex w-full gap-3 text-[15px] leading-snug font-medium">
                         <span

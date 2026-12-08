@@ -217,6 +217,9 @@ const en = {
     englishOnly: "",
   },
   quiz: {
+    runLabel: "Your answers as a test run",
+    nextReview: (days: number) =>
+      days === 0 ? "comes back for review today" : `comes back for review in ${days} ${days === 1 ? "day" : "days"}`,
     title: "Topic check",
     intro: "Answer all 5 questions, then submit.",
     score: "Score:",

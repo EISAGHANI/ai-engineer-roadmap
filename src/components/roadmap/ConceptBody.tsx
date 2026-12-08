@@ -310,7 +310,7 @@ export function ConceptBody({
         )}
       </section>
 
-      {activeQuiz && <TopicQuiz key={c.id} quiz={activeQuiz} color={color} />}
+      {activeQuiz && <TopicQuiz key={c.id} quiz={activeQuiz} color={color} slug={c.slug} />}
 
       {view.buildProject && !buildProjectAnchor && (
         <section
