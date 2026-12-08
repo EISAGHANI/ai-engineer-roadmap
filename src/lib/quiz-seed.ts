@@ -9,7 +9,7 @@ import { customQuizzes } from "@/content/quizzes";
  */
 
 /** Bump this when the generator changes; the database is re-seeded once per version. */
-export const QUIZ_SEED_VERSION = "2026-11-30.1";
+export const QUIZ_SEED_VERSION = "2026-12-08.1";
 
 const AREA_NAMES: Record<string, string> = {
   llm: "LLM",
@@ -103,7 +103,11 @@ export function buildQuizSeedRows(concepts: Concept[]): QuizSeedRow[] {
       3,
       seed(1),
     ) as [string, string, string];
-    const wrongOfficialAny = pickDistinct(allOfficial, [c.official], 3, seed(2)) as [string, string, string];
+    const wrongOfficialAny = pickDistinct(allOfficial, [c.official], 3, seed(2)) as [
+      string,
+      string,
+      string,
+    ];
     const wrongAreas = pickDistinct(otherAreas, [areaName], 3, seed(3)) as [string, string, string];
     const wrongNamesSameArea = pickDistinct(
       sameArea.map((x) => x.name),
@@ -144,7 +148,11 @@ export function buildQuizSeedRows(concepts: Concept[]): QuizSeedRow[] {
         {
           prompt: `In which part of the ${areaName} area is ${c.name}?`,
           correct: tierLabel,
-          wrong: [otherTier, "Prerequisites, before the roadmap starts", "The portfolio projects at the end"],
+          wrong: [
+            otherTier,
+            "Prerequisites, before the roadmap starts",
+            "The portfolio projects at the end",
+          ],
           explanation: `${c.name} is concept ${String(c.number).padStart(2, "0")}, so it is in ${tierLabel.toLowerCase()}.`,
         },
         {
@@ -224,19 +232,31 @@ export function buildQuizSeedRows(concepts: Concept[]): QuizSeedRow[] {
           : {
               prompt: `What is a safe way to learn ${c.name}?`,
               correct: "Build a small example and check the result",
-              wrong: ["Copy output without reading it", "Skip the base concepts", "Treat one demo as proof"],
+              wrong: [
+                "Copy output without reading it",
+                "Skip the base concepts",
+                "Treat one demo as proof",
+              ],
               explanation: `A small, checked example is the fastest way to understand ${c.name}.`,
             },
         {
           prompt: `How do you know ${c.name} is working in your app?`,
           correct: "Measure it on representative test cases",
-          wrong: ["Trust the first output you see", "Turn off logging", "Ask the model if it worked"],
+          wrong: [
+            "Trust the first output you see",
+            "Turn off logging",
+            "Ask the model if it worked",
+          ],
           explanation: `Check ${c.name} with repeatable tests on realistic inputs, not a single example.`,
         },
         {
           prompt: `Which concept name matches this simple explanation? "${kid}"`,
           correct: c.name,
-          wrong: pickDistinct(allNames, [c.name, ...wrongNamesSameArea], 3, seed(8)) as [string, string, string],
+          wrong: pickDistinct(allNames, [c.name, ...wrongNamesSameArea], 3, seed(8)) as [
+            string,
+            string,
+            string,
+          ],
           explanation: `That is the "Explain like I'm 8" line for ${c.name}.`,
         },
         {
@@ -250,7 +270,10 @@ export function buildQuizSeedRows(concepts: Concept[]): QuizSeedRow[] {
 
     sets.forEach((set, setIndex) => {
       set.forEach((draft, questionIndex) => {
-        const options = shuffle([draft.correct, ...draft.wrong], `${c.id}:${setIndex}:${questionIndex}`);
+        const options = shuffle(
+          [draft.correct, ...draft.wrong],
+          `${c.id}:${setIndex}:${questionIndex}`,
+        );
         rows.push({
           conceptId: c.id,
           setIndex,

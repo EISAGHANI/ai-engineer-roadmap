@@ -13,7 +13,10 @@ describe("topic quiz generator", () => {
     for (const r of rows) {
       const id = `${r.conceptId} ${r.setIndex}.${r.questionIndex}`;
       expect(new Set(r.options).size, id).toBe(4);
-      expect(r.options.every((o) => o.trim().length > 0), id).toBe(true);
+      expect(
+        r.options.every((o) => o.trim().length > 0),
+        id,
+      ).toBe(true);
       expect(r.correctAnswer, id).toBeGreaterThanOrEqual(0);
       expect(r.correctAnswer, id).toBeLessThan(4);
     }
@@ -48,11 +51,36 @@ describe("hand-written topic quizzes", () => {
     }
   });
 
+  it("have unique, non-empty prompts and non-empty explanations", async () => {
+    const { customQuizzes } = await import("@/content/quizzes");
+    for (const [id, sets] of Object.entries(customQuizzes)) {
+      const prompts = sets.flat().map((q) => q.prompt.trim());
+      expect(
+        prompts.every((p) => p.length > 0),
+        id,
+      ).toBe(true);
+      expect(new Set(prompts).size, id).toBe(15);
+      for (const q of sets.flat()) {
+        expect(q.explanation.trim().length, q.prompt).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it("replace the generated questions for Self-Attention", async () => {
     const { default: selfAttention } = await import("@/content/quizzes/llm-03");
     const rows = buildQuizSeedRows(concepts).filter((r) => r.conceptId === "llm-03");
     expect(rows).toHaveLength(15);
     expect(rows[0].prompt).toBe(selfAttention[0][0].prompt);
     expect(rows.map((r) => "ABCD"[r.correctAnswer]).join("")).toBe("BCADCBADACBDBDA");
+  });
+
+  it("replace the generated questions for Context Windows and bump seed version", async () => {
+    const { default: contextWindows } = await import("@/content/quizzes/llm-04");
+    const { QUIZ_SEED_VERSION } = await import("@/lib/quiz-seed");
+    const rows = buildQuizSeedRows(concepts).filter((r) => r.conceptId === "llm-04");
+    expect(rows).toHaveLength(15);
+    expect(rows[0].prompt).toBe(contextWindows[0][0].prompt);
+    expect(rows.map((r) => "ABCD"[r.correctAnswer]).join("")).toBe("CADBCDBACBDACBD");
+    expect(QUIZ_SEED_VERSION).toBe("2026-12-08.1");
   });
 });
