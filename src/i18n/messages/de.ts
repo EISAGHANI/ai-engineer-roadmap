@@ -313,6 +313,13 @@ const de: Messages = {
     importFailed: "Diese Datei konnte nicht gelesen werden.",
     areaProgress: (name) => `Fortschritt ${name}`,
     usedOf: (done) => `${done} von 20 im Code genutzt`,
+    activityTitle: "Lernaktivität",
+    activitySummary: (days: number, weeks: number) => `${days} aktive ${days === 1 ? "Tag" : "Tage"} in den letzten ${weeks} Wochen`,
+    activityStreak: (n: number) => `Serie ${n} ${n === 1 ? "Tag" : "Tage"}`,
+    activityCell: (day: string, count: number) =>
+      count === 0 ? `${day}: keine Aktivität` : `${day}: ${count} ${count === 1 ? "Aktion" : "Aktionen"}`,
+    activityLess: "Weniger",
+    activityMore: "Mehr",
     usedSuffix: " (genutzt)",
   },
   continueLearning: {

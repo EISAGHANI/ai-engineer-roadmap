@@ -7,6 +7,7 @@ import { ProgressRing } from "@/components/ui/ProgressRing";
 import { Button } from "@/components/ui/Button";
 import { AccountCard } from "@/components/auth/AccountCard";
 import { MyProjects, type MyProjectsArea } from "./MyProjects";
+import { ActivityGraph } from "./ActivityGraph";
 import { useProgress, useHydrated, countUsed } from "@/lib/progress";
 import { localDay, WEEKLY_GOAL, weekProgress, weeksInARow } from "@/lib/weekly-goal";
 import { useBuildSteps } from "@/lib/build-steps-store";
@@ -121,6 +122,8 @@ export function ProgressView({ areas, prerequisites, projectAreas }: ProgressVie
         </div>
         <Stat label={t.progress.prerequisites} value={`${prereqDone} / ${prerequisites.length}`} />
       </div>
+
+      <ActivityGraph />
 
       <div className="mt-6 flex flex-wrap gap-2">
         <Button variant="secondary" onClick={download}>
