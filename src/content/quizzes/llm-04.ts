@@ -11,12 +11,12 @@ const quiz: CustomQuiz = [
   [
     {
       prompt:
-        "Because standard LLM chat APIs are stateless, which set of tokens must fit together inside a model's context window on every single request?",
+        "Because standard LLM chat APIs are stateless, which tokens share the model's context window on every single request?",
       options: [
-        "Only the latest user message and the newly generated assistant reply",
-        "The system prompt and user messages, while tool schemas and tool outputs are billed outside the window",
-        "The system prompt, tool definitions, conversation history, retrieved chunks, tool outputs and the generated reply",
-        "Only the input prompt tokens, because generated output tokens are governed exclusively by a separate buffer",
+        "Only the newest user message and assistant reply, while prior turns live in server session RAM",
+        "The system prompt and user messages, whereas tool schemas and tool outputs sit outside the limit",
+        "System prompt, tool schemas, chat history, retrieved text, tool outputs and the generated reply",
+        "Only input prompt tokens, because generated output tokens draw from a separate output buffer",
       ],
       correctAnswer: 2,
       explanation:
@@ -26,10 +26,10 @@ const quiz: CustomQuiz = [
       prompt:
         "A model has a 128,000-token context window and a 16,384-token maximum output limit. Your request sends 1,500 system tokens, 2,500 tool-schema tokens, 114,000 history and RAG tokens, and a 2,000-token user message. Why does setting max_tokens = 12,000 fail validation?",
       options: [
-        "The 120,000 input tokens plus 12,000 reserved output tokens exceed the shared 128,000-token context window",
-        "The 12,000 requested output tokens exceed the model's 16,384-token standalone output cap",
-        "Tool-schema tokens count twice toward the context window whenever RAG chunks are attached",
-        "System prompts and user messages cannot both be present when history exceeds 100,000 tokens",
+        "120,000 input tokens plus 12,000 reserved output tokens exceed the 128,000-token window",
+        "The requested 12,000 output tokens exceed the model's standalone 16,384-token output cap",
+        "Tool-schema and system-prompt tokens are subtracted twice whenever RAG context is present",
+        "Reserve output tokens must always be set to at least 25% of the total input prompt length",
       ],
       correctAnswer: 0,
       explanation:
@@ -39,10 +39,10 @@ const quiz: CustomQuiz = [
       prompt:
         "In a standard causal Transformer without linear-attention approximations, how does self-attention prefill compute scale when you double the input prompt length from N to 2N tokens?",
       options: [
-        "It stays constant at O(1) because prefill processes all prompt tokens in parallel",
-        "It increases by a factor of √2 due to the 1/√dₖ attention scaling term",
-        "It doubles (2×) because each new token attends only to the immediately preceding token",
-        "It quadruples (4×) due to O(N²) pairwise token-to-token attention, increasing time to first token",
+        "It stays O(1) constant because GPU tensor cores evaluate all prompt tokens in one parallel step",
+        "It scales by √2 because scaled dot-product attention divides pairwise logits by the factor √dₖ",
+        "It doubles (2×) because each prompt token only computes attention against its immediate neighbor",
+        "It quadruples (4×) due to O(N²) pairwise attention, raising latency to the first output token",
       ],
       correctAnswer: 3,
       explanation:
@@ -50,29 +50,29 @@ const quiz: CustomQuiz = [
     },
     {
       prompt:
-        "Why does an identical semantic payload often consume substantially more of the context window when written in non-English scripts or deeply nested, pretty-printed JSON rather than plain English prose?",
+        "Why does an identical semantic payload often consume substantially more of the context window when written in non-English scripts or pretty-printed JSON rather than plain English prose?",
       options: [
-        "Transformers pad every non-ASCII character and JSON brace to a fixed 32-token alignment boundary",
-        "English-centric BPE tokenizers split rarer scripts into multi-byte subwords and spend extra tokens on repeated keys and whitespace",
-        "Chat APIs automatically translate non-English text and JSON schemas into XML before counting tokens",
-        "Tokenizers assign one token per character for English prose but two tokens per bit for UTF-8 sequences",
+        "Transformers pad every non-ASCII code point and JSON delimiter to an 8-token alignment boundary",
+        "English-centric BPE splits rare scripts into byte/subword fragments and tokenizes keys and whitespace",
+        "Chat endpoints serialize non-English inputs and JSON payloads into escaped UTF-16 hex before BPE runs",
+        "Subword vocabularies allocate fixed 4-token prefixes whenever indentation or Unicode blocks change",
       ],
       correctAnswer: 1,
       explanation:
-        "BPE vocabularies trained heavily on English compress common English words into single tokens, whereas rare scripts, punctuation and whitespace fragment into many pieces.",
+        "BPE vocabularies trained heavily on English compress common English words into single tokens, whereas rare scripts, keys and whitespace fragment into many tokens.",
     },
     {
       prompt:
-        "According to Anthropic's Claude context-window documentation, how are extended thinking tokens accounted for across a multi-turn conversation?",
+        "According to Anthropic's Claude context-window documentation, how do extended thinking blocks affect context-window usage across multi-turn conversations and tool-use loops?",
       options: [
-        "Thinking tokens never count toward either the current turn's context window or max_tokens budget",
-        "Every prior turn's full thinking block is permanently retained in input tokens, compounding quadratically every turn",
-        "Current-turn thinking tokens count toward the active window, while prior-turn thinking blocks are stripped from later turns' effective context",
-        "Thinking tokens are deducted solely from the system-prompt allocation and cannot exceed 1,024 tokens",
+        "Thinking tokens sit in an off-window scratchpad and never count toward max_tokens or active context limits",
+        "Thinking blocks are always stripped before tool execution, even mid-turn when tool results are returned",
+        "Thinking counts toward active limits; active tool loops keep it, while later turns strip or keep it by model",
+        "Thinking tokens are deducted solely from a fixed 4,096-token system reserve independent of prompt length",
       ],
       correctAnswer: 2,
       explanation:
-        "Active thinking consumes budget on the current turn, but stripping earlier thinking blocks prevents multi-turn reasoning traces from bloating subsequent prompts.",
+        "Current-turn thinking counts toward context and max_tokens, must stay intact across mid-turn tool loops, and on later turns is either auto-stripped (earlier models) or retained unless cleared via context editing (newer keep-all models).",
     },
   ],
   [
@@ -80,9 +80,9 @@ const quiz: CustomQuiz = [
       prompt:
         "Which two benchmark tasks did Liu et al. (2023) use in 'Lost in the Middle' to measure how effectively language models utilize information across long contexts?",
       options: [
-        "Next-sentence prediction on Wikipedia and byte-level machine translation",
-        "Abstract arithmetic chain-of-thought and Python unit-test synthesis",
-        "Single-sentence sentiment classification and masked-token cloze completion",
+        "Next-sentence prediction on Wikipedia articles and byte-level neural machine translation",
+        "Multi-step symbolic arithmetic chain-of-thought and automated Python unit-test synthesis",
+        "Single-sentence sentiment classification and masked-language-model cloze completion",
         "Multi-document question answering and synthetic JSON key-value retrieval",
       ],
       correctAnswer: 3,
@@ -93,10 +93,10 @@ const quiz: CustomQuiz = [
       prompt:
         "In Liu et al. (2023), what performance pattern emerged as the position of the relevant document or key-value pair was moved from the start to the end of a long input context?",
       options: [
-        "A monotonically decreasing exponential curve where only the first 512 tokens were recalled reliably",
-        "A U-shaped accuracy curve with strong primacy and recency recall at the edges and a sharp drop in the middle",
-        "An inverted-U curve peaking dead-center in the prompt where positional embeddings have minimum norm",
-        "A uniform flat line up to the context limit followed by an abrupt cliff to zero accuracy",
+        "A monotonic exponential decay where only tokens inside the initial 512 positions were recalled reliably",
+        "A U-shaped curve with strong primacy and recency recall at the edges and sharp degradation mid-prompt",
+        "An inverted-U curve peaking near the middle of the prompt where relative positional distances balance",
+        "A flat plateau across the advertised window followed by an immediate cliff to zero past the limit",
       ],
       correctAnswer: 1,
       explanation:
@@ -104,42 +104,42 @@ const quiz: CustomQuiz = [
     },
     {
       prompt:
-        "What surprising result did Liu et al. (2023) observe when comparing long-context multi-document QA against a closed-book baseline (answering with zero retrieved documents)?",
+        "What result did Liu et al. (2023) observe when comparing 20-document long-context QA against a closed-book baseline (answering with zero retrieved documents)?",
       options: [
-        "When the gold document sat in the middle of 20+ documents, accuracy for some models fell below their zero-document closed-book score",
-        "Adding any retrieved document—regardless of position—guaranteed at least a 25-percentage-point gain over closed-book QA",
-        "Closed-book accuracy always exceeded oracle single-document QA whenever the prompt exceeded 4,000 tokens",
-        "Models refused to output an answer whenever the gold document was placed in the final position",
+        "With the gold passage in the middle, some models scored below their zero-document closed-book baseline",
+        "Adding a gold passage at any index always beat the closed-book baseline by at least 20 percentage points",
+        "Closed-book accuracy exceeded oracle single-document QA whenever total input length passed 4,000 tokens",
+        "Models only dropped below closed-book accuracy when the gold passage was placed in the very first slot",
       ],
       correctAnswer: 0,
       explanation:
-        "Buried amid many distractors, a mid-prompt gold passage was utilized so poorly that models like GPT-3.5-Turbo underperformed answering from parametric memory alone.",
+        "Buried amid distractors, a mid-prompt gold passage was utilized so poorly that models like GPT-3.5-Turbo underperformed answering from parametric memory alone.",
     },
     {
       prompt:
         "When evaluated within their trained sequence lengths, why were encoder-decoder models (such as Flan-T5-XXL and Flan-UL2) more robust to middle-position degradation than causal decoder-only models?",
       options: [
-        "Encoder-decoder models dispense with self-attention entirely in favor of state-space convolutions",
-        "Their decoders truncate the middle 50% of encoder hidden states before cross-attention runs",
-        "Their bidirectional encoders let each document token attend to both preceding and succeeding context tokens",
-        "They store input documents in an external vector database rather than inside the context window",
+        "Encoder-decoder architectures replace quadratic self-attention with position-invariant pooling layers",
+        "Their cross-attention layers mask out the first and last deciles of encoder states during decoding",
+        "Their bidirectional encoders let each document token attend to both past and future tokens",
+        "They index retrieved passages in external key-value memory rather than concatenating them in context",
       ],
       correctAnswer: 2,
       explanation:
-        "Bidirectional self-attention in the encoder contextualizes every token against future tokens, softening positional sensitivity across the prompt.",
+        "Bidirectional self-attention in the encoder contextualizes every token against both preceding and succeeding tokens, softening positional sensitivity.",
     },
     {
       prompt:
-        "What prompt-structuring intervention—termed 'query-aware contextualization' in Liu et al. (2023)—dramatically improved causal decoder-only performance on synthetic key-value retrieval?",
+        "What prompt-structuring change—called 'query-aware contextualization' in Liu et al. (2023)—dramatically improved causal decoder-only recall on synthetic key-value retrieval?",
       options: [
-        "Sorting all JSON keys alphabetically and padding every value to the exact same token length",
-        "Placing the query both before and after the input data so causal attention encodes documents with the query already in view",
-        "Repeating the entire block of retrieved documents three times back-to-back inside the user message",
-        "Replacing natural-language queries with base64-encoded MD5 hashes of the target keys",
+        "Sorting all JSON keys lexicographically and padding every value string to an identical token count",
+        "Placing the query both before and after the data so causal attention encodes items with the query in view",
+        "Duplicating the entire retrieved key-value payload three times consecutively inside the user message",
+        "Rewriting natural-language lookup keys into fixed-width hexadecimal hashes prior to tokenization",
       ],
       correctAnswer: 1,
       explanation:
-        "Because causal decoders only attend leftward, prepending the query lets document representations condition on what is being sought as they are processed.",
+        "Because causal decoders only attend leftward, prepending the query lets document representations condition on what is being sought as they are read.",
     },
   ],
   [
@@ -147,10 +147,10 @@ const quiz: CustomQuiz = [
       prompt:
         "In Anthropic's 'Effective Context Engineering for AI Agents', what do 'context rot' and the 'attention budget' describe?",
       options: [
-        "Bit-flip corruption of GPU HBM weights when a server processes prompts near its thermal limit",
-        "The automatic expiration of provider prompt-cache entries after five minutes of inactivity",
-        "A hard billing quota that blocks API calls once cumulative monthly input tokens exceed a tier threshold",
-        "Gradual recall and reasoning degradation as token count grows, because finite model attention is diluted by low-signal tokens",
+        "Silent eviction of older KV-cache pages when GPU HBM utilization crosses a server threshold",
+        "Automatic expiration of provider prompt-cache prefixes after five minutes of request inactivity",
+        "Progressive quantization of middle-layer activations from BF16 to INT4 once prompts pass 100k tokens",
+        "Gradual recall degradation as tokens grow, since finite attention is diluted by low-signal context",
       ],
       correctAnswer: 3,
       explanation:
@@ -160,53 +160,53 @@ const quiz: CustomQuiz = [
       prompt:
         "What does Anthropic identify as the 'right altitude' when writing system prompts for long-horizon agents?",
       options: [
-        "Specific enough heuristics to guide behavior clearly without brittle hardcoded if-else sprawl or vague platitudes, organized into tagged sections",
-        "An exhaustive decision tree enumerating every conceivable edge case in tens of thousands of tokens",
-        "A single one-sentence persona prompt that leaves all tool policies and constraints implicit",
-        "Embedding raw few-shot transcripts of 50 complete agent trajectories directly inside the system prompt",
+        "Clear heuristics organized in tagged sections, avoiding brittle if-else sprawl and vague platitudes",
+        "An exhaustive rulebook enumerating every edge case in rigid conditional branches across 20k tokens",
+        "A minimal one-line role statement that leaves tool conventions and constraints completely implicit",
+        "Pasting dozens of full multi-turn agent transcripts verbatim into the system prompt as demonstrations",
       ],
       correctAnswer: 0,
       explanation:
-        "Right-altitude prompts avoid both fragile over-specification and under-specified ambiguity, using clear XML or Markdown boundaries to conserve attention.",
+        "Right-altitude prompts balance specificity and flexibility, using clear XML or Markdown sections without burning attention on brittle rule lists.",
     },
     {
       prompt:
         "How does the 'just-in-time' (progressive disclosure) context strategy for AI agents differ from upfront context stuffing?",
       options: [
-        "It pre-loads the entire codebase into the first user turn and disables all file-reading tools afterward",
-        "It streams tokens to the user interface before running safety classifiers on the prompt",
-        "It keeps lightweight identifiers like file paths or queries in context and fetches detailed data on demand via tools",
-        "It re-trains LoRA adapters on every user message instead of passing conversation history",
+        "It pre-loads every repository file into turn one and disables read tools for the rest of the run",
+        "It streams partial assistant tokens to the client before evaluating tool-input JSON schemas",
+        "It holds lightweight references like paths or queries and loads full data on demand via tools",
+        "It fine-tunes per-session LoRA weights on retrieved chunks instead of placing text in the prompt",
       ],
       correctAnswer: 2,
       explanation:
-        "Holding compact references (paths, globs, schema names) and pulling full contents only when needed keeps the baseline context lean and focused.",
+        "Holding compact identifiers (file paths, globs, queries) and pulling full contents only when needed keeps the active context window lean and high-signal.",
     },
     {
       prompt:
         "Why is 'tool-result clearing' highlighted as one of the safest, highest-leverage forms of context editing in multi-step agent loops?",
       options: [
-        "Removing tool schemas forces the model to hallucinate faster inline JSON without API round-trips",
-        "Raw tool outputs like verbose JSON or logs bloat history, and once distilled by the agent the stale payloads add noise rather than signal",
-        "Providers charge 10× higher per-token rates for tool-role messages than for user-role messages",
-        "Causal self-attention mathematically prohibits attending across more than three tool-result blocks",
+        "Stripping all tool schemas after turn one lets the model emit raw shell calls with lower latency",
+        "Old raw tool outputs bloat history with stale noise once the agent has extracted the key takeaway",
+        "Clearing only the latest tool result forces the agent to re-verify every external API call twice",
+        "Provider APIs bill tool-result tokens at output-token rates on every subsequent turn unless deleted",
       ],
       correctAnswer: 1,
       explanation:
-        "Deep in an execution loop, old bulky tool responses rarely need to be re-read verbatim, so pruning them reclaims massive token and attention headroom.",
+        "Deep in an agent loop, bulky historical JSON blobs or search logs rarely need to be re-read verbatim, so pruning them reclaims massive attention headroom.",
     },
     {
       prompt:
-        "Among Anthropic's three long-horizon agent patterns—compaction, structured note-taking and sub-agent architectures—what is the distinct mechanism of sub-agent architectures?",
+        "Among Anthropic's three long-horizon agent patterns—compaction, structured note-taking and sub-agent architectures—what distinguishes sub-agent architectures?",
       options: [
-        "Summarizing the main thread in-place and restarting the same agent with the summary plus recent files",
-        "Persisting a single agent's to-do list and findings to an external Markdown file on disk across resets",
-        "Splitting one prompt evenly across four identical replicas to compute a majority-vote ensemble token by token",
-        "Delegating focused exploration to isolated child context windows that return only a condensed 1,000–2,000-token synthesis to the coordinator",
+        "Summarizing the active chat in-place and restarting the same agent loop from that compressed state",
+        "Writing milestones and to-dos to an external Markdown file on disk that persists across resets",
+        "Running four identical prompts in parallel windows and selecting each next token by majority vote",
+        "Running focused subtasks in isolated child windows that return condensed 1k–2k-token summaries",
       ],
       correctAnswer: 3,
       explanation:
-        "Sub-agents absorb tens of thousands of noisy search or debugging tokens in separate windows so the lead agent's context receives only distilled findings.",
+        "Sub-agents absorb tens of thousands of noisy exploration tokens in separate context windows so the coordinator receives only a concise synthesis.",
     },
   ],
 ];

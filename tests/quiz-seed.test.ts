@@ -66,6 +66,18 @@ describe("hand-written topic quizzes", () => {
     }
   });
 
+  it("do not systematically make the correct answer the longest option", async () => {
+    const { customQuizzes } = await import("@/content/quizzes");
+    for (const [id, sets] of Object.entries(customQuizzes)) {
+      const questions = sets.flat();
+      const strictlyLongest = questions.filter((q) => {
+        const correctLen = q.options[q.correctAnswer].length;
+        return q.options.every((opt, idx) => idx === q.correctAnswer || opt.length < correctLen);
+      }).length;
+      expect(strictlyLongest, `${id} longest-option giveaway count`).toBeLessThanOrEqual(5);
+    }
+  });
+
   it("replace the generated questions for Self-Attention", async () => {
     const { default: selfAttention } = await import("@/content/quizzes/llm-03");
     const rows = buildQuizSeedRows(concepts).filter((r) => r.conceptId === "llm-03");
