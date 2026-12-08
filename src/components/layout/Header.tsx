@@ -3,7 +3,18 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, Sun, Moon, Sparkles, Menu, X, Accessibility, User, Languages } from "lucide-react";
+import {
+  Search,
+  Sun,
+  Moon,
+  Sparkles,
+  Menu,
+  X,
+  Accessibility,
+  User,
+  Languages,
+  ChevronDown,
+} from "lucide-react";
 import { useSettings } from "@/lib/settings";
 import { useProgress, useHydrated, countUsed } from "@/lib/progress";
 import { useAuth } from "@/lib/auth-client";
@@ -17,7 +28,9 @@ import { useLocale, useLocalePath, useT } from "@/i18n/client";
 import { LOCALES, localePath, stripLocale } from "@/i18n/config";
 
 // Search (and fuse.js) loads only the first time the palette is opened.
-const CommandPalette = dynamic(() => import("./CommandPalette").then((m) => m.CommandPalette), { ssr: false });
+const CommandPalette = dynamic(() => import("./CommandPalette").then((m) => m.CommandPalette), {
+  ssr: false,
+});
 
 export interface HeaderArea {
   id: string;
@@ -29,6 +42,14 @@ interface HeaderProps {
   areas: HeaderArea[];
   searchItems: SearchItem[];
   totalConcepts: number;
+}
+
+export type AreasMenuEvent =
+  { type: "escape" } | { type: "select" } | { type: "pointerdown"; insideMenu: boolean };
+
+export function shouldCloseAreasMenu(event: AreasMenuEvent): boolean {
+  if (event.type === "escape" || event.type === "select") return true;
+  return !event.insideMenu;
 }
 
 export function Header({ areas, searchItems, totalConcepts }: HeaderProps) {
@@ -53,6 +74,8 @@ export function Header({ areas, searchItems, totalConcepts }: HeaderProps) {
     if (paletteOpen) setPaletteLoaded(true);
   }, [paletteOpen]);
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const [areasOpen, setAreasOpen] = React.useState(false);
+  const areasRef = React.useRef<HTMLDivElement>(null);
   const theme = useSettings((s) => s.theme);
   const toggleTheme = useSettings((s) => s.toggleTheme);
   const simple = useSettings((s) => s.simpleMode);
@@ -80,7 +103,33 @@ export function Header({ areas, searchItems, totalConcepts }: HeaderProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  React.useEffect(() => setMenuOpen(false), [pathname]);
+  React.useEffect(() => {
+    setMenuOpen(false);
+    setAreasOpen(false);
+  }, [pathname]);
+
+  React.useEffect(() => {
+    if (!areasOpen) return;
+    function onPointerDown(e: PointerEvent) {
+      const insideMenu = Boolean(
+        areasRef.current && e.target instanceof Node && areasRef.current.contains(e.target),
+      );
+      if (shouldCloseAreasMenu({ type: "pointerdown", insideMenu })) {
+        setAreasOpen(false);
+      }
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape" && shouldCloseAreasMenu({ type: "escape" })) {
+        setAreasOpen(false);
+      }
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [areasOpen]);
 
   const nav = [
     { href: "/start", label: t.header.nav.start },
@@ -103,9 +152,15 @@ export function Header({ areas, searchItems, totalConcepts }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
-        <Link href={lp("/")} className="flex items-center gap-2 font-display text-lg font-semibold">
-          <span className="grid h-8 w-8 grid-cols-2 gap-0.5 rounded-md bg-surface-2 p-1" aria-hidden="true">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4">
+        <Link
+          href={lp("/")}
+          className="flex shrink-0 items-center gap-2 whitespace-nowrap font-display text-lg font-semibold"
+        >
+          <span
+            className="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md bg-surface-2 p-1"
+            aria-hidden="true"
+          >
             <span className="rounded-sm" style={{ background: areaVar("llm") }} />
             <span className="rounded-sm" style={{ background: areaVar("rag") }} />
             <span className="rounded-sm" style={{ background: areaVar("agents") }} />
@@ -114,32 +169,58 @@ export function Header({ areas, searchItems, totalConcepts }: HeaderProps) {
           <span className="hidden sm:inline">AI Engineer Roadmap</span>
         </Link>
 
-        <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label={t.header.mainNav}>
-          <details className="group relative">
-            <summary className="cursor-pointer list-none rounded-full px-3 py-1.5 text-sm text-muted hover:bg-surface-2 hover:text-text">
+        <nav
+          className="ml-2 hidden items-center gap-0.5 whitespace-nowrap xl:flex"
+          aria-label={t.header.mainNav}
+        >
+          <div ref={areasRef} className="relative">
+            <button
+              type="button"
+              aria-expanded={areasOpen}
+              aria-haspopup="true"
+              onClick={() => setAreasOpen((o) => !o)}
+              className={cn(
+                "flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1.5 text-sm hover:bg-surface-2",
+                areasOpen ? "bg-surface-2 text-text" : "text-muted hover:text-text",
+              )}
+            >
               {t.header.areas}
-            </summary>
-            <ul className="absolute top-full left-0 mt-1 w-64 rounded-xl border border-border bg-surface p-2 shadow-xl">
-              {areas.map((a) => (
-                <li key={a.id}>
-                  <Link
-                    href={lp(`/${a.id}`)}
-                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-surface-2"
-                  >
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: areaVar(a.id) }} />
-                    <span className="font-mono text-xs text-muted">{a.number.toString().padStart(2, "0")}</span>
-                    {a.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </details>
+              <ChevronDown
+                className={cn("h-3.5 w-3.5 transition-transform", areasOpen && "rotate-180")}
+                aria-hidden="true"
+              />
+            </button>
+            {areasOpen && (
+              <ul className="absolute top-full left-0 mt-1 w-64 rounded-xl border border-border bg-surface p-2 shadow-xl">
+                {areas.map((a) => (
+                  <li key={a.id}>
+                    <Link
+                      href={lp(`/${a.id}`)}
+                      onClick={() => {
+                        if (shouldCloseAreasMenu({ type: "select" })) setAreasOpen(false);
+                      }}
+                      className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm whitespace-normal hover:bg-surface-2"
+                    >
+                      <span
+                        className="h-2.5 w-2.5 shrink-0 rounded-full"
+                        style={{ background: areaVar(a.id) }}
+                      />
+                      <span className="font-mono text-xs text-muted">
+                        {a.number.toString().padStart(2, "0")}
+                      </span>
+                      {a.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
           {nav.map((n) => (
             <Link
               key={n.href}
               href={lp(n.href)}
               className={cn(
-                "rounded-full px-3 py-1.5 text-sm hover:bg-surface-2",
+                "rounded-full px-2.5 py-1.5 text-sm hover:bg-surface-2",
                 pathname === n.href ? "text-text" : "text-muted hover:text-text",
               )}
             >
@@ -149,29 +230,34 @@ export function Header({ areas, searchItems, totalConcepts }: HeaderProps) {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
             className="flex h-9 items-center gap-2 rounded-full border border-border bg-surface-2 px-3 text-sm text-muted hover:text-text"
             aria-label={t.header.searchAria}
           >
-            <Search className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">{t.header.search}</span>
-            <kbd className="hidden rounded border border-border px-1 font-mono text-[10px] sm:inline">⌘K</kbd>
+            <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline xl:hidden 2xl:inline">{t.header.search}</span>
+            <kbd className="hidden rounded border border-border px-1 font-mono text-[10px] sm:inline">
+              ⌘K
+            </kbd>
           </button>
           <button
             type="button"
             onClick={() => setSimple(!simple)}
             aria-pressed={simple}
             title={t.header.simpleTitle}
+            aria-label={t.header.simpleTitle}
             className={cn(
-              "flex h-9 items-center gap-1 rounded-full px-3 text-sm",
-              simple ? "bg-accent text-accent-ink" : "text-muted hover:bg-surface-2 hover:text-text",
+              "flex h-9 items-center gap-1 rounded-full px-2.5 text-sm",
+              simple
+                ? "bg-accent text-accent-ink"
+                : "text-muted hover:bg-surface-2 hover:text-text",
             )}
           >
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden lg:inline">{t.header.simple}</span>
+            <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="hidden 2xl:inline">{t.header.simple}</span>
           </button>
           <button
             type="button"
@@ -181,7 +267,9 @@ export function Header({ areas, searchItems, totalConcepts }: HeaderProps) {
             aria-label={t.header.reduceMotion}
             className={cn(
               "flex h-9 w-9 items-center justify-center rounded-full",
-              reduce ? "bg-accent text-accent-ink" : "text-muted hover:bg-surface-2 hover:text-text",
+              reduce
+                ? "bg-accent text-accent-ink"
+                : "text-muted hover:bg-surface-2 hover:text-text",
             )}
           >
             <Accessibility className="h-4 w-4" aria-hidden="true" />
@@ -192,7 +280,11 @@ export function Header({ areas, searchItems, totalConcepts }: HeaderProps) {
             aria-label={theme === "dark" ? t.header.toLight : t.header.toDark}
             className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-surface-2 hover:text-text"
           >
-            {theme === "dark" ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
+            {theme === "dark" ? (
+              <Sun className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Moon className="h-4 w-4" aria-hidden="true" />
+            )}
           </button>
           <Link
             href={switchHref}
@@ -200,57 +292,84 @@ export function Header({ areas, searchItems, totalConcepts }: HeaderProps) {
             lang={otherLocale}
             aria-label={t.language.switchAria}
             title={t.language.switchAria}
-            className="flex h-9 items-center gap-1 rounded-full px-2.5 text-xs font-medium text-muted hover:bg-surface-2 hover:text-text"
+            className="flex h-9 items-center gap-1 rounded-full px-2 text-xs font-medium text-muted hover:bg-surface-2 hover:text-text"
           >
-            <Languages className="h-4 w-4" aria-hidden="true" />
+            <Languages className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="font-mono uppercase">{otherLocale}</span>
           </Link>
           <Link
             href={lp("/progress#account")}
-            className="hidden h-9 items-center gap-1.5 rounded-full border border-border bg-surface-2 px-3 text-xs font-medium text-muted hover:text-text sm:flex"
+            className="hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-surface-2 px-2.5 text-xs font-medium text-muted hover:text-text sm:flex"
             title={user ? t.header.signedInAs(user.email) : t.header.signInTitle}
           >
-            <User className="h-3.5 w-3.5" aria-hidden="true" />
+            <User className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             {user ? (
               <>
-                <span className="max-w-24 truncate text-text">{user.name}</span>
-                <span className="h-2 w-2 rounded-full bg-ok" aria-hidden="true" />
+                <span className="hidden max-w-20 truncate text-text 2xl:inline">{user.name}</span>
+                <span className="h-2 w-2 shrink-0 rounded-full bg-good" aria-hidden="true" />
               </>
             ) : (
-              <span>{t.header.signIn}</span>
+              <span className="sm:inline xl:hidden 2xl:inline">{t.header.signIn}</span>
             )}
           </Link>
-          <Link href={lp("/progress")} className="ml-1" aria-label={t.header.progressAria(done, totalConcepts)}>
-            <ProgressRing value={done / totalConcepts} size={36} stroke={4} label={t.header.progressLabel(done, totalConcepts)}>
+          <Link
+            href={lp("/progress")}
+            className="ml-1 shrink-0"
+            aria-label={t.header.progressAria(done, totalConcepts)}
+          >
+            <ProgressRing
+              value={done / totalConcepts}
+              size={36}
+              stroke={4}
+              label={t.header.progressLabel(done, totalConcepts)}
+            >
               {done}
             </ProgressRing>
           </Link>
           <button
             type="button"
-            className="ml-1 flex h-9 w-9 items-center justify-center rounded-full text-muted lg:hidden"
+            className="ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted xl:hidden"
             aria-label={menuOpen ? t.header.closeMenu : t.header.openMenu}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((o) => !o)}
           >
-            {menuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+            {menuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
 
       {menuOpen && (
-        <nav className="border-t border-border bg-surface px-4 py-3 lg:hidden" aria-label={t.header.mobileNav}>
+        <nav
+          className="border-t border-border bg-surface px-4 py-3 xl:hidden"
+          aria-label={t.header.mobileNav}
+        >
           <ul className="grid grid-cols-2 gap-1">
             {areas.map((a) => (
               <li key={a.id}>
-                <Link href={lp(`/${a.id}`)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-surface-2">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: areaVar(a.id) }} />
+                <Link
+                  href={lp(`/${a.id}`)}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-surface-2"
+                >
+                  <span
+                    className="h-2.5 w-2.5 shrink-0 rounded-full"
+                    style={{ background: areaVar(a.id) }}
+                  />
                   {a.name}
                 </Link>
               </li>
             ))}
             {nav.map((n) => (
               <li key={n.href}>
-                <Link href={lp(n.href)} className="block rounded-lg px-3 py-2 text-sm text-muted hover:bg-surface-2">
+                <Link
+                  href={lp(n.href)}
+                  onClick={() => setMenuOpen(false)}
+                  className="block rounded-lg px-3 py-2 text-sm text-muted hover:bg-surface-2"
+                >
                   {n.label}
                   {badge(n.href)}
                 </Link>
@@ -261,7 +380,12 @@ export function Header({ areas, searchItems, totalConcepts }: HeaderProps) {
       )}
 
       {paletteLoaded && (
-        <CommandPalette items={searchItems} areaNames={areaNames} open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+        <CommandPalette
+          items={searchItems}
+          areaNames={areaNames}
+          open={paletteOpen}
+          onClose={() => setPaletteOpen(false)}
+        />
       )}
     </header>
   );
