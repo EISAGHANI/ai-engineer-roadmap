@@ -4,19 +4,27 @@
  *
  *   npm run check:links                 # all areas
  *   npm run check:links -- llm rag      # only some areas
+ *   npm run check:links -- --report link-report.md   # also write a Markdown list of failures
+ *
+ * Without area filters it also checks the links in src/content/extras/*.ts
+ * (papers, interview questions, project ideas); the 2-4 links rule does not apply there.
+ * The weekly "links" GitHub Action runs this and opens an issue when something breaks.
  *
  * A link passes when a normal GET (redirects followed) ends in a 2xx page.
  * Redirects to a site's home page are reported as failures (a common "soft 404").
  * The page <title> is printed so labels can be compared with the real page.
  * Exits with code 1 when any link fails.
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = join(root, "src", "content", "reading");
-const wanted = process.argv.slice(2).filter((a) => !a.startsWith("-"));
+const args = process.argv.slice(2);
+const reportIdx = args.indexOf("--report");
+const reportFile = reportIdx >= 0 ? args[reportIdx + 1] : undefined;
+const wanted = args.filter((a, i) => !a.startsWith("-") && !(reportIdx >= 0 && i === reportIdx + 1));
 const files = readdirSync(dir)
   .filter((f) => f.endsWith(".ts") && f !== "index.ts")
   .filter((f) => wanted.length === 0 || wanted.includes(f.replace(/\.ts$/, "")));
@@ -43,6 +51,15 @@ for (const f of files) {
       links.push({ file: f, id: current, url: m[1] });
   }
   countsByArea.set(area, idsInFile.size);
+}
+
+// Extra pages (papers, interview, project ideas): every https url in those files.
+if (wanted.length === 0) {
+  const extrasDir = join(root, "src", "content", "extras");
+  for (const f of readdirSync(extrasDir).filter((x) => x.endsWith(".ts"))) {
+    const src = readFileSync(join(extrasDir, f), "utf8");
+    for (const m of src.matchAll(/url:\s*"(https:[^"]+)"/g)) links.push({ file: `extras/${f}`, id: `extras/${f.replace(/\.ts$/, "")}`, url: m[1] });
+  }
 }
 
 function titleOf(html) {
@@ -107,6 +124,8 @@ async function worker() {
 await Promise.all(Array.from({ length: 6 }, worker));
 
 let failed = 0;
+/** @type {string[]} */
+const reportLines = [];
 const seen = new Map();
 const perConcept = new Map();
 links.forEach((l, i) => {
@@ -116,7 +135,6 @@ links.forEach((l, i) => {
   seen.set(`${l.id} ${norm}`, true);
   perConcept.set(l.id, (perConcept.get(l.id) ?? 0) + 1);
   const tag = r.ok && !dup ? "OK  " : "FAIL";
-  if (tag === "FAIL") failed++;
   const why = dup
     ? " duplicate in same concept"
     : r.toHome
@@ -127,6 +145,12 @@ links.forEach((l, i) => {
           ? ` ${r.error}`
           : "";
   const moved = r.final && r.final !== l.url ? `\n        -> ${r.final}` : "";
+  if (tag === "FAIL") {
+    failed++;
+    reportLines.push(
+      `- [ ] \`${l.id}\` (${l.file}): ${l.url} — ${r.status || "no response"}${why}${r.final && r.final !== l.url ? ` → ${r.final}` : ""}`,
+    );
+  }
   console.log(
     `${tag} ${l.id} [${r.status}]${why} ${l.url}${moved}${r.title ? `\n        title: ${r.title}` : ""}`,
   );
@@ -134,6 +158,7 @@ links.forEach((l, i) => {
 for (const [area, n] of countsByArea) {
   if (n !== 20) {
     console.log(`FAIL ${area}: expected 20 concepts, found ${n}`);
+    reportLines.push(`- [ ] \`${area}\`: expected 20 concepts, found ${n}`);
     failed++;
   }
   for (let i = 1; i <= 20; i++) {
@@ -141,9 +166,24 @@ for (const [area, n] of countsByArea) {
     const c = perConcept.get(id) ?? 0;
     if (c < 2 || c > 4) {
       console.log(`FAIL ${id}: expected 2-4 links, found ${c}`);
+      reportLines.push(`- [ ] \`${id}\`: expected 2-4 links, found ${c}`);
       failed++;
     }
   }
 }
 console.log(`\n${links.length} links checked across ${files.length} file(s); ${failed} issue(s).`);
+if (reportFile) {
+  const date = new Date().toISOString().slice(0, 10);
+  const body = failed
+    ? [
+        `The weekly link check on ${date} found ${failed} problem(s) in ${links.length} links.`,
+        "",
+        "Some sites block automated requests, so check each link in a browser before changing it.",
+        "",
+        ...reportLines.slice(0, 150),
+        ...(reportLines.length > 150 ? ["", `…and ${reportLines.length - 150} more. Run \`npm run check:links\` for the full list.`] : []),
+      ].join("\n")
+    : `The weekly link check on ${date} found no problems in ${links.length} links.`;
+  writeFileSync(reportFile, `${body}\n`);
+}
 process.exit(failed ? 1 : 0);

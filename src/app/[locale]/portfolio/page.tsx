@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ExternalLink } from "lucide-react";
 import { ProjectDetails } from "@/components/projects/ProjectDetails";
+import { projectIdeas } from "@/content/extras/project-ideas";
+import { areaVar } from "@/lib/utils";
 import { portfolioEvidence } from "@/content/projects";
 import { getContent } from "@/content/localized";
 import { getMessages, isLocale, type Locale } from "@/i18n";
@@ -20,7 +23,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function PortfolioPage({ params }: Params) {
   const locale = (await params).locale as Locale;
   const content = getContent(locale);
-  const t = getMessages(locale).portfolio;
+  const messages = getMessages(locale);
+  const t = messages.portfolio;
+  const ti = messages.projectIdeas;
   const portfolio = content.projects.filter((p) => p.kind === "portfolio");
   const repos = await getRepoStatsMap(portfolio.map((p) => p.github));
   const views = portfolio.map((p) => buildProjectView(content, p, p.github ? (repos[p.github] ?? null) : null));
@@ -56,6 +61,58 @@ export default async function PortfolioPage({ params }: Params) {
           </section>
         ))}
       </div>
+
+      <section className="mt-14" aria-labelledby="project-ideas">
+        <h2 id="project-ideas" className="text-2xl font-semibold">
+          {ti.heading}
+        </h2>
+        <p className="prose-max mt-2 text-muted">{ti.intro}</p>
+        <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+          {projectIdeas.map((idea) => (
+            <li
+              key={idea.id}
+              id={`idea-${idea.id}`}
+              className="flex flex-col rounded-xl border border-border bg-surface p-4"
+              style={{ borderTopColor: areaVar(idea.area), borderTopWidth: 4 }}
+            >
+              <h3 className="text-lg font-semibold">{idea.title[locale]}</h3>
+              <p className="text-xs text-muted">{content.getArea(idea.area)?.name}</p>
+              <p className="mt-2 text-[15px] leading-relaxed">{idea.brief[locale]}</p>
+              <p className="mt-2 text-sm">
+                <span className="font-semibold">{ti.proves}</span> {idea.proves[locale]}
+              </p>
+              <p className="mt-3 text-sm font-semibold">{ti.startHere}</p>
+              <ul className="mt-1 space-y-1 text-sm">
+                {idea.startHere.map((l) => (
+                  <li key={l.url}>
+                    <a
+                      href={l.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
+                      style={{ color: areaVar(idea.area) }}
+                    >
+                      {l.label}
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-3 text-xs text-muted">
+                <span>{ti.uses}</span>
+                {idea.concepts
+                  .map((id) => content.getConcept(id))
+                  .filter((c): c is NonNullable<typeof c> => c !== undefined)
+                  .map((c) => (
+                    <Link key={c.id} href={content.conceptHref(c)} className="rounded-full border border-border px-2 py-0.5 hover:text-text">
+                      {c.name}
+                    </Link>
+                  ))}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <p className="mt-10 text-sm text-muted">
         {t.smallerBefore}

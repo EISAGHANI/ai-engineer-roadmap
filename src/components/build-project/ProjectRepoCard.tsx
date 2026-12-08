@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { CheckCircle2, ExternalLink, Github, Pencil, Trash2 } from "lucide-react";
+import { CheckCircle2, ExternalLink, Github, Pencil, PlayCircle, Trash2 } from "lucide-react";
 import type { AreaId } from "@/content/schema";
 import { useLocalePath, useT } from "@/i18n/client";
 import { useMyProjects, useSyncMyProjects } from "@/lib/my-projects-store";
@@ -28,6 +28,22 @@ export function StatusBadge({ status, color }: { status: ProjectStatus; color: s
   );
 }
 
+/** Link to a project's demo video, used on the concept page, My projects and the public profile. */
+export function DemoLink({ href, nofollow = false }: { href: string; nofollow?: boolean }) {
+  const t = useT().myProjects;
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel={nofollow ? "noopener noreferrer nofollow" : "noopener noreferrer"}
+      className="inline-flex items-center gap-1 text-sm font-medium text-text underline-offset-4 hover:underline"
+    >
+      <PlayCircle className="h-4 w-4" aria-hidden="true" />
+      {t.demoLink}
+    </a>
+  );
+}
+
 /** Lets a signed-in learner link their GitHub repository to this area's project and set its status. */
 export function ProjectRepoCard({
   area,
@@ -50,6 +66,7 @@ export function ProjectRepoCard({
 
   const [editing, setEditing] = React.useState(false);
   const [url, setUrl] = React.useState("");
+  const [demo, setDemo] = React.useState("");
   const [status, setStatus] = React.useState<ProjectStatus>(isFinale ? "completed" : "in_progress");
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -58,20 +75,29 @@ export function ProjectRepoCard({
 
   function startEditing() {
     setUrl(saved?.repoUrl ?? "");
+    setDemo(saved?.demoUrl ?? "");
     setStatus(saved ? (isFinale ? "completed" : saved.status) : isFinale ? "completed" : "in_progress");
     setError(null);
     setNotice(null);
     setEditing(true);
   }
 
-  async function submit(repoUrl: string, nextStatus: ProjectStatus) {
+  async function submit(repoUrl: string, nextStatus: ProjectStatus, demoUrl: string | null) {
     setBusy(true);
     setError(null);
     setNotice(null);
-    const r = await save(area, repoUrl, nextStatus);
+    const r = await save(area, repoUrl, nextStatus, demoUrl);
     setBusy(false);
     if (!r.ok) {
-      setError(r.error === "invalid_url" ? t.invalidUrl : r.error === "unauthenticated" ? t.signedOutError : t.saveFailed);
+      setError(
+        r.error === "invalid_url"
+          ? t.invalidUrl
+          : r.error === "invalid_demo"
+            ? t.invalidDemo
+            : r.error === "unauthenticated"
+              ? t.signedOutError
+              : t.saveFailed,
+      );
       return;
     }
     setEditing(false);
@@ -113,7 +139,7 @@ export function ProjectRepoCard({
           className="mt-2"
           onSubmit={(e) => {
             e.preventDefault();
-            void submit(url, status);
+            void submit(url, status, demo);
           }}
         >
           {!saved && <p className="text-sm text-muted">{isFinale ? t.cardIntroFinale : t.cardIntro}</p>}
@@ -130,6 +156,20 @@ export function ProjectRepoCard({
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder={t.repoPlaceholder(repo)}
                 aria-invalid={error === t.invalidUrl || undefined}
+                className="w-full rounded-lg border border-border bg-surface px-3 py-2 font-mono text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none"
+              />
+            </label>
+            <label htmlFor={`${inputId}-demo`} className="block min-w-[16rem] flex-1">
+              <span className="mb-1 block text-xs font-medium text-muted">{t.demoLabel}</span>
+              <input
+                id={`${inputId}-demo`}
+                type="text"
+                inputMode="url"
+                value={demo}
+                onChange={(e) => setDemo(e.target.value)}
+                placeholder={t.demoPlaceholder}
+                aria-invalid={error === t.invalidDemo || undefined}
+                aria-describedby={`${inputId}-demo-hint`}
                 className="w-full rounded-lg border border-border bg-surface px-3 py-2 font-mono text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none"
               />
             </label>
@@ -168,6 +208,9 @@ export function ProjectRepoCard({
               )}
             </div>
           </div>
+          <p id={`${inputId}-demo-hint`} className="mt-2 text-xs text-muted">
+            {t.demoHint}
+          </p>
         </form>
       ) : (
         saved && (
@@ -182,9 +225,10 @@ export function ProjectRepoCard({
               <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </a>
             <StatusBadge status={saved.status} color={color} />
+            {saved.demoUrl && <DemoLink href={saved.demoUrl} />}
             <div className="ml-auto flex flex-wrap gap-1">
               {isFinale && saved.status !== "completed" && (
-                <Button size="sm" onClick={() => void submit(saved.repoUrl, "completed")} disabled={busy}>
+                <Button size="sm" onClick={() => void submit(saved.repoUrl, "completed", saved.demoUrl)} disabled={busy}>
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   {t.markCompleted}
                 </Button>

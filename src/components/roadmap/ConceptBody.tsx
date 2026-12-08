@@ -14,6 +14,8 @@ import {
   Hammer,
   GitCommitHorizontal,
   FolderGit2,
+  Lightbulb,
+  MessagesSquare,
 } from "lucide-react";
 import { Tabs, TabPanel } from "@/components/ui/Tabs";
 import { Badge } from "@/components/ui/Badge";
@@ -41,6 +43,8 @@ interface ConceptBodyProps {
   deepDiveHref?: string;
   /** Anchor of the Build-a-Project section below the card on the concept page. */
   buildProjectAnchor?: string;
+  /** Anchor of the interview questions below the card on the concept page. */
+  interviewHref?: string;
 }
 
 /**
@@ -54,6 +58,7 @@ export function ConceptBody({
   showNav,
   deepDiveHref,
   buildProjectAnchor,
+  interviewHref,
 }: ConceptBodyProps) {
   const { concept: c, codeHtml, related, projects, prev, next } = view;
   const activeQuiz = quiz ?? view.quiz ?? null;
@@ -123,6 +128,16 @@ export function ConceptBody({
                 {t.deepDive.jump}
               </a>
             )}
+            {interviewHref && (view.interviewCount ?? 0) > 0 && (
+              <a
+                href={interviewHref}
+                className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition-colors hover:bg-[var(--dd)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{ "--dd": color, borderColor: color, color } as React.CSSProperties}
+              >
+                <MessagesSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                {t.interview.jump}
+              </a>
+            )}
             {view.buildProject &&
               (buildProjectAnchor ? (
                 <a
@@ -173,6 +188,27 @@ export function ConceptBody({
             </p>
           )}
         </div>
+
+      {view.bridges && view.bridges.length > 0 && (
+        <aside className="mt-3 rounded-lg border border-dashed border-border px-4 py-3 text-[15px] leading-relaxed">
+          {view.bridges.map((b) => (
+            <p key={b.known + b.text.slice(0, 20)} className="flex gap-2 [&+&]:mt-2">
+              <Lightbulb className="mt-1 h-4 w-4 shrink-0 text-warn" aria-hidden="true" />
+              <span>
+                <span className="font-semibold">{t.bridges.youKnow} </span>
+                {b.knownHref ? (
+                  <Link href={b.knownHref} className="font-semibold underline-offset-4 hover:underline" style={{ color }}>
+                    {b.known}
+                  </Link>
+                ) : (
+                  <span className="font-semibold">{b.known}</span>
+                )}
+                <span className="font-semibold">.</span> <span className="text-text/90">{b.text}</span>
+              </span>
+            </p>
+          ))}
+        </aside>
+      )}
 
       <div className="mt-5">
         <Tabs

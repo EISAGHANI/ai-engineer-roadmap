@@ -95,6 +95,7 @@ await sql`
     PRIMARY KEY (user_id, area)
   )
 `;
+await sql`ALTER TABLE user_build_projects ADD COLUMN IF NOT EXISTS demo_url TEXT`;
 
 await sql`
   CREATE TABLE IF NOT EXISTS build_step_progress (

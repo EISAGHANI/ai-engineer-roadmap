@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, PlayCircle } from "lucide-react";
 import { buildProjects } from "@/content/build-project";
 import { getContent } from "@/content/localized";
 import { getMessages, isLocale, type Locale } from "@/i18n";
@@ -82,6 +82,17 @@ export default async function PublicProfilePage({ params }: Params) {
                     {name}
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
+                  {p.demoUrl && (
+                    <a
+                      href={p.demoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="mt-1 flex items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
+                    >
+                      <PlayCircle className="h-4 w-4" aria-hidden="true" />
+                      {t.myProjects.demoLink}
+                    </a>
+                  )}
                   {pushedAt && <p className="mt-1 text-xs text-muted">{t.myProjects.lastCommit(relativeDays(pushedAt, locale))}</p>}
                 </li>
               );

@@ -1,0 +1,61 @@
+name: links
+
+# Checks every reading link once a week and keeps one GitHub issue up to date:
+# opens it (label "broken-links") when links fail, updates it on later runs,
+# and closes it again once everything passes.
+on:
+  schedule:
+    - cron: "17 5 * * 1" # Mondays 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: links
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      # The script only uses Node built-ins, so no npm install is needed.
+      - name: Check links
+        id: check
+        run: node scripts/check-links.mjs --report link-report.md
+        continue-on-error: true
+
+      - name: Open, update or close the broken-links issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OUTCOME: ${{ steps.check.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create broken-links --color d73a4a --description "Found by the weekly link check" 2>/dev/null || true
+          printf '\n[Full log of this run](%s)\n' "$RUN_URL" >> link-report.md
+          existing=$(gh issue list --label broken-links --state open --json number --jq '.[0].number // empty')
+          if [ "$OUTCOME" = "success" ]; then
+            if [ -n "$existing" ]; then
+              gh issue comment "$existing" --body-file link-report.md
+              gh issue close "$existing" --reason completed
+            fi
+            exit 0
+          fi
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --body-file link-report.md
+            gh issue comment "$existing" --body "Updated by the link check on $(date -u +%F)."
+          else
+            gh issue create --title "Broken reading links" --label broken-links --body-file link-report.md
+          fi
+
+      - name: Fail the run when links are broken
+        if: steps.check.outcome != 'success'
+        run: exit 1
