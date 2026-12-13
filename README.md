@@ -2,14 +2,14 @@
 
 An animated, interactive website for the **AI Engineer Roadmap**: 8 areas · 20 concepts each · 160 things to master.
 
-Every one of the 160 concepts is explained three ways — **"Explain like I'm 8"**, **"In the real world"** and **"For engineers"** (with code) — with an interactive demo, links to the project you build it in, and a checkbox you tick only once you have used the concept in code.
+Every one of the 160 concepts is explained two ways — **"Explain like I'm 8"** and **"For engineers"** (with code) — plus a deep dive, with an interactive demo, links to the project you build it in, and a checkbox you tick only once you have used the concept in code.
 
 ## Languages
 
 The site is available in **English** (the original URLs, e.g. `/rag/embeddings`) and **German** (`/de/rag/embeddings`). A switch in the header moves between the two versions of the same page; `hreflang` alternates and a bilingual sitemap tell search engines about both.
 
 - UI strings: `src/i18n/messages/en.ts` and `de.ts` (same keys, checked by TypeScript and `tests/i18n.test.ts`).
-- Content: `src/content/i18n/de/` holds German area summaries, phases, rules, projects and all 160 concepts (`kid`, `realWorld`, `engineering` text and pitfalls, plus a translation of each `official` line). Ids, slugs, code samples, demos and links are never translated; anything missing falls back to English.
+- Content: `src/content/i18n/de/` holds German area summaries, phases, rules, projects and all 160 concepts (`kid`, `engineering` text and pitfalls, plus a translation of each `official` line). Ids, slugs, code samples, demos and links are never translated; anything missing falls back to English.
 - Routing: every page lives under `src/app/[locale]/`; `src/middleware.ts` rewrites unprefixed URLs to English and serves German under `/de`.
 - Still English on German pages: code samples, the interactive demos and the quiz questions.
 
@@ -74,7 +74,7 @@ tests/                 Vitest
 
 ## Adding content
 
-Read [CONTENT-GUIDE.md](./CONTENT-GUIDE.md). In short: every concept in `src/content/concepts/<area>.ts` gets `kid`, `realWorld`, `engineering` (text, code, pitfalls, docsUrl), `related`, `projects`, `keywords`, and a `demo` (component key registered in `src/components/demos/index.tsx`) or an `illustration`. The build fails if a field breaks the schema; `npm run check:kid` fails if a kid line uses jargon.
+Read [CONTENT-GUIDE.md](./CONTENT-GUIDE.md). In short: every concept in `src/content/concepts/<area>.ts` gets `kid`, `engineering` (text, code, pitfalls, docsUrl), `related`, `projects`, `keywords`, and a `demo` (component key registered in `src/components/demos/index.tsx`) or an `illustration`. The build fails if a field breaks the schema; `npm run check:kid` fails if a kid line uses jargon.
 
 ## Adding a project
 

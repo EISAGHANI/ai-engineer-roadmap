@@ -12,10 +12,6 @@ const concepts: ConceptInput[] = [
     official:
       "Easy requests go to a cheap, fast model; hard ones go to a strong model.",
     kid: "In a restaurant kitchen, the young helper makes the simple sandwich and the head chef cooks the fancy dishes. Model routing sends easy questions to a small, cheap model and hard ones to a strong model.",
-    realWorld: {
-      title: "Not every order needs the head chef",
-      text: "Our restaurant has one brilliant, expensive head chef and three quick kitchen helpers. If the head chef makes every toast and every salad, orders pile up and wages explode. So the person at the pass reads each ticket: toast and salads go to the helpers, the tasting menu goes to the head chef. Guests get the same quality where it matters, faster and cheaper.",
-    },
     engineering: {
       text: "Model routing picks a model per request: small, fast, cheap models for simple tasks (classification, extraction, short FAQ answers, rewriting) and frontier models for hard reasoning, long context or high-stakes answers. Routers use rules (task type, input length, user tier), a small classifier or an LLM judging difficulty, or a cascade that tries the cheap model first and escalates when confidence or validation fails. Measure quality per route with evals; routing usually cuts cost by large factors at little quality loss.",
       code: {
@@ -45,10 +41,6 @@ const concepts: ConceptInput[] = [
     official:
       "If a provider fails or times out, retry on a backup model or provider.",
     kid: "If the main oven breaks during dinner, a good kitchen switches to the backup oven so guests still get their cake. Model fallbacks switch to a backup model or company when the main one fails.",
-    realWorld: {
-      title: "The backup oven",
-      text: "Halfway through a busy Saturday, the main oven dies. A kitchen without a plan sends guests home. Our kitchen has a smaller backup oven and a deal with the bakery next door. The rule on the wall: if the oven doesn't heat within two minutes, switch. Dishes from the backup look a little different, but nobody leaves hungry.",
-    },
     engineering: {
       text: "Model fallbacks keep an AI feature working when a provider has an outage, overload (429, 503, 529), timeout or a regional problem: after limited retries, the request goes to a backup model at the same provider, the same model on another cloud (Bedrock, Vertex), or another provider. Gateways such as LiteLLM, Portkey or OpenRouter implement fallback chains, timeouts and circuit breakers. Keep prompts and output schemas portable, eval the backup path, and log which model actually answered.",
       code: {
@@ -78,10 +70,6 @@ const concepts: ConceptInput[] = [
     official:
       "Return a saved answer when a new question means the same thing as an old one.",
     kid: "If many guests order the same soup, the kitchen keeps a pot ready instead of cooking each bowl from scratch. Semantic caching reuses a saved answer when a new question means the same as an old one.",
-    realWorld: {
-      title: "A pot of soup already on the stove",
-      text: "Guests ask for 'today's soup', 'the soup of the day' and 'whatever soup you have'. Different words, same order. Instead of cooking each bowl from scratch, the kitchen keeps a pot ready and serves the same soup to all three. But if a guest asks for 'soup without onions', reusing the pot would be wrong, so the waiter listens carefully before ladling.",
-    },
     engineering: {
       text: "A semantic cache embeds each incoming question, searches previously answered questions by vector similarity, and returns the stored answer if similarity exceeds a threshold, skipping the LLM call. Unlike exact-match caching it catches paraphrases, but it can return wrong answers for questions that look alike yet differ (dates, negations, names, tenants). Tune the threshold on labelled pairs, scope the cache per tenant and prompt version, set TTLs, and use it mostly for FAQ-like, non-personal traffic.",
       code: {
@@ -111,10 +99,6 @@ const concepts: ConceptInput[] = [
     official:
       "Reuse the computation for a shared prompt start (same system prompt, same document).",
     kid: "Every pizza starts with the same dough and sauce, so the kitchen prepares that base once and only adds the different toppings. Prefix caching reuses the work for the same opening part of many questions.",
-    realWorld: {
-      title: "The same pizza base, ready to go",
-      text: "Every pizza on our menu starts with the same dough, sauce and cheese. Preparing that base from scratch for each order wastes most of the cook's time. So the kitchen keeps bases prepared, and for each order only the toppings are added. The trick only works if the base is exactly the same and comes first; change one ingredient at the bottom, and the whole pizza must be made fresh.",
-    },
     engineering: {
       text: "Prefix caching (prompt caching at the provider) stores the model's computed state (the KV cache) for the beginning of a prompt, so requests that start with the identical prefix (system prompt, tool definitions, a long document, conversation history) skip recomputing it. That cuts time to first token and input cost: providers charge a fraction of the normal price for cached input tokens. Put stable content first and variable content last, keep the prefix byte-identical, and watch the cache-hit metrics. vLLM and SGLang do automatic prefix caching for self-hosted models.",
       code: {
@@ -144,10 +128,6 @@ const concepts: ConceptInput[] = [
     official:
       "Cap input and output tokens per request, per user or per feature.",
     kid: "The kitchen gives each table a limit: at most three dishes, so one hungry table can't use up all the food. Token budgets set how much each question, person or feature may use.",
-    realWorld: {
-      title: "A limit per table",
-      text: "One evening a table kept ordering 'one more dish' all night, and by ten the kitchen had run out of food for everyone else. Now each table gets a card: three dishes per order, ten per evening. Big parties can ask the manager for a bigger card. The kitchen can plan, nobody gets a surprise bill, and one table can never empty the fridge.",
-    },
     engineering: {
       text: "Token budgets cap usage at several levels: max_tokens per response, a maximum input size per request (trim or reject oversized context), per-user or per-tenant daily or monthly limits, and per-feature or per-agent-run limits on total tokens, steps and dollars. Budgets prevent runaway agent loops, abuse and surprise bills, and make costs predictable. Count tokens before sending, track usage from the response, enforce limits atomically in a shared store, and tell users clearly when they hit a limit.",
       code: {
@@ -177,10 +157,6 @@ const concepts: ConceptInput[] = [
     official:
       "Send tokens to the user as they are generated, so the app feels fast.",
     kid: "A good waiter brings the bread first, then the soup, then the main dish, so you never sit at an empty table. Streaming responses send an answer word by word as it is made.",
-    realWorld: {
-      title: "Bread first, then the courses",
-      text: "In one restaurant, the waiter waits until all three courses are ready and serves everything at once after forty minutes. Guests think the kitchen forgot them. In ours, bread arrives in two minutes, soup soon after, then the main course. The total cooking time is the same, but the guests feel looked after the whole time, and if they're full after the soup, the kitchen stops cooking.",
-    },
     engineering: {
       text: "Streaming responses send output tokens to the client as they are generated, usually over Server-Sent Events, so users start reading after the time to first token instead of waiting for the whole answer. Design for it end to end: provider streaming APIs, a backend that forwards chunks without buffering, a UI that renders partial Markdown, citations or JSON progressively, and cancellation that stops generation (and billing) when the user leaves or presses stop. Log the final text and usage once the stream ends.",
       code: {
@@ -210,10 +186,6 @@ const concepts: ConceptInput[] = [
     official:
       "The wait before the first word appears. This is what users feel as speed.",
     kid: "When you sit down in a restaurant, what you notice most is how long until the first plate arrives. Time to first token is that wait: how long until the first word of an answer shows up.",
-    realWorld: {
-      title: "How long until the first plate?",
-      text: "Guests don't time the whole dinner; they remember how long they sat in front of an empty table. So our manager tracks one number: minutes from order to first plate. It depends on the queue in the kitchen, on how long the cook spends reading a complicated order, and on prep work like fetching ingredients from the cellar. Shorten any of those, and the restaurant feels faster.",
-    },
     engineering: {
       text: "Time to first token (TTFT) is the delay between sending a request and receiving the first output token. With streaming, it is the latency users feel most. It is made of network time, queueing at the provider or your server, any work before the call (retrieval, reranking, tool calls, guardrails) and prefill: processing all input tokens, which grows with prompt length. Reduce it with shorter or cached prompts (prefix caching), faster or smaller models, parallel pre-steps, regional endpoints and enough serving capacity. Track it as a percentile.",
       code: {
@@ -243,10 +215,6 @@ const concepts: ConceptInput[] = [
     official:
       "More requests per second (big batches) vs a faster single reply. You trade one for the other.",
     kid: "A kitchen can cook one meal perfectly fast, or cook forty meals at once so more people eat each hour, but each one takes longer. Throughput vs latency is choosing between those two.",
-    realWorld: {
-      title: "One fast plate or forty plates an hour?",
-      text: "If the chef cooks one plate at a time, each guest gets food in eight minutes, but only a few guests are served per hour. If she fills the whole stove with forty pans, the kitchen serves many more guests per hour, but each plate takes a bit longer because she moves between pans. A quiet café chooses fast plates; a wedding caterer chooses many plates. Both are right for their guests.",
-    },
     engineering: {
       text: "Latency is how long one request takes (time to first token, time per output token, total time); throughput is how much work the system completes per unit of time (requests or tokens per second). On GPUs, batching more concurrent requests raises throughput and lowers cost per token, but each request gets slower because they share compute. Choose operating points per workload: interactive chat needs low latency with moderate batching; offline jobs maximise throughput. Tune with max batch size, concurrency limits and separate deployments per workload.",
       code: {
@@ -276,10 +244,6 @@ const concepts: ConceptInput[] = [
     official:
       "An open-source server for running open models fast on your own GPUs.",
     kid: "Instead of ordering food from a restaurant every day, you set up your own kitchen with a super-organised cook. vLLM is that organised cook for running open models fast on your own computers.",
-    realWorld: {
-      title: "Your own kitchen with a super-organised cook",
-      text: "Ordering from restaurants every night is easy but adds up, and you can't change the recipes. So the company opens its own kitchen with its own recipes. A kitchen alone is slow if the cook works on one dish at a time, so it hires a cook famous for organisation: dozens of orders on the stove at once, no wasted space on the counter, and a menu that looks just like the restaurant's so waiters don't need retraining.",
-    },
     engineering: {
       text: "vLLM is an open-source inference server for open-weight models on your own GPUs. It combines continuous batching, PagedAttention memory management, prefix caching, quantization support (AWQ, GPTQ, FP8), tensor and pipeline parallelism, speculative decoding and structured output, and exposes an OpenAI-compatible API, so existing client code works by changing the base URL. Alternatives include SGLang, TensorRT-LLM, TGI and llama.cpp. Self-hosting gives control, privacy and potentially lower cost at scale, but you own capacity planning and operations.",
       code: {
@@ -309,10 +273,6 @@ const concepts: ConceptInput[] = [
     official:
       "New requests join the running batch at every step instead of waiting for the batch to finish.",
     kid: "A smart cook in the kitchen doesn't wait for every pan to finish; the moment one dish is plated, a new order goes in that spot. Continuous batching keeps every spot busy the same way.",
-    realWorld: {
-      title: "A free burner never stays empty",
-      text: "An old-fashioned cook starts eight dishes together and waits until all eight are done before starting the next eight. The quick omelette finishes in two minutes, then its burner sits empty for twenty minutes while the stew finishes. Our cook works differently: the moment the omelette is plated, the next order goes on that burner. Same stove, far more dishes per hour, and short orders don't wait for long ones.",
-    },
     engineering: {
       text: "LLM requests have very different output lengths. Static batching waits for every sequence in a batch to finish, so short requests idle their slot while long ones complete, and new requests wait for the next batch. Continuous (in-flight) batching schedules at the level of each decoding step: finished sequences leave and waiting requests join immediately. That raises GPU utilisation and throughput several times and cuts queueing delay. It is standard in vLLM, SGLang, TGI and TensorRT-LLM; tune it with the maximum number of concurrent sequences and token budgets per step.",
       code: {
@@ -342,10 +302,6 @@ const concepts: ConceptInput[] = [
     official:
       "Store the KV cache in small pages, like OS memory, so far less GPU memory is wasted.",
     kid: "Instead of giving every cook a huge counter just in case, the kitchen hands out small trays only when they need more room. PagedAttention gives memory to the computer's work in small pieces, so little goes to waste.",
-    realWorld: {
-      title: "Trays instead of reserved counters",
-      text: "The kitchen used to reserve a whole two-metre counter for every order, in case it became a ten-course meal. Most orders used half a metre, and the rest stood empty while new orders waited for space. Now every order gets small trays, one at a time, as it needs them, from a shared stack. The same kitchen fits three times as many orders, and two orders with the same starter can even share a tray.",
-    },
     engineering: {
       text: "During generation each request keeps a KV cache that grows with every token. Older servers reserved one contiguous block per request sized for the maximum length, wasting most GPU memory through over-reservation and fragmentation. PagedAttention, introduced by vLLM, splits the KV cache into fixed-size blocks allocated on demand and tracked by a block table, like virtual memory pages in an operating system. Waste drops to the last partial block, many more requests fit in memory (higher batch size and throughput), and identical prefixes can share blocks.",
       code: {
@@ -375,10 +331,6 @@ const concepts: ConceptInput[] = [
     official:
       "A small draft model guesses a few tokens; the big model checks them all in one pass.",
     kid: "A helper quickly guesses the next few words of a recipe card, and the head chef checks them all at a glance, keeping the right ones. Speculative decoding speeds up a big model with a small helper's guesses.",
-    realWorld: {
-      title: "The helper guesses, the chef checks",
-      text: "The head chef writes every recipe card slowly and carefully, one word at a time. Her apprentice is fast and often right about obvious words. So the apprentice writes the next five words in pencil, and the chef reads them all in one glance: the first three are right, so she keeps them and writes the fourth herself. Cards come out identical to what the chef alone would write, just faster.",
-    },
     engineering: {
       text: "Speculative decoding speeds up generation without changing the output distribution. A small draft model (or extra heads such as Medusa or EAGLE, or n-gram lookup from the prompt) proposes k tokens; the large target model verifies all of them in a single forward pass and accepts the longest correct prefix plus one token of its own. Because decoding is memory-bound, verifying several tokens costs about the same as generating one, so speedups of two to three times are common when acceptance is high. Gains fall at large batch sizes and for unpredictable text.",
       code: {
@@ -408,10 +360,6 @@ const concepts: ConceptInput[] = [
     official:
       "When renting GPUs and self-hosting beats paying per token, and when it doesn't.",
     kid: "Ordering takeaway is cheap for a few meals, but if you feed a hundred people every day, owning a kitchen costs less. GPU vs API cost is working out when running your own models is cheaper than paying per use.",
-    realWorld: {
-      title: "Takeaway or your own kitchen?",
-      text: "For a few lunches a week, ordering takeaway is clearly cheaper: no rent, no equipment, no staff. A canteen feeding hundreds every day is different: its own kitchen costs a lot even on quiet days, but each meal ends up much cheaper. The break-even depends on how busy the kitchen really is. An empty kitchen still costs rent, and running one well needs skilled people.",
-    },
     engineering: {
       text: "API pricing is per token with no fixed cost; self-hosting on rented GPUs is a fixed hourly cost whose cost per token depends on utilisation. Self-hosting tends to win only with steady, high volume, a model small enough to serve efficiently (often a fine-tuned or distilled open model), strict data-residency needs, or latency control. Compare total cost of ownership: GPU hours including idle and redundancy, engineering and on-call time, and quality differences versus frontier APIs. Re-check regularly, because API prices keep falling.",
       code: {
@@ -441,10 +389,6 @@ const concepts: ConceptInput[] = [
     official:
       "Send big offline jobs as a batch at a lower price when nobody is waiting for the answer.",
     kid: "Cooking a hundred lunch box meals for tomorrow is cheaper than cooking each one when someone walks in. Batch inference sends big jobs that nobody is waiting for right now, at a lower price.",
-    realWorld: {
-      title: "Tomorrow's lunch boxes, cooked tonight",
-      text: "A school orders 500 lunch boxes for tomorrow's trip. Nobody is waiting at the counter, so the kitchen doesn't cook them during the dinner rush. It cooks them overnight when the stoves are free, in big trays, and charges the school half the usual price. The lunches are ready by morning, the dinner guests never notice, and everyone saves money.",
-    },
     engineering: {
       text: "Batch inference processes large offline workloads (classifying a backlog, generating embeddings, enriching documents, running eval suites, synthetic data) asynchronously instead of request by request. Provider batch APIs (Anthropic Message Batches, OpenAI Batch) accept thousands of requests in one job, return results within about 24 hours and cost roughly half the normal price, with separate rate limits. Self-hosted, offline batch runs at maximum batch size for best throughput. Use custom ids to join results, and handle partial failures.",
       code: {
@@ -474,10 +418,6 @@ const concepts: ConceptInput[] = [
     official:
       "Put long AI tasks in a queue and run them in workers, outside the web request.",
     kid: "When a big catering order comes in, the waiter writes a ticket and the kitchen works through it step by step in the back, without making the guest stand at the counter. Async job pipelines run long AI work like that.",
-    realWorld: {
-      title: "The catering order in the back kitchen",
-      text: "A company orders food for 300 people. Nobody stands at the counter while it is made. The order becomes a ticket on the back-kitchen board: chop, cook, pack, deliver. Each station takes tickets from the board, and if the oven fails halfway, the ticket returns to the board at the cooking step, not back to chopping. The customer can check the board and see exactly where their order is.",
-    },
     engineering: {
       text: "Async job pipelines move long or heavy AI work (document ingestion, long agent runs, report generation, video or audio processing, bulk evals) out of the web request into queued, multi-step workflows run by workers. Each step (parse, chunk, embed, index, summarise) is idempotent and retried independently with backoff, progress is stored so failures resume from the last completed step, and the client gets a job id plus progress over polling, SSE or webhooks. Tools range from Celery and RQ to durable workflow engines such as Temporal, Inngest and Hatchet.",
       code: {
@@ -507,10 +447,6 @@ const concepts: ConceptInput[] = [
     official:
       "Requests and tokens per minute are capped. Handle it with queues, backoff and spreading load.",
     kid: "The supplier only delivers forty boxes of vegetables per hour, however much the kitchen shouts. Provider rate limits work the same way: AI companies only accept so many questions and words each minute.",
-    realWorld: {
-      title: "Forty boxes an hour, no more",
-      text: "Our vegetable supplier delivers at most forty boxes an hour and three tons a day. When the kitchen orders a hundred boxes at once, sixty come back with a note: 'too many, try again later'. So the kitchen plans: orders go on a list, are sent steadily, big orders are spread out, and when the supplier says 'wait', the kitchen waits. For big events, it also uses a second supplier.",
-    },
     engineering: {
       text: "Model providers cap requests per minute (RPM), input and output tokens per minute (ITPM, OTPM) and sometimes daily usage, per organisation, model and usage tier; exceeding them returns 429 with retry headers. Production systems handle this with client-side rate limiting that tracks remaining capacity from response headers, a queue with a controlled send rate, priority for interactive traffic over background jobs, exponential backoff with jitter, spreading load across models, regions or providers, prompt caching (cached tokens may count less), and requesting higher tiers ahead of launches.",
       code: {
@@ -540,10 +476,6 @@ const concepts: ConceptInput[] = [
     official:
       "Many customers on one system, each with separate data, limits and costs.",
     kid: "One big kitchen cooks for several restaurants, but each restaurant's recipes are kept in its own locked box and each gets its own share of the stove. Multi-tenant design keeps many customers apart in one system.",
-    realWorld: {
-      title: "One kitchen, many restaurants",
-      text: "Our kitchen cooks for three restaurants. Each one's secret recipes live in its own locked drawer, labelled with its name, and cooks must check the label before opening any drawer. Each restaurant has a fixed share of stove time, so a huge party at one doesn't make the others' guests wait. At the end of the month, every restaurant gets a bill for exactly what it used.",
-    },
     engineering: {
       text: "Multi-tenant design serves many customers (tenants) from shared infrastructure while isolating them. Isolation models range from a shared database with a tenant_id on every row (enforced with row-level security), to a schema or database per tenant, to dedicated deployments for large customers. In AI apps, tenant isolation must cover vector search filters or namespaces, caches, prompts and fine-tuned models, file storage and logs. Add per-tenant rate limits, token budgets and fair queuing against noisy neighbours, per-tenant cost attribution, and tenant-aware evals and data deletion.",
       code: {
@@ -573,10 +505,6 @@ const concepts: ConceptInput[] = [
     official:
       "RAG for fresh or private facts. Fine-tuning for style, format or one narrow skill.",
     kid: "To serve this week's special, the cook reads the new recipe card from the shelf; to cook in the house style, the cook goes to cooking school. RAG is reading from the shelf, and fine-tuning is the school.",
-    realWorld: {
-      title: "Read the card, or go to school?",
-      text: "A new cook must serve today's specials, which change daily. Sending him to cooking school for each special would be absurd: he just reads today's card. But to plate everything in our restaurant's signature style, every time, without thinking, a few weeks of training works far better than a note on the wall. Most great cooks use both: trained in the style, reading today's card.",
-    },
     engineering: {
       text: "RAG supplies knowledge at query time by retrieving relevant documents into the prompt: best for facts that change, private or per-user data, large corpora, and answers that need citations and access control. Fine-tuning changes the model's weights with examples: best for consistent style, tone or format, a narrow task done cheaper by a smaller model, domain language, or teaching a behaviour that prompts can't reliably produce. Fine-tuning is poor at adding fresh facts. Start with prompting plus RAG, measure with evals, and fine-tune for the gaps; combining both is common.",
       code: {
@@ -606,10 +534,6 @@ const concepts: ConceptInput[] = [
     official:
       "Decide what goes in the window: trim, summarise, retrieve only what's needed.",
     kid: "A cook's counter has little room, so she keeps today's food on it, writes a short note about yesterday and fetches the rest from the shelf. Context window management decides what goes on the counter.",
-    realWorld: {
-      title: "Only so much room on the counter",
-      text: "During a long shift, the counter fills up with old bowls, notes and ingredients from earlier orders, until there's no room to work and the cook grabs the wrong jar. A tidy cook clears what's finished, writes a short note about what still matters ('table 4 is allergic to nuts'), keeps the current order's ingredients close, and fetches anything else from the shelf only when needed.",
-    },
     engineering: {
       text: "Context window management decides which tokens go into each model call: system prompt, tool definitions, retrieved chunks, conversation history, tool results and scratchpads. Even with long windows, more context costs more, slows prefill, and degrades attention to what matters. Strategies include trimming to the last N turns, summarising or compacting older history, retrieving only relevant past messages or memories, truncating large tool outputs, deduplicating and reranking retrieved chunks, and keeping a stable, cacheable prefix. Measure answer quality as context grows.",
       code: {
@@ -639,10 +563,6 @@ const concepts: ConceptInput[] = [
     official:
       "Routing, caching, batching, shorter prompts and smaller models, together, to cut the bill.",
     kid: "A smart kitchen saves money in many small ways: helpers cook easy dishes, soup is made in big pots, and nothing is cooked twice. Cost optimization combines all those tricks to make the bill smaller.",
-    realWorld: {
-      title: "Many small savings add up",
-      text: "The restaurant's food bill doubled in a year. No single trick fixed it. Helpers now cook the simple dishes, popular soups are made once in big pots, the bases are prepped ahead, tomorrow's catering is cooked in the quiet night hours at a lower cost, and portions match what guests actually eat. Each change saved a little; together they cut the bill by more than half, and the guests didn't notice anything except faster food.",
-    },
     engineering: {
       text: "LLM cost optimization starts with measurement: cost per request, per feature, per tenant and per successful outcome. The big levers, roughly in order of effort: shorter prompts and capped outputs, prompt or prefix caching for stable context, model routing to smaller models, semantic or exact caching, batch APIs for offline work, fewer and better retrieved chunks, limiting agent steps, and distilled, fine-tuned or self-hosted models at high volume. Savings multiply. Guard every change with evals, so cheaper never silently means worse.",
       code: {

@@ -12,10 +12,6 @@ const concepts: ConceptInput[] = [
     official:
       "The model returns a function name + arguments. Your code runs it and sends the result back.",
     kid: "A robot helper can't open the shop door itself, so it writes a note: 'buy bread, 2 loaves'. You do the shopping and tell the robot what happened, and it carries on.",
-    realWorld: {
-      title: "The robot's errand notes",
-      text: "Our robot helper lives in a small town full of shops. It cannot press the buttons in the bakery itself; instead it hands you a neat note: 'bakery: buy, item = bread, amount = 2'. You go to the bakery and tell the robot 'done, it cost 4 euros'. The robot reads that and decides what to do next. The robot chooses; your code does.",
-    },
     engineering: {
       text: "With tool calling you describe functions (name, description and a JSON Schema for the inputs) in the request. Instead of answering in text, the model can reply with a tool call: the tool name plus arguments that match the schema. Your code validates the arguments, runs the function and sends the result back as a tool result, after which the model continues. The model never executes anything itself, so permissions, validation and error handling live in your code.",
       code: {
@@ -45,10 +41,6 @@ const concepts: ConceptInput[] = [
     official:
       "Think, call a tool, read the result, repeat until the task is done.",
     kid: "The robot looks at its list, does one job, checks what happened, and then picks the next job. It keeps going round and round until the whole list is done.",
-    realWorld: {
-      title: "Round and round the town",
-      text: "The robot's job is 'get everything for Sunday breakfast'. It thinks about what is missing, walks to one shop, looks at what it got, and thinks again. Eggs sold out at the market? It tries the supermarket next. It keeps circling think, go, look until the bag is full, then heads home. Each lap is one turn of the agent loop.",
-    },
     engineering: {
       text: "An agent is an LLM in a loop: send the conversation and the tool definitions to the model; if it returns tool calls, run them, append the results and call the model again; stop when it answers without tool calls or a stop condition fires. The loop itself is a few lines of code. The hard parts are good tools, clear instructions, context management, stop conditions and observability.",
       code: {
@@ -78,10 +70,6 @@ const concepts: ConceptInput[] = [
     official:
       "Reasoning steps and actions take turns. The classic agent prompt pattern.",
     kid: "Before each move, the robot says out loud what it is thinking, then does one thing, then says what it saw. Thinking and doing take turns, like talking yourself through a game.",
-    realWorld: {
-      title: "The robot talks itself through it",
-      text: "Asked 'can I reach the bakery by bus before it closes?', the robot says: 'Thought: I need the opening hours.' Action: it reads the bakery sign. 'Observation: open until 18:00.' 'Thought: now the bus time.' Action: it checks the timetable. By alternating thoughts and actions, every step is planned with the facts it has just learned.",
-    },
     engineering: {
       text: "ReAct (Reason + Act, Yao et al., 2022) interleaves reasoning traces and actions in one transcript: Thought, Action, Observation, repeated until a final Answer. Reasoning helps choose the next action and update the plan; observations ground the reasoning in real data and reduce hallucination. Modern tool-calling APIs implement the same idea natively: the model writes some reasoning, emits a tool call and reads the tool result.",
       code: {
@@ -111,10 +99,6 @@ const concepts: ConceptInput[] = [
     official:
       "Break the goal into steps before acting, and update the plan as results come in.",
     kid: "Before going shopping, the robot writes a list: bakery, then market, then home. If a shop is closed, it crosses that line out and writes a new plan.",
-    realWorld: {
-      title: "The shopping list that changes",
-      text: "For 'organise a birthday picnic' the robot first writes a plan: order the cake, buy balloons, book a spot in the park, invite friends. Then it works down the list. When the bakery says it is fully booked, the robot doesn't give up: it changes the plan to 'buy a cake at the supermarket' and carries on. A written plan keeps long jobs on track.",
-    },
     engineering: {
       text: "Planning makes the agent break a goal into steps before acting, either explicitly (plan-and-execute: a planner writes steps, an executor runs them, a replanner updates the remaining steps after each result) or implicitly through reasoning. An explicit plan improves long tasks, gives a checklist to track progress and makes behaviour easier to inspect. Keep the plan in state or a file, update it as results arrive, and don't over-plan steps that depend on earlier results.",
       code: {
@@ -144,10 +128,6 @@ const concepts: ConceptInput[] = [
     official:
       "The agent reviews its own output and tries again to fix mistakes.",
     kid: "After drawing a picture, you look at it again and notice you forgot the sun, so you add it. The robot also checks its own work and fixes mistakes before handing it over.",
-    realWorld: {
-      title: "Checking the bag before going home",
-      text: "Before leaving the market, the robot reads its list again and looks into its bag: 'the list says 6 eggs, the bag has 4'. It goes back for two more. For writing jobs it does the same: it writes a draft, reads it as a strict teacher would, notes what is wrong, and writes a better version. One or two checks catch most slips.",
-    },
     engineering: {
       text: "Reflection (self-critique, evaluator-optimizer) adds a step where the model, or a second model, reviews an output against criteria or test results, and the agent revises using that feedback. It works best when the critique is grounded in something checkable: failing tests, linter errors, schema validation or a rubric. Limit the rounds to one to three; unguided self-critique can talk a model out of a correct answer.",
       code: {
@@ -177,10 +157,6 @@ const concepts: ConceptInput[] = [
     official:
       "What the agent holds in the current context: the conversation and recent tool results.",
     kid: "While you chat with a friend, you remember what they said a minute ago. The robot remembers the current chat too, but only the last few pages fit on its desk.",
-    realWorld: {
-      title: "The robot's small notepad",
-      text: "During one errand the robot keeps a small notepad: what you asked, which shops it visited, what each shop said. That is its short-term memory, and it reads the whole notepad before every move. The notepad has few pages, so on a very long day the oldest notes fall out, and the robot may forget that you wanted brown bread.",
-    },
     engineering: {
       text: "Short-term memory is everything in the model's context for the current task: system prompt, conversation turns, tool calls and tool results. It is limited by the context window and paid for on every call, and long tool outputs fill it quickly. Manage it deliberately: trim or summarise old turns, truncate large tool results, pin key facts such as decisions and user constraints, and move durable facts into long-term memory.",
       code: {
@@ -210,10 +186,6 @@ const concepts: ConceptInput[] = [
     official:
       "Facts saved outside the context (files, database, vector store) and recalled in later sessions.",
     kid: "The robot keeps a notebook at home where it writes down things worth remembering, like your favourite fruit. Next week the robot reads it again and still knows.",
-    realWorld: {
-      title: "The notebook on the kitchen shelf",
-      text: "When you tell the robot 'I don't eat meat', it writes that in a notebook it keeps at home. The next morning it starts with an empty notepad, but before shopping it looks up anything in the notebook about food, finds the note and skips the butcher. Long-term memory is whatever survives from one day to the next.",
-    },
     engineering: {
       text: "Long-term memory stores information outside the context window so it persists across sessions: user preferences, learned facts, outcomes of past tasks or procedures. Implementations range from files the agent edits (a memory.md) to key-value stores, SQL and vector stores searched by relevance. The agent writes memories through tools or a background extraction step and retrieves the relevant ones into context at the start of a task. Decide what is worth storing, how it is updated or deleted, and who can see it.",
       code: {
@@ -243,10 +215,6 @@ const concepts: ConceptInput[] = [
     official:
       "Model Context Protocol servers offer tools, resources and prompts in one standard format.",
     kid: "Every shop in town puts up the same kind of sign that lists what it sells and how to ask for it. An MCP server is that sign, so any robot can understand any shop.",
-    realWorld: {
-      title: "Every shop uses the same menu board",
-      text: "In the old town every shop had its own rules: one wanted written orders, another only spoke French. Then the town hall introduced one standard menu board: what you can do here (tools), what you can read here (resources) and ready-made order forms (prompts). Now any robot that understands the board can shop anywhere. The weather station, the library and the calendar office each put one up.",
-    },
     engineering: {
       text: "The Model Context Protocol (MCP), introduced by Anthropic in 2024 and now widely adopted, standardises how applications expose context and actions to LLMs. An MCP server offers tools (functions the model can call), resources (readable data such as files or records) and prompts (reusable templates) over JSON-RPC, via stdio for local servers or Streamable HTTP for remote ones. Write a server once and any MCP client can use it.",
       code: {
@@ -276,10 +244,6 @@ const concepts: ConceptInput[] = [
     official:
       "The app side (IDE, chat app, your agent) that connects to MCP servers and uses their tools.",
     kid: "A robot with one universal plug can use any shop that has the matching socket. The MCP client is that plug inside an app, so it can connect to lots of shops.",
-    realWorld: {
-      title: "The robot's universal plug",
-      text: "The robot has one universal plug. Plug it into the weather station and it can suddenly check forecasts; plug it into the calendar office and it can read your appointments. The robot needed no new programming for either, because both speak the same standard. Chat apps, code editors and your own agents can all carry this plug.",
-    },
     engineering: {
       text: "An MCP client lives inside a host application (a chat app, an IDE, your agent) and keeps a connection to one MCP server: it performs the initialize handshake, lists the server's tools, resources and prompts, and calls them on the model's behalf. The host passes the discovered tools to the LLM and routes each tool call to the right client. Hosts decide which servers are allowed, ask users for consent on sensitive actions and handle authentication for remote servers.",
       code: {
@@ -309,10 +273,6 @@ const concepts: ConceptInput[] = [
     official:
       "Folders of instructions and scripts that the agent loads only when a task needs them.",
     kid: "The robot doesn't carry every cookbook all day. It keeps a shelf of folders with short labels and only opens the folder it needs, like the cake folder on cake day.",
-    realWorld: {
-      title: "A shelf of labelled folders",
-      text: "The robot's backpack is small, so it cannot carry every instruction manual. At home it keeps a shelf of folders, each with a one-line label: 'baking cakes', 'fixing bikes', 'filling in tax forms'. Each morning it only reads the labels. When today's job is a cake, it opens just the baking folder, with its recipe steps and a timer tool inside.",
-    },
     engineering: {
       text: "Agent Skills, introduced by Anthropic in 2025, are folders containing a SKILL.md file (a name and description in YAML frontmatter, then detailed instructions) plus optional scripts and reference files. Only the name and description are loaded into context up front; the agent reads the full instructions, and runs the bundled scripts, only when a task matches. This progressive disclosure gives an agent many specialised capabilities without filling its context window.",
       code: {
@@ -342,10 +302,6 @@ const concepts: ConceptInput[] = [
     official:
       "One agent passes the task, with its context, to a more specialised agent.",
     kid: "At the town hall, the front desk listens to you and then walks you to the right office, telling them what you need. You don't have to explain everything again.",
-    realWorld: {
-      title: "The town hall front desk",
-      text: "A visitor arrives at the town hall: 'my bin wasn't emptied and I want my money back'. The front-desk robot doesn't handle refunds itself. It walks the visitor to the money office and hands over a note with the story so far. The money robot, which knows the refund rules, takes over the conversation from there.",
-    },
     engineering: {
       text: "In a handoff one agent transfers control of the conversation, with its context, to a more specialised agent: typically a triage agent routing to billing, technical support or sales. Each agent gets focused instructions and tools, which is more accurate than one agent with everything. Handoffs are usually implemented as special tool calls; decide what context is passed (the full history or a summary) and whether control can come back.",
       code: {
@@ -375,10 +331,6 @@ const concepts: ConceptInput[] = [
     official:
       "A lead agent splits the work, workers do the parts in parallel, the lead merges the results.",
     kid: "For a big school project, the team captain splits the work, everyone does their part at the same time, and the captain puts it together. Big jobs get done faster that way.",
-    realWorld: {
-      title: "One planner, many runners",
-      text: "The robot is asked to compare the three best bakeries in town. The lead robot splits the job: runner A visits bakery A, runner B bakery B, runner C bakery C, all at the same time. Each runner comes back with prices, opening hours and a taste note. The lead robot merges the three reports into one recommendation.",
-    },
     engineering: {
       text: "In the orchestrator-worker pattern a lead agent breaks a task into subtasks at runtime, starts worker agents (often in parallel) with focused instructions and fresh context, and combines their results. It suits broad research, multi-file code changes and comparisons, where subtasks are independent and can't be predicted upfront. It multiplies token usage, so use it for valuable, parallelisable work, and give workers clear boundaries and output formats.",
       code: {
@@ -408,10 +360,6 @@ const concepts: ConceptInput[] = [
     official:
       "A framework for building agents as graphs of steps with shared state, branches and loops.",
     kid: "Imagine a board game where each square is a job and arrows show where to go next, even back to an earlier square. LangGraph builds helpers that move around a map like that.",
-    realWorld: {
-      title: "The town map with arrows",
-      text: "The robot gets a laminated town map with squares for 'write the letter', 'check the letter' and 'post the letter', joined by arrows. One arrow from 'check' says: if there are mistakes, go back to 'write'. A clipboard (the shared state) travels with the robot and every square adds notes to it. The map makes the robot's route predictable and easy to inspect.",
-    },
     engineering: {
       text: "LangGraph, from the LangChain team, builds agents and workflows as graphs: nodes are functions or LLM calls, edges define the control flow, and conditional edges allow branches and loops. A typed state object is passed between nodes and updated by each one. It adds checkpointing (persistence, resume, time travel), human-in-the-loop interrupts and streaming, which makes it a common choice for production agents that need more control than a plain loop.",
       code: {
@@ -441,10 +389,6 @@ const concepts: ConceptInput[] = [
     official:
       "A light framework for agents with tools, handoffs, guardrails and tracing built in.",
     kid: "It is a starter kit for building robot helpers: the parts for using tools, passing jobs along, safety checks and a diary of what happened are already in the box.",
-    realWorld: {
-      title: "A robot starter kit",
-      text: "Instead of building every robot part from scratch, the town workshop sells a starter kit. Inside: arms for using tools, a button to pass a visitor to another robot, a guard that checks every request before work starts, and a logbook that records each step. Assemble the parts with a few lines of instructions and the robot is ready for errands.",
-    },
     engineering: {
       text: "The OpenAI Agents SDK is a lightweight Python and TypeScript framework built on a few primitives: Agents (instructions, model, tools), handoffs between agents, guardrails that validate inputs and outputs, sessions for memory, and built-in tracing of every run. Function tools are plain functions whose schemas are generated from type hints and docstrings. It targets OpenAI models and can use other providers through adapters.",
       code: {
@@ -474,10 +418,6 @@ const concepts: ConceptInput[] = [
     official:
       "Save the agent's state at every step so a run can pause, resume or be replayed.",
     kid: "In a video game you save your progress, so if you fall you start from the last save, not the very beginning. Checkpoints let a robot helper do the same.",
-    realWorld: {
-      title: "Saving the game after every shop",
-      text: "After each shop the robot writes a save point into its logbook: what is in the bag and what is left on the list. When its battery dies at the post office, a fresh robot reads the last save and continues from there instead of going back to the bakery. The town can even rewind to any save to see exactly what happened.",
-    },
     engineering: {
       text: "Checkpointing persists the agent's full state (messages, variables, pending steps) after every step, keyed by a thread or run id. This enables resuming after crashes or deploys, long-running and human-paused workflows, multi-turn conversations, debugging by inspecting past states, and time travel: replaying or forking from an earlier step. Use a durable store such as Postgres or Redis in production, not memory.",
       code: {
@@ -507,10 +447,6 @@ const concepts: ConceptInput[] = [
     official:
       "The agent stops and waits for a person to approve or edit before a risky step.",
     kid: "Before the robot spends your pocket money, it stops and asks: is it okay to buy this? It only goes ahead when you say yes.",
-    realWorld: {
-      title: "The robot asks before paying",
-      text: "The robot can do most errands alone, but the town rule says: before paying more than 20 euros, or posting a letter in your name, it must call you. It shows you the basket or the letter and waits. You can say yes, change the letter, or say no. Small things run on their own; risky things wait for a person.",
-    },
     engineering: {
       text: "Human-in-the-loop pauses an agent at defined points so a person can approve, edit or reject an action before it runs, typically for irreversible or high-impact steps: payments, deletions, sending messages, production changes. Implement it as an interrupt that saves state, notifies a person and resumes with their decision. Show the exact action and arguments, not a vague summary, and log who approved what.",
       code: {
@@ -540,10 +476,6 @@ const concepts: ConceptInput[] = [
     official:
       "Choosing exactly what goes into the context at each step: instructions, tools, data, history.",
     kid: "Before a test you pack your school bag with just the right books, not every book you own. Context engineering packs just the right things for the robot at every step.",
-    realWorld: {
-      title: "Packing the backpack for each errand",
-      text: "Before every errand the robot packs a small backpack: today's instructions, the tools for the shops it will visit, the notes that matter and the part of the conversation it needs. Packing the whole house would make the backpack too heavy, and things would get lost inside. Leaving out the shopping list would be worse. Choosing what goes in is a skill of its own.",
-    },
     engineering: {
       text: "Context engineering is deciding exactly what goes into the model's context at each step: system instructions, tool definitions, retrieved knowledge, memory, conversation history and tool results, plus their order and format. Context is finite and attention degrades with length, so the goal is the smallest set of high-signal tokens that lets the model succeed. Techniques include just-in-time retrieval, trimming tool results, structured notes, sub-agents with clean contexts, and compaction.",
       code: {
@@ -573,10 +505,6 @@ const concepts: ConceptInput[] = [
     official:
       "Summarise or drop old history when the context gets long, and keep what still matters.",
     kid: "When your notepad is almost full, you write a short summary of the old pages and tear them out. The robot does that with an old chat, keeping only what still matters.",
-    realWorld: {
-      title: "Summarising yesterday's notes",
-      text: "After a long day of errands the robot's notepad is nearly full. Instead of stopping, it reads the oldest pages and writes a short summary on a fresh page: 'Bread bought. Eggs sold out at the market, ordered for Tuesday. 12 euros left.' Then it tears out the old pages. It keeps decisions and open tasks and drops the chit-chat.",
-    },
     engineering: {
       text: "Compaction keeps long-running agents within the context window by summarising or pruning old content when usage crosses a threshold: replacing old turns with a summary, clearing old tool results that were already used, or saving notes to external memory. A good summary preserves decisions, constraints, open tasks and key facts, including ids, file paths and numbers. Some agent runtimes and APIs now offer automatic compaction and tool-result clearing.",
       code: {
@@ -606,10 +534,6 @@ const concepts: ConceptInput[] = [
     official:
       "Step limits, budgets, timeouts and 'done' checks, so the agent can't loop forever.",
     kid: "A robot told to find the perfect apple might search forever. So we give it rules: stop after ten shops, stop when the money is spent, or stop when the bag is full.",
-    realWorld: {
-      title: "Rules for when to come home",
-      text: "The robot once spent a whole night walking between two shops, each time sure the other one had better apples. Now the town gives every robot four rules: visit at most ten shops, spend at most 20 euros, be home by six, and come home as soon as the list is complete. Whichever rule triggers first ends the trip, and the robot reports why it stopped.",
-    },
     engineering: {
       text: "Stop conditions bound an agent run: a maximum number of steps or tool calls, token and cost budgets, wall-clock timeouts, explicit completion signals (the model calls a 'done' tool or answers without tool calls), and loop detection (the same tool with the same arguments repeated). Always return a useful partial result with the reason for stopping, and alert on runs that hit limits, because they reveal failing tasks.",
       code: {
@@ -639,10 +563,6 @@ const concepts: ConceptInput[] = [
     official:
       "Agent2Agent: an open protocol that lets agents from different teams find and talk to each other.",
     kid: "Robots from different towns were built by different people, so they agree on one way to say hello, show what they can do and pass jobs to each other. That shared way of talking is A2A.",
-    realWorld: {
-      title: "Robots from different towns working together",
-      text: "Our town's travel robot needs a hotel room in another city. It cannot just call that city's hotel robot, because they were built by different companies. With A2A, the hotel robot hangs out a public business card saying who it is and what it can do. The travel robot reads the card, sends a booking task in the agreed format and receives updates until the room is booked.",
-    },
     engineering: {
       text: "Agent2Agent (A2A), launched by Google in 2025 and now hosted by the Linux Foundation, is an open protocol that lets agents built on different frameworks and by different vendors discover each other and work together. An agent publishes an Agent Card (JSON metadata: name, skills, endpoint, authentication) at a well-known URL; agents then exchange messages and long-running tasks over HTTP using JSON-RPC, with streaming and push notifications. MCP connects an agent to tools and data; A2A connects agents to other agents.",
       code: {

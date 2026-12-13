@@ -12,10 +12,6 @@ const concepts: ConceptInput[] = [
     official:
       "URLs for resources + HTTP methods (GET, POST, PUT, DELETE) to expose your app.",
     kid: "A post office has a separate window for each kind of job: send a letter, pick up a parcel, change your address. REST APIs give an app clear windows like that, so other programs know where to ask for what.",
-    realWorld: {
-      title: "Windows with clear signs",
-      text: "At our post office every window has a sign. 'Parcels' is where parcels live. You can look at one (show me parcel 42), hand in a new one, change its address or cancel it. Because every window follows the same rules, a new visitor knows what to do without asking. REST works the same way: nouns in the address, and a handful of standard verbs for what you want done.",
-    },
     engineering: {
       text: "REST APIs expose resources at URLs (/documents, /documents/42) and use HTTP methods for actions: GET reads, POST creates, PUT or PATCH updates, DELETE removes. Requests and responses are usually JSON, each request carries everything needed (stateless), and status codes report the outcome. Good REST design uses plural nouns, consistent naming, versioning (/v1), pagination for lists and a published OpenAPI schema. FastAPI generates that schema and validation from type hints.",
       code: {
@@ -45,10 +41,6 @@ const concepts: ConceptInput[] = [
     official:
       "How requests and responses work, and what 200, 201, 400, 401, 404, 429 and 500 mean.",
     kid: "When you send a letter, the post office stamps a short note on the reply: delivered, wrong address or come back later. HTTP status codes are those short notes for apps, written as numbers.",
-    realWorld: {
-      title: "The stamp on every reply",
-      text: "Every reply from our post office gets a stamp. 'Delivered' and 'Accepted, new parcel registered' are good news. 'Your form is filled in wrong', 'Show your ID first', 'You may not open this box' and 'No such address' mean the sender must fix something. 'We're overloaded, come back later' and 'Our sorting machine broke' mean the post office has a problem. One glance at the stamp tells you who has to act.",
-    },
     engineering: {
       text: "Every HTTP response has a status code. 2xx means success (200 OK, 201 Created, 204 No Content), 3xx means redirection, 4xx means the client made a mistake (400 Bad Request, 401 Unauthorized meaning not logged in, 403 Forbidden meaning not allowed, 404 Not Found, 409 Conflict, 422 validation error, 429 Too Many Requests) and 5xx means the server failed (500, 502, 503, 504). Correct codes let clients, retries, caches and monitoring react properly. Retry 429 and 503 with backoff; don't retry most 4xx.",
       code: {
@@ -78,10 +70,6 @@ const concepts: ConceptInput[] = [
     official:
       "Handle many slow calls (like LLM requests) at the same time without blocking.",
     kid: "A clever post office worker doesn't stand still while a letter is on the train; she helps the next person in the queue. Async and await let a program do other work while it waits.",
-    realWorld: {
-      title: "Never stand at the window waiting",
-      text: "A slow clerk asks the head office a question by phone, then stands there for ten minutes waiting for the call back while the queue grows. A smart clerk asks, writes a note 'waiting for head office', serves the next five people, and picks the first case up again when the phone rings. Same single clerk, far more people served, because most of the time is spent waiting, not working.",
-    },
     engineering: {
       text: "Async programming lets one process handle many I/O-bound tasks at once: while one coroutine awaits a network response (an LLM call, a database query, a vector search), the event loop runs others. In Python, async def defines a coroutine, await pauses it until the result is ready, and asyncio.gather runs several awaits concurrently. AI backends are dominated by waiting on model APIs, so async servers such as FastAPI on uvicorn handle many more concurrent users per process. Blocking calls inside async code freeze everything.",
       code: {
@@ -111,10 +99,6 @@ const concepts: ConceptInput[] = [
     official:
       "Server-Sent Events push tokens to the browser over one HTTP connection.",
     kid: "Instead of waiting for a whole book to be printed, imagine getting each page by mail as soon as it is written. Streaming sends an answer word by word, so you can start reading right away.",
-    realWorld: {
-      title: "Pages by mail, as they are written",
-      text: "A reader orders a long story from a writer. Option one: wait two weeks, then receive the whole book. Option two: the writer posts each page the moment it is finished, and the reader starts reading on day one. The book takes just as long to write, but it feels much faster. SSE is option two for apps, and it only flows one way: from the writer to the reader.",
-    },
     engineering: {
       text: "Server-Sent Events (SSE) stream a response over one long-lived HTTP connection as text/event-stream: each event is a 'data:' line followed by a blank line. LLM APIs and chat UIs use it to show tokens as they are generated, cutting perceived latency from many seconds to the time to first token. It is one-way (server to client), works through most proxies, and the browser's EventSource reconnects automatically. Turn off proxy buffering and send keep-alive comments on long pauses.",
       code: {
@@ -144,10 +128,6 @@ const concepts: ConceptInput[] = [
     official:
       "A two-way live connection, for voice, real-time chat and collaboration.",
     kid: "Sending letters back and forth is slow, so two friends set up a walkie-talkie instead. WebSockets keep a line open so both sides can talk at any moment.",
-    realWorld: {
-      title: "A direct line instead of letters",
-      text: "Most customers write a letter and wait for a reply. But the shop owner who calls the post office forty times a day gets a direct phone line instead. Either side can speak at any moment: the post office can say 'your parcel just arrived', and the owner can interrupt with 'stop, wrong address!' halfway through a sentence. Keeping the line open costs something, so only frequent talkers get one.",
-    },
     engineering: {
       text: "WebSockets upgrade an HTTP connection into a persistent, full-duplex channel where client and server send messages at any time. They suit voice and realtime assistants, collaborative editing, live agent progress with user interruptions, and multiplayer features. Compared with SSE they are two-way but more complex: you handle reconnection, heartbeats, authentication on connect, backpressure and scaling of stateful connections (sticky routing or a pub/sub layer). If you only stream server to client, SSE is simpler.",
       code: {
@@ -177,10 +157,6 @@ const concepts: ConceptInput[] = [
     official:
       "Signed tokens that prove who the user is on every request.",
     kid: "A JWT is like a stamped ticket from the post office that says who you are and when it runs out. You show the ticket each time you come back, and the stamp proves nobody changed it.",
-    realWorld: {
-      title: "The stamped visitor pass",
-      text: "After checking your passport once, the post office hands you a pass: your name, which counters you may use and 'valid until 6 pm', sealed with the post office's own stamp. At every counter the clerk just checks the stamp and the time, without phoning the front desk. If someone scribbles 'manager' on their pass, the seal no longer matches and the clerk refuses it.",
-    },
     engineering: {
       text: "A JSON Web Token (JWT) is a signed, base64url-encoded string with three parts: header, payload (claims such as sub, exp, iat, roles or tenant) and signature. After login the server issues a short-lived access token; on each request it verifies the signature and expiry without a database lookup, which makes it stateless and easy to scale. The payload is readable by anyone, so never put secrets in it. Use short expiry plus refresh tokens, pin the algorithm, and verify audience and issuer.",
       code: {
@@ -210,10 +186,6 @@ const concepts: ConceptInput[] = [
     official:
       "'Login with Google', and letting your app act on a user's account with their permission.",
     kid: "Instead of giving your house key to the delivery person, you ask the building manager for a guest card that opens only the mail room, for one day. OAuth 2.0 gives apps such limited guest cards.",
-    realWorld: {
-      title: "A guest card, not your house key",
-      text: "A new parcel service wants to pick up letters from your building's mail room. You don't hand them your house key. Instead, you go to the building manager yourself and say: 'give this company a card that opens only the mail room, for a month'. The company never sees your key, and you can cancel the card at any time without changing your locks.",
-    },
     engineering: {
       text: "OAuth 2.0 is an authorization framework that lets an app access a user's resources on another service (Google Drive, GitHub, Slack) without seeing their password. In the authorization code flow with PKCE, the app redirects the user to the provider, the user logs in there and approves specific scopes, the provider redirects back with a one-time code, and the app exchanges it for an access token (and often a refresh token). OpenID Connect adds a standard ID token for login. AI apps use it for 'Sign in with Google' and for connectors and MCP servers acting on the user's data.",
       code: {
@@ -243,10 +215,6 @@ const concepts: ConceptInput[] = [
     official:
       "Tables with relations and joins vs flexible documents or key-value. Choose by the shape of your data.",
     kid: "Some post offices keep addresses in a neat book with columns, others keep each customer's papers in their own folder. SQL is the neat book with columns; NoSQL is the folders.",
-    realWorld: {
-      title: "The ledger and the folders",
-      text: "The main post office keeps a ledger with fixed columns: name, street, postcode, every row filled the same way, and it can answer 'how many parcels went to Berlin last month?' in seconds. A small branch keeps one folder per customer with whatever papers they have: some have photos, some forms, some notes. Folders are flexible and quick to grab whole; the ledger is better for questions across everyone.",
-    },
     engineering: {
       text: "SQL databases (PostgreSQL, MySQL, SQLite) store data in tables with a fixed schema, relations between tables via joins, strong consistency and ACID transactions, and a powerful query language. NoSQL covers document stores (MongoDB), key-value stores (Redis, DynamoDB), wide-column and graph databases, trading joins and strict schemas for flexibility or massive horizontal scale. For most AI apps Postgres is the default: users, chats, documents and metadata as tables, JSONB for flexible fields and pgvector for embeddings.",
       code: {
@@ -276,10 +244,6 @@ const concepts: ConceptInput[] = [
     official:
       "Indexes make lookups fast. Know which columns your queries need indexed.",
     kid: "To find one letter among a million, the post office sorts them into shelves by postcode instead of checking every letter. A database index is that sorting, so finding things is fast.",
-    realWorld: {
-      title: "Shelves sorted by postcode",
-      text: "A new clerk is asked to find every letter for postcode 10115 in a mountain of a million letters. Without sorting he checks them one by one, all day. The experienced clerk walks to the shelf labelled 10115 and is done in a minute. The shelves took effort to set up and every new letter must be put in the right place, but searching becomes almost instant.",
-    },
     engineering: {
       text: "A database index is an extra data structure, usually a B-tree, that lets the database find rows matching a condition without scanning the whole table, turning seconds into milliseconds. Index the columns used in WHERE, JOIN and ORDER BY clauses; composite indexes follow the leftmost-prefix rule. Indexes cost storage and slow down writes, so add them based on real query plans (EXPLAIN ANALYZE). Vector search uses its own index types such as HNSW and IVFFlat in pgvector.",
       code: {
@@ -309,10 +273,6 @@ const concepts: ConceptInput[] = [
     official:
       "Group writes so they all succeed or all fail, and your data stays consistent.",
     kid: "Moving money is two steps: take it from one card and add it to another. A transaction makes sure both steps happen, or neither does, even if the computer crashes in the middle.",
-    realWorld: {
-      title: "Both steps, or neither",
-      text: "A customer sends a parcel with prepaid credit. The clerk must subtract the credit and register the parcel. If the power cuts out after the first step, the customer has paid for nothing. So the post office uses a rule: both entries go in the ledger in one go, in ink, or neither does. If anything fails halfway, the half-written entry is wiped as if it never happened.",
-    },
     engineering: {
       text: "A transaction groups several database operations into one unit with ACID guarantees: Atomicity (all or nothing), Consistency (constraints always hold), Isolation (concurrent transactions don't see each other's half-finished work) and Durability (committed data survives crashes). In AI apps, use transactions for credits and billing, for saving a message together with its usage record, and for ingestion that writes a document and its chunks. Keep transactions short, and never wait on an LLM call while holding one open.",
       code: {
@@ -342,10 +302,6 @@ const concepts: ConceptInput[] = [
     official:
       "Keep hot data in memory for fast reads and fewer database or LLM calls.",
     kid: "If many people ask the post office the same question, the clerk writes the answer on a note by the window instead of phoning head office each time. Redis is that quick note board.",
-    realWorld: {
-      title: "The answer board by the window",
-      text: "Fifty people a day ask 'what does a parcel to Spain cost?'. Phoning head office takes five minutes each time. So the clerk writes the answer on a little board by the window, with a note: 'valid until Friday', because prices change. Most people now get their answer in a second. When the price changes early, the clerk wipes that line so nobody gets an old answer.",
-    },
     engineering: {
       text: "Caching keeps the results of expensive or slow work (LLM responses, embeddings, database queries, external API calls) in fast storage so repeated requests skip the work. Redis is an in-memory key-value store used for caches, sessions, rate limiting and queues. Common patterns: cache-aside with a TTL, keys that include everything that affects the result (model, prompt version, normalized input, tenant), and explicit invalidation. For LLMs, exact-match caching is safe; semantic caching by embedding similarity saves more but can return wrong answers.",
       code: {
@@ -375,10 +331,6 @@ const concepts: ConceptInput[] = [
     official:
       "Pass work between services reliably (RabbitMQ, SQS, Kafka).",
     kid: "When a thousand letters arrive at once, they go into a big sorting bag and workers take them out one by one. A message queue is that bag, so nothing is lost when work comes in faster than it can be done.",
-    realWorld: {
-      title: "The sorting bag that never overflows",
-      text: "Before Christmas, letters arrive faster than the sorters can handle. Instead of turning people away at the door, every letter goes into a big sorting bag. Sorters pull letters out at their own speed, and on busy days more sorters join in. If a sorter drops a letter, it goes back in the bag for someone else. The front desk stays fast, and no letter is lost.",
-    },
     engineering: {
       text: "A message queue (RabbitMQ, Amazon SQS, Redis Streams, Kafka for event streams) decouples producers from consumers: the API enqueues a message and returns immediately, and workers consume at their own pace. Queues absorb traffic spikes, allow independent scaling of workers, and provide retries and dead-letter queues for failed messages. Delivery is usually at least once, so consumers must be idempotent. AI uses include document ingestion, batch embedding, long agent runs and evaluation jobs.",
       code: {
@@ -408,10 +360,6 @@ const concepts: ConceptInput[] = [
     official:
       "Run slow tasks (embeddings, reports, emails) in workers, outside the request.",
     kid: "When you post a big parcel, the clerk gives you a ticket and says 'we'll send it, you can go home'. Background jobs do slow work later, so the app can answer you right away.",
-    realWorld: {
-      title: "Here's your ticket, you can go",
-      text: "Someone brings 500 wedding invitations to post. The clerk doesn't make them wait while every envelope is stamped and sorted. She hands over a ticket number and says: 'check the board, it'll say done when they're out'. The work happens in the back room while the queue at the window keeps moving. If the stamping machine jams, the back room tries again without bothering the customer.",
-    },
     engineering: {
       text: "Background jobs move slow or heavy work (ingesting and embedding a 300-page PDF, generating reports, long agent runs, batch evals, sending emails) out of the request-response cycle. The API creates a job, enqueues it, and returns 202 Accepted with a job id; workers (Celery, RQ, Dramatiq, arq, Temporal for durable workflows) process it with retries, and the client polls a status endpoint or gets a webhook, SSE event or WebSocket message when it's done. This keeps requests fast and inside timeouts.",
       code: {
@@ -441,10 +389,6 @@ const concepts: ConceptInput[] = [
     official:
       "Cap requests per user or key to protect your app and your LLM bill.",
     kid: "Each customer gets a card with ten stamps per hour for posting letters, so one person can't fill the whole truck. Rate limiting sets a fair limit on how often anyone can ask an app for something.",
-    realWorld: {
-      title: "Ten parcels per hour each",
-      text: "One company started dumping thousands of parcels at the counter every morning, and nobody else could get served. Now every customer gets ten stamps per hour on a card; each parcel uses one stamp, and the card slowly refills. Busy customers can send a quick burst, but nobody can block the counter for everyone else. When your card is empty, the clerk says 'come back in a few minutes'.",
-    },
     engineering: {
       text: "Rate limiting caps how many requests (or tokens, or dollars) a client may use per time window, protecting the service from abuse, runaway scripts and cost explosions, and keeping usage fair. Common algorithms are token bucket (allows bursts), sliding window and fixed window, usually stored in Redis so all instances share counts. Limit per user, API key, tenant or IP; for LLM apps also limit tokens per minute and spend per day. Respond with 429 and a Retry-After header.",
       code: {
@@ -474,10 +418,6 @@ const concepts: ConceptInput[] = [
     official:
       "A retried request with the same key is processed only once. No double charges.",
     kid: "If you post the same letter twice by accident, a careful clerk sees it has the same ticket number and sends it only once. An idempotency key is that ticket number, so repeating a request does no harm.",
-    realWorld: {
-      title: "Same ticket, same parcel",
-      text: "A nervous customer hands over a parcel, doesn't hear a reply over the noise, and hands it over again. Without care, the post office ships two parcels and charges twice. So every customer now writes a ticket number on their form. If the clerk sees ticket 7731 again, she doesn't ship anything new; she just says 'already done, here is your receipt'.",
-    },
     engineering: {
       text: "An idempotency key is a unique value (often a UUID) that the client sends with a request that changes something, such as a payment, an order or starting an agent run. The server stores the key with the result; if the same key arrives again (a retry after a timeout, a double click, a redelivered queue message) it returns the stored result instead of acting twice. Stripe popularised the Idempotency-Key header. Keys need a uniqueness constraint, an expiry, and a check that the request body matches the original.",
       code: {
@@ -507,10 +447,6 @@ const concepts: ConceptInput[] = [
     official:
       "Retry failed calls with growing waits (plus a little randomness) instead of hammering.",
     kid: "If the post office door is jammed, you don't bang on it every second; you wait, then wait longer, then longer again. Retries with backoff try again politely, waiting more each time.",
-    realWorld: {
-      title: "Knock, wait, knock, wait longer",
-      text: "The head office phone line is overloaded. If every clerk in the city redials instantly and nonstop, the line will never recover. The rule: if it's busy, wait one minute, then two, then four, and add a few random seconds so not everyone calls at the same moment. After five tries, give up and tell the customer. The line recovers, and most calls eventually get through.",
-    },
     engineering: {
       text: "Transient failures (timeouts, connection resets, 429 rate limits, 502, 503 and 529 overloaded errors from model providers) often succeed when retried. Exponential backoff waits longer after each failure (1 s, 2 s, 4 s and so on) up to a cap, and jitter randomises the wait so many clients don't retry in sync and cause a thundering herd. Respect Retry-After headers, cap the number of attempts and total time, retry only safe or idempotent operations, and add a circuit breaker or fallback model for longer outages.",
       code: {
@@ -540,10 +476,6 @@ const concepts: ConceptInput[] = [
     official:
       "Store user files in object storage, usually through presigned URLs.",
     kid: "Instead of carrying a heavy box through the post office counter, the clerk gives you a one-time key to drop it straight into the big storage room. That is how apps send big files to S3.",
-    realWorld: {
-      title: "Straight to the storage room",
-      text: "Big boxes used to go over the counter: the customer lifted it to the clerk, the clerk carried it to the back, and the queue stopped. Now the clerk just hands over a key card that opens one shelf in the storage room, only for the next fifteen minutes. The customer wheels the box in directly, and the clerk is free for the next person. The card is useless after that.",
-    },
     engineering: {
       text: "Object storage such as Amazon S3, Google Cloud Storage or Azure Blob stores files (PDFs, images, audio, model artifacts) cheaply and durably. Instead of streaming uploads through your API servers, the backend issues a short-lived presigned URL that lets the client upload directly to the bucket; the backend then records the object key, and an event or job triggers processing such as parsing and embedding. Validate type and size, scan for malware, keep buckets private, and namespace keys by tenant.",
       code: {
@@ -573,10 +505,6 @@ const concepts: ConceptInput[] = [
     official:
       "Return long lists in pages (limit/offset or cursor).",
     kid: "Nobody hands you all ten thousand letters at once; you get a bag of fifty and a note saying where the next bag starts. Pagination gives long lists in small pages like that.",
-    realWorld: {
-      title: "One bag at a time",
-      text: "A company asks for every letter it received this year: ten thousand. The post office hands over one bag of fifty and a slip saying 'next bag starts after letter 50213'. Counting positions ('give me letters 51 to 100') goes wrong when new letters keep arriving and shift everything, so the slip names the last letter instead. Nobody gets duplicates and nobody misses one.",
-    },
     engineering: {
       text: "Pagination returns large collections in pages to keep responses fast and memory bounded. Offset pagination (LIMIT 20 OFFSET 40) is simple and allows jumping to page N, but gets slow on deep pages and shows duplicates or gaps when rows are inserted or deleted. Cursor (keyset) pagination returns an opaque cursor encoding the last item's sort key, and the next request continues after it: fast at any depth and stable under writes. Always sort by a unique, indexed key and cap the page size.",
       code: {
@@ -606,10 +534,6 @@ const concepts: ConceptInput[] = [
     official:
       "Define request and response shapes in Python. Bad data is rejected automatically.",
     kid: "Before taking a letter, the post office checks the form: is the address filled in, is the postcode five numbers? Pydantic checks the information an app receives in the same way.",
-    realWorld: {
-      title: "Checking the form at the counter",
-      text: "Half the problems at the sorting center came from bad forms: a postcode with letters in it, a missing street, a weight of 'heavy'. Now the clerk checks every form at the counter, against a clear list of rules, and hands it back with a note on exactly which box is wrong. Bad forms never get past the counter, so the people in the back can trust everything they receive.",
-    },
     engineering: {
       text: "Input validation checks that incoming data has the right shape, types and values before your code uses it. Pydantic models declare fields with types and constraints (lengths, ranges, enums, patterns, custom validators); FastAPI validates request bodies, query parameters and headers automatically and returns 422 with precise errors. In AI apps, the same models validate LLM structured outputs and tool-call arguments. Validation is also a security layer: limit lengths and sizes, forbid unknown fields and never trust the client.",
       code: {
@@ -639,10 +563,6 @@ const concepts: ConceptInput[] = [
     official:
       "Structured logs, metrics and error tracking, so you see problems before users report them.",
     kid: "The post office writes a short note in a log book for every parcel: when it came, where it went and if anything went wrong. Logging and monitoring help you find out what happened when something breaks.",
-    realWorld: {
-      title: "The log book and the wall chart",
-      text: "When a customer complains that a parcel never arrived, the manager opens the log book: every parcel has a ticket number, and every step writes a line with that number: accepted, sorted, loaded, delivered. In seconds she sees it got stuck at sorting. On the wall, a chart shows parcels per hour and how many go missing, so problems are visible before anyone complains.",
-    },
     engineering: {
       text: "Logging records discrete events with context; monitoring aggregates metrics over time and alerts on them. Use structured JSON logs with consistent fields (timestamp, level, request_id or trace_id, user or tenant, route, latency, model, tokens, cost, error) so logs are searchable and joinable. Propagate a trace id through every service and LLM call (OpenTelemetry), and emit metrics such as request rate, errors, latency percentiles and tokens. Never log secrets or raw personal data, and sample verbose logs.",
       code: {

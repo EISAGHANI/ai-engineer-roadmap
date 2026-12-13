@@ -12,10 +12,6 @@ const concepts: ConceptInput[] = [
     official:
       "Package your app and everything it needs into a container that runs the same everywhere.",
     kid: "When you go on a trip, you pack everything you need into one suitcase. Docker packs an app and all it needs into one box, so it runs the same on every computer.",
-    realWorld: {
-      title: "The truck that brings its own kitchen",
-      text: "Our burger stand used to borrow kitchens: one had a different oven, another no fridge, and the burgers came out different every day. So the owner built a food truck with its own oven, fridge and spices. Now it parks anywhere in the city and the burgers taste the same everywhere. The truck is the container; the blueprint used to build it is the image.",
-    },
     engineering: {
       text: "Docker packages an application with its runtime, libraries and configuration into an image, built from a Dockerfile, and runs it as an isolated container that behaves the same on a laptop, in CI and in production. Images are layered and cached, stored in registries and versioned with tags. For Python AI services: use slim base images, install dependencies before copying code so the layer cache works, run as a non-root user, and keep model weights and secrets out of the image.",
       code: {
@@ -45,10 +41,6 @@ const concepts: ConceptInput[] = [
     official:
       "Run several containers together (API, database, Redis) from one file.",
     kid: "A festival needs a burger truck, a drinks truck and an ice truck parked side by side. Docker Compose sets up the whole group from one map that says what goes where.",
-    realWorld: {
-      title: "One plan for the whole festival",
-      text: "For the street festival, our burger truck needs neighbours: a drinks truck, an ice truck to keep everything cold and a van with bread. Instead of phoning each driver, the organiser hands out one plan: who parks where, who connects to which power line, who starts first. One command, and the whole festival is set up the same way every time.",
-    },
     engineering: {
       text: "Docker Compose defines a multi-container application (API, worker, Postgres, Redis, vector database) in one compose.yaml: images or builds, ports, environment, volumes, networks, dependencies and health checks. docker compose up starts everything together, with service names usable as hostnames. It is ideal for local development, CI integration tests and simple single-server deployments; larger production systems usually move to Kubernetes or a managed platform.",
       code: {
@@ -78,10 +70,6 @@ const concepts: ConceptInput[] = [
     official:
       "Pods, deployments and services: running and scaling containers on a cluster.",
     kid: "Imagine a manager watching a hundred food trucks: if one breaks down she sends a new one, and if crowds come she sends more. Kubernetes is that manager for apps on many computers.",
-    realWorld: {
-      title: "The fleet manager",
-      text: "With fifty trucks across the city, the owner hires a fleet manager and tells her: 'always keep three burger trucks open, and send customers to the shortest queue'. She checks constantly. A truck breaks down? She sends a replacement. A new menu? She swaps trucks one at a time so the street is never empty. The owner says what he wants; she keeps it true.",
-    },
     engineering: {
       text: "Kubernetes runs containers across a cluster of machines and keeps the actual state matching a declared desired state. Pods are the smallest unit (one or more containers); Deployments manage replicated pods with rolling updates and self-healing; Services give a stable network name and balance traffic across pods; ConfigMaps and Secrets supply configuration. It provides scaling, scheduling (including GPU nodes) and recovery at the cost of real operational complexity; managed offerings such as EKS, GKE and AKS reduce it.",
       code: {
@@ -111,10 +99,6 @@ const concepts: ConceptInput[] = [
     official:
       "Test, build and deploy automatically on every push.",
     kid: "Every time the cook changes a recipe, a helper in the kitchen tastes it, packs it and drives it to the trucks. CI/CD does those checks and that delivery for code, every single time.",
-    realWorld: {
-      title: "From the test kitchen to every truck",
-      text: "Whenever the chef tweaks the burger recipe, the same routine runs: the test kitchen cooks it, three tasters check it, the recipe card is printed, and only then is it sent to every truck. Nobody skips a step and nobody forgets truck number seven. If a taster says 'too salty', the new recipe never leaves the kitchen.",
-    },
     engineering: {
       text: "Continuous integration runs automated checks (lint, type checks, unit and integration tests, evals, security scans, builds) on every push and pull request. Continuous delivery or deployment then packages the build into an artifact, such as a container image, and releases it to staging and production automatically or after one approval. Pipelines make releases frequent, repeatable and low-risk. Keep them fast, deterministic and required for merging, and deploy the exact artifact that was tested.",
       code: {
@@ -144,10 +128,6 @@ const concepts: ConceptInput[] = [
     official:
       "GitHub's built-in CI/CD. Workflows are written in YAML.",
     kid: "GitHub Actions is a helper robot that lives next to your code. Whenever you save new code, it follows your written list of jobs: check, test, build and deliver.",
-    realWorld: {
-      title: "The checklist pinned in the kitchen",
-      text: "In the truck company's kitchen a checklist is pinned to the wall: 'when a new recipe arrives: 1. cook a test batch, 2. let two tasters try it, 3. print recipe cards, 4. send them to the trucks'. A kitchen helper follows it to the letter, every time, and writes down what happened. The checklist lives in the recipe book, so changing the routine is just editing a page.",
-    },
     engineering: {
       text: "GitHub Actions is GitHub's built-in CI/CD. Workflows are YAML files in .github/workflows that run jobs on events such as push, pull_request, schedule or manual dispatch. Jobs run on GitHub-hosted or self-hosted runners, are made of steps that run shell commands or reusable actions, and can depend on each other, run in parallel or as a matrix. Secrets, environments with protection rules, caching and artifacts are built in.",
       code: {
@@ -177,10 +157,6 @@ const concepts: ConceptInput[] = [
     official:
       "The deploy stops if eval scores fall below your threshold.",
     kid: "Before a new recipe goes to the trucks, tasters score it. If it scores lower than the old recipe, the new one stays in the kitchen.",
-    realWorld: {
-      title: "The tasting panel at the gate",
-      text: "Every new recipe now meets a tasting panel at the kitchen door. Each version is scored on 50 test dishes against the current one. The rule is simple: at least 90% of dishes must pass, and the score may not drop by more than two points. A cheaper sauce that saves money but fails the tasting never reaches a customer.",
-    },
     engineering: {
       text: "An eval gate is a required CI/CD step that runs the evaluation suite against the candidate (a new prompt, model, retrieval setting or code change) and blocks the merge or deployment when scores fall below absolute thresholds or regress against the baseline. It turns evals from a report into a release control. Gate on a few reliable metrics, handle LLM non-determinism with tolerances or repeated runs, and post a per-case diff on the pull request.",
       code: {
@@ -210,10 +186,6 @@ const concepts: ConceptInput[] = [
     official:
       "Separate settings and secrets for dev, staging and production.",
     kid: "The same recipe uses a small pan at home and a giant pan at the festival. Environment settings are the notes that say which pan, which key and which address to use in each place.",
-    realWorld: {
-      title: "One truck, three settings cards",
-      text: "The truck is identical whether it is parked for practice in the yard, at a test market or at the big festival. What changes is a settings card in the glovebox: which supplier to call, which card machine to use, how many staff to expect. Swap the card, not the truck. The till PIN is never written on the card; it is kept in a locked box.",
-    },
     engineering: {
       text: "Environment configuration separates what changes between dev, staging and production (database URLs, API keys, model names, feature flags, log levels, rate limits) from the code and the build artifact, usually through environment variables (the twelve-factor approach) that are loaded and validated at startup. Secrets come from a secret manager or the platform's secret store, never from the repository. A typed settings class makes a missing value fail at startup instead of at the first request.",
       code: {
@@ -243,10 +215,6 @@ const concepts: ConceptInput[] = [
     official:
       "Define servers, databases and networks in code (Terraform, Pulumi) instead of clicking.",
     kid: "Instead of building every truck by hand, you write the instructions once and a machine builds the same truck again and again. Infrastructure as code does that for the computers an app needs.",
-    realWorld: {
-      title: "Building trucks from a blueprint",
-      text: "The first trucks were assembled by hand, and each ended up slightly different: one fridge bigger, one cable missing. Now the company keeps a written blueprint: chassis, oven, fridge, wiring, paint. The workshop builds every new truck from it, and changes go through the blueprint, checked by a second mechanic, never as a quick fix on one truck.",
-    },
     engineering: {
       text: "Infrastructure as Code (IaC) defines cloud resources (networks, databases, buckets, clusters, GPU instances, DNS, permissions) in versioned code, and a tool plans and applies the changes needed to reach that state. Terraform and OpenTofu use HCL and a state file; Pulumi and AWS CDK use general-purpose languages. The benefits are reproducible environments, code review for infrastructure, drift detection and easy teardown. Store state remotely with locking, and keep secrets out of the code.",
       code: {
@@ -276,10 +244,6 @@ const concepts: ConceptInput[] = [
     official:
       "Run code on demand without managing servers (AWS Lambda, Cloudflare Workers, Vercel).",
     kid: "Instead of owning a truck that waits all day, you rent a cook and a kitchen only for the minutes someone orders. Serverless runs your code only when it is needed, and you pay only for that time.",
-    realWorld: {
-      title: "A pop-up kitchen for each order",
-      text: "Some nights nobody wants burgers, yet a parked truck still costs money. So for the late-night menu the company uses pop-up kitchens: when an order arrives, a kitchen appears, cooks one meal and disappears. They pay per meal cooked, never for waiting. The catch: the first order of the night waits a little while the kitchen warms up.",
-    },
     engineering: {
       text: "Serverless functions (AWS Lambda, Cloudflare Workers, Vercel Functions) and serverless container platforms run code on demand in response to requests or events, scale automatically down to zero and bill per invocation and duration. They suit APIs with spiky traffic, webhooks and glue code. Their limits matter for AI apps: cold starts, execution time limits, memory caps and, on most platforms, no GPUs. Long LLM calls need streaming or a queue, and heavy inference usually runs elsewhere.",
       code: {
@@ -309,10 +273,6 @@ const concepts: ConceptInput[] = [
     official:
       "Renting GPU machines in the cloud to serve or fine-tune models.",
     kid: "Some jobs need a super-strong engine, like towing a giant trailer. GPU computers are the strong engines for AI, and you can rent them by the hour instead of buying one.",
-    realWorld: {
-      title: "Renting the heavy-duty tow truck",
-      text: "Most days the trucks just drive around town. But once a month the company moves a giant mobile oven, which needs a heavy-duty tow truck. Buying one would be a waste, so they rent it by the hour from a garage. Heavy-duty trucks are in demand, so sometimes the garage is booked out, and the cheapest rental can be called back at short notice.",
-    },
     engineering: {
       text: "GPU instances are cloud virtual machines with accelerators (for example NVIDIA L4, A100, H100 or newer) used to serve or fine-tune open models. Choose by VRAM (the weights plus the KV cache must fit), memory bandwidth, interconnect for multi-GPU work, and price. Options range from the big cloud providers to specialised GPU clouds and serverless GPU platforms. Spot or preemptible instances are much cheaper but can be reclaimed, and high-end GPUs are often in short supply.",
       code: {
@@ -342,10 +302,6 @@ const concepts: ConceptInput[] = [
     official:
       "Run open models on your own laptop with one command. Good for testing and privacy.",
     kid: "Instead of phoning a restaurant, you cook the meal in your own kitchen from one simple recipe card. Ollama runs AI models on your own computer with one command, and nothing leaves your house.",
-    realWorld: {
-      title: "Practising at home",
-      text: "Before trying a new dish in the trucks, the cooks practise at home. They don't need the big kitchen: a small home version of the recipe is enough to test ideas, and no customer ever sees the mistakes. Ollama is that home kitchen: it downloads small, compressed versions of open models and runs them on a laptop, even without internet.",
-    },
     engineering: {
       text: "Ollama downloads and runs open-weight models (Llama, Qwen, Mistral, Gemma and more) locally with one command, mostly as quantized GGUF models, and exposes a local REST API plus an OpenAI-compatible endpoint. It is ideal for development without API costs, for private data that must not leave the machine, for offline use and for quick model comparisons. It is not built for high-throughput, multi-user serving; use vLLM or similar for that.",
       code: {
@@ -375,10 +331,6 @@ const concepts: ConceptInput[] = [
     official:
       "Add or remove instances automatically as traffic goes up and down.",
     kid: "When a football game ends and a crowd rushes out, more food trucks drive in, and later they drive home again. Autoscaling adds or removes copies of an app by itself as visitors come and go.",
-    realWorld: {
-      title: "More trucks when the crowd arrives",
-      text: "On a quiet Tuesday two trucks are enough. When the stadium empties after a match, the queue explodes. The dispatcher has a rule: if each truck has more than 20 people waiting, send another truck, up to ten; if the queues stay short for 15 minutes, send one home, but never fewer than two. Nobody has to watch the queues all night.",
-    },
     engineering: {
       text: "Autoscaling adds or removes instances (pods, VMs or serverless instances) based on load signals such as CPU, memory, requests in flight, queue length or custom metrics like tokens per second, between a minimum and a maximum. Horizontal scaling adds copies; vertical scaling makes one copy bigger. LLM services often scale better on queue depth or concurrent requests than on CPU, and GPU-backed services scale slowly because each new instance must start and load the model.",
       code: {
@@ -408,10 +360,6 @@ const concepts: ConceptInput[] = [
     official:
       "Spread requests across instances so no single one gets overloaded.",
     kid: "At a busy market, a helper gives each new customer a ticket for the truck with the shortest queue. A load balancer does that for app visitors, so no single copy gets overloaded.",
-    realWorld: {
-      title: "The helper with the sign at the entrance",
-      text: "At the festival entrance stands a helper with a sign. She sends each arriving customer to a different truck in turn, and if one truck's queue is clearly longer, she sends people elsewhere. When a truck's lights go out, she stops sending anyone there until it is back. Customers only see one entrance, never which truck served them.",
-    },
     engineering: {
       text: "A load balancer spreads incoming requests across healthy instances behind one address, using algorithms such as round robin, least connections or weighted routing, and removes instances that fail health checks. It enables horizontal scaling, rolling deployments and high availability; layer-7 balancers can also route by path or header and terminate TLS. For LLM serving, least-outstanding-requests routing beats round robin because request durations vary enormously.",
       code: {
@@ -441,10 +389,6 @@ const concepts: ConceptInput[] = [
     official:
       "Send a small share of traffic to the new version first, then roll it out to everyone.",
     kid: "Before baking a new cake for everyone, you let a few friends try a slice first. If they like it, more people get it; if not, you go back to the old cake.",
-    realWorld: {
-      title: "One truck tries the new burger first",
-      text: "The new burger doesn't go to all fifty trucks on day one. First, one truck in a quiet street serves it to about one customer in twenty. The company compares complaints, leftovers and sales with the old recipe. Looks good after a day? Ten trucks. Then all of them. If customers complain, only that one truck switches back.",
-    },
     engineering: {
       text: "A canary release sends a small share of real traffic (say 5%) to the new version while the rest stays on the current one, compares error rate, latency, cost and quality metrics, and raises the share step by step, rolling back automatically if metrics get worse. It limits the blast radius of bad releases, including LLM regressions that offline evals missed. Traffic is split by the load balancer, a service mesh, an API gateway or tools such as Argo Rollouts and Flagger.",
       code: {
@@ -474,10 +418,6 @@ const concepts: ConceptInput[] = [
     official:
       "Turn a feature on or off for some users without redeploying.",
     kid: "Like a switch on a toy, a feature flag turns a new part of an app on or off. You can turn it on for just a few people, without rebuilding anything.",
-    realWorld: {
-      title: "Switches in the office, not in the trucks",
-      text: "The company wants to try a vegan menu. Instead of printing new menus for every truck, all trucks already carry it hidden, and a switchboard in the office decides which trucks show it: first two trucks, then a whole district, then everyone. If the supplier runs out of vegan patties, one click hides the menu everywhere again.",
-    },
     engineering: {
       text: "Feature flags are runtime switches, evaluated per request, user or segment, that turn code paths on or off without a deployment. They separate deploying from releasing and enable gradual rollouts, beta groups, A/B tests, kill switches for risky features (for example a new agent tool) and per-customer configuration. Use a flag service or library (LaunchDarkly, Unleash, or OpenFeature-compatible providers), give every flag an owner and an expiry date, and remove flags when you are done.",
       code: {
@@ -507,10 +447,6 @@ const concepts: ConceptInput[] = [
     official:
       "Treat prompts like code: versioned, reviewed and easy to revert.",
     kid: "Every time the cook changes the recipe card, she writes a new number on it and keeps the old cards. If the new one tastes worse, she simply picks up the old card again.",
-    realWorld: {
-      title: "Numbered recipe cards in a binder",
-      text: "The cooks used to scribble changes onto one recipe card, and nobody remembered why the burgers changed in May. Now every change is a new numbered card in a binder, with a note about who changed what and why, and a tasting score. The truck menu points to 'card 14'. Going back to card 13 takes one second.",
-    },
     engineering: {
       text: "Prompt versioning treats prompts as code: stored in version control or a prompt registry, changed through review, tested by evals, released by label (production, staging) and logged with every request so you know which prompt produced which output. Templates separate the fixed instructions from the variables. Together with eval gates and feature flags, it allows safe iteration and instant rollback without a redeploy.",
       code: {
@@ -540,10 +476,6 @@ const concepts: ConceptInput[] = [
     official:
       "Pin exact model versions and record which version served each request.",
     kid: "If you always buy 'the newest' flour, your cake can taste different without warning. Model versioning means writing down exactly which flour you used, so every cake comes out the same.",
-    realWorld: {
-      title: "Exactly which flour, from which batch",
-      text: "One Monday the burgers tasted different and nobody knew why. The supplier had quietly switched to a new flour for 'standard buns'. Now the company orders an exact flour and batch, writes the batch on every delivery note, and tests a new batch in one truck before switching. A new flour is a change like any other.",
-    },
     engineering: {
       text: "Model versioning pins exact model identifiers or dated snapshots instead of floating aliases such as 'latest', records the model id and parameters with every request, and treats model upgrades as deployments that go through evals and canaries. For self-hosted and fine-tuned models, a model registry (MLflow, Hugging Face Hub revisions) stores artifacts with versions, lineage and stage labels. Providers retire old models, so upgrades must be planned, and changing an embedding model means re-embedding everything.",
       code: {
@@ -573,10 +505,6 @@ const concepts: ConceptInput[] = [
     official:
       "Endpoints that tell the platform whether your app is alive and ready for traffic.",
     kid: "Every morning the manager asks each truck: is your door open and is your oven hot? Trucks that don't answer get no customers until they are fixed.",
-    realWorld: {
-      title: "Two questions every few seconds",
-      text: "The dispatcher radios each truck every ten seconds with two questions. 'Are you alive?' If a truck stops answering, a mechanic is sent to restart it. 'Are you ready to serve?' A truck that is alive but still heating its oven says no, so the helper at the entrance doesn't send customers there yet. Two different questions, two different reactions.",
-    },
     engineering: {
       text: "Health checks are endpoints or commands the platform polls to decide what to do with an instance. Liveness asks whether the process is healthy (restart it if not); readiness asks whether it can serve traffic right now (remove it from the load balancer if not, for example while it loads a model or warms a cache). Startup probes give slow-starting services extra time. Keep liveness cheap and independent of dependencies; readiness may check critical dependencies with short timeouts.",
       code: {
@@ -606,10 +534,6 @@ const concepts: ConceptInput[] = [
     official:
       "Get alerted on errors, latency or cost spikes, and see the trends at a glance.",
     kid: "A bus driver has a dashboard with lights that turn red when something is wrong. App dashboards show how an app is doing, and alerts ring a bell when a person needs to act.",
-    realWorld: {
-      title: "The big screen and the pager",
-      text: "In the office a big screen shows every truck: customers per hour, waiting time, burgers wasted, money spent on ingredients. Nobody stares at it all day. Instead, a pager beeps when something matters: a truck's waiting time is over 15 minutes, or ingredient costs are double the usual. The screen is for understanding; the pager is for acting.",
-    },
     engineering: {
       text: "Dashboards show key metrics over time: request rate, error rate, latency percentiles, tokens and cost per feature, eval and feedback scores, GPU utilisation. Alerts notify on-call people when a metric crosses a threshold, or deviates from normal, for a set time. For AI apps, add cost spikes, tokens per user, refusal rate, empty-retrieval rate and provider errors (429 and 5xx). Alert on symptoms users feel, attach a runbook to each alert, and remove noisy alerts that train people to ignore them.",
       code: {
@@ -639,10 +563,6 @@ const concepts: ConceptInput[] = [
     official:
       "Go back to the last good version in one step.",
     kid: "If customers don't like the new recipe, you go straight back to the old recipe card. A rollback puts the last good version of an app back in one step.",
-    realWorld: {
-      title: "The spare trucks with yesterday's menu",
-      text: "When the company switches trucks to a new menu, it keeps yesterday's trucks fuelled and ready around the corner. If the new menu causes chaos (wrong prices, angry customers), the dispatcher sends the old trucks back with one radio call. Nobody has to rebuild anything at night under pressure. Going back must be faster and safer than fixing forward.",
-    },
     engineering: {
       text: "A rollback restores the last known-good version in one step: redeploy the previous image tag, undo the Kubernetes rollout, switch traffic back in a blue-green setup, turn a feature flag off, or move a prompt or model label back. It only works if artifacts are immutable and versioned, configuration and prompts are versioned too, and database migrations stay backwards compatible. Script it as one command and practise it.",
       code: {

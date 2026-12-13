@@ -25,7 +25,6 @@ export function localizeConcept(c: Concept, t: ConceptTranslation | undefined): 
     name: t.name ?? c.name,
     officialTranslation: t.official ?? c.officialTranslation,
     kid: t.kid ?? c.kid,
-    realWorld: t.realWorld ?? c.realWorld,
     engineering: c.engineering && {
       ...c.engineering,
       text: t.engineering?.text ?? c.engineering.text,

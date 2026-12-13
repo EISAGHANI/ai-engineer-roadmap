@@ -13,13 +13,12 @@ function keyPaths(obj: unknown, prefix = ""): string[] {
 }
 
 describe("German locale", () => {
-  it("translates every concept with all three layers", () => {
+  it("translates every concept with both explanation layers", () => {
     for (const c of concepts) {
       const t = de.concepts[c.id];
       expect(t, `${c.id} has no German translation`).toBeDefined();
       expect(t?.official, `${c.id} official`).toBeTruthy();
       expect(t?.kid, `${c.id} kid`).toBeTruthy();
-      expect(t?.realWorld, `${c.id} realWorld`).toBeDefined();
       expect(t?.engineering?.text, `${c.id} engineering`).toBeTruthy();
       expect(t?.engineering?.pitfalls?.length ?? 0, `${c.id} pitfalls`).toBe(c.engineering?.pitfalls?.length ?? 0);
     }

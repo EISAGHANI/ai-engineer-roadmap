@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import {
   Baby,
-  Globe,
   Code2,
   ExternalLink,
   AlertTriangle,
@@ -31,7 +30,7 @@ import type { ConceptView } from "./types";
 import type { Quiz } from "@/content/schema";
 import { useLocalePath, useT } from "@/i18n/client";
 
-type Layer = "kid" | "real" | "eng" | "read";
+type Layer = "kid" | "eng" | "read";
 
 interface ConceptBodyProps {
   view: ConceptView;
@@ -48,7 +47,7 @@ interface ConceptBodyProps {
 }
 
 /**
- * The full content of a concept: official line, three explanation layers,
+ * The full content of a concept: official line, explanation layers,
  * demo, projects, related. Used inside the expanded card and on the concept page.
  */
 export function ConceptBody({
@@ -82,11 +81,6 @@ export function ConceptBody({
 
   const tabs = [
     { id: "kid", label: t.concept.tabKid, icon: <Baby className="h-4 w-4" aria-hidden="true" /> },
-    {
-      id: "real",
-      label: t.concept.tabReal,
-      icon: <Globe className="h-4 w-4" aria-hidden="true" />,
-    },
     ...(simple
       ? []
       : [
@@ -226,20 +220,6 @@ export function ConceptBody({
             </ReadingBox>
           ) : (
             <ComingSoon text={t.concept.comingSoon(t.concept.soonKid)} />
-          )}
-        </TabPanel>
-        <TabPanel id="real" idPrefix={idPrefix} active={layer === "real"} className="mt-4">
-          {c.realWorld ? (
-            <ReadingBox>
-              <div className="prose-max">
-                <h3 className="text-lg font-semibold">{c.realWorld.title}</h3>
-                <p className={"mt-2 text-[17px] leading-8 text-text"}>
-                  {c.realWorld.text}
-                </p>
-              </div>
-            </ReadingBox>
-          ) : (
-            <ComingSoon text={t.concept.comingSoon(t.concept.soonReal)} />
           )}
         </TabPanel>
         {!simple && (

@@ -59,7 +59,7 @@ const en = {
     back: "Back to the roadmap",
   },
   home: {
-    lead: "8 areas · 20 concepts each · 160 things to master, the order to learn them, and what to build after each area. Every concept explained three ways: for an 8-year-old, with a real-world story, and for engineers.",
+    lead: "8 areas · 20 concepts each · 160 things to master, the order to learn them, and what to build after each area. Every concept explained twice: simply enough for an 8-year-old, and in full for engineers.",
     startHere: "Start here",
     jumpLlm: "Jump to LLM basics",
     dotsCaption: "Each dot is one concept. They light up as you use them in code.",
@@ -134,7 +134,6 @@ const en = {
     areaLink: (n: string, name: string) => `Area ${n} · ${name}`,
     definition: "Definition",
     tabKid: "Explain like I'm 8",
-    tabReal: "In the real world",
     tabEng: "For engineers",
     base: "The base",
     production: "Production level",
@@ -160,7 +159,6 @@ const en = {
     comingSoon: (what: string) =>
       `The ${what} for this concept is being written. The official one-liner above is the summary for now.`,
     soonKid: "simple explanation",
-    soonReal: "real-world example",
     soonEng: "engineering deep-dive",
     tryBadge: "try it",
     openPage: (name: string) => `Open ${name} on its own page`,
@@ -526,10 +524,10 @@ const en = {
     title: "About this site",
     roadmapTitle: "The roadmap",
     roadmapText:
-      "The AI Engineer Roadmap covers 8 areas with 20 concepts each: 160 things to master, in a suggested order over about six months. Every concept has a one-line definition, simple explanations, a real-world story, engineering notes with code, an interactive demo, a quiz and a place to track your progress.",
-    whyTitle: "Why three explanations",
+      "The AI Engineer Roadmap covers 8 areas with 20 concepts each: 160 things to master, in a suggested order over about six months. Every concept has a one-line definition, a simple explanation, engineering notes with code, a deep dive, an interactive demo, a quiz and a place to track your progress.",
+    whyTitle: "Why two explanations",
     whyText:
-      "Every concept is written for three readers in the same place: an eight-year-old (or any curious adult with no technical background), someone who learns best from a story about the real world, and an engineer who wants the precise version with code. The simple layer always comes first, and the engineering layer is one tap away. “Simple mode” in the header hides the engineering layer everywhere.",
+      "Every concept is written for two readers in the same place: an eight-year-old (or any curious adult with no technical background), and an engineer who wants the precise version with code. The simple layer always comes first, and the engineering layer is one tap away. “Simple mode” in the header hides the engineering layer everywhere.",
     progressTitle: "Progress",
     progressText:
       "The roadmap asks you to tick a concept only when you have used it in code. Progress is saved in your browser and nowhere else; the My progress page lets you export and import it as a file.",

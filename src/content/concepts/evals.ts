@@ -12,10 +12,6 @@ const concepts: ConceptInput[] = [
     official:
       "A fixed set of inputs with expected outputs. Every change is tested against it.",
     kid: "A teacher keeps an answer key for the class test. Every time the computer changes, we give it the same test and check its answers against the key.",
-    realWorld: {
-      title: "The answer key in the drawer",
-      text: "The teacher keeps one fixed test in her drawer: 50 questions with the correct answers written by her. Whenever the school's homework robot gets an update, she gives it exactly the same test and marks it against the key. If last month it scored 46 and now 41, something got worse, and she knows which questions broke.",
-    },
     engineering: {
       text: "A golden dataset is a fixed, versioned set of inputs with expected outputs (or grading criteria), written or checked by people, that every change is tested against. Start with 30-100 cases drawn from real usage, cover the main tasks plus known edge cases and past failures, tag them by category, and grow it continuously. Keep it out of prompts and training data, and treat changes to it like code changes.",
       code: {
@@ -45,10 +41,6 @@ const concepts: ConceptInput[] = [
     official:
       "Read real failures, group them by type, fix the biggest group first.",
     kid: "When lots of pupils get questions wrong, the teacher sorts the mistakes into piles. She fixes the biggest pile first, because that helps the most pupils.",
-    realWorld: {
-      title: "Sorting the wrong answers into piles",
-      text: "After the test the teacher doesn't just count wrong answers. She reads each one and writes a short note: 'mixed up the dates', 'used the wrong chapter', 'didn't answer the question'. Then she sorts the notes into piles. Twenty mistakes come from using the wrong chapter, three from dates. She teaches the chapter lesson again first.",
-    },
     engineering: {
       text: "Error analysis means reading real failures (traces where the output was wrong or unhelpful), writing a short free-text note for each, grouping the notes into failure categories, and counting them. It turns vague 'the bot is bad sometimes' into a ranked list of concrete problems, each of which can get a targeted fix and its own eval. It is the highest-value eval activity and should come before building automated metrics.",
       code: {
@@ -78,10 +70,6 @@ const concepts: ConceptInput[] = [
     official:
       "A strong model with a clear rubric grades outputs, so you can score thousands of them.",
     kid: "Marking thousands of test papers is too much for one teacher. So a very clever helper marks them using the teacher's clear marking rules.",
-    realWorld: {
-      title: "A trusted assistant marks the papers",
-      text: "The teacher can mark ten essays herself, but not ten thousand. So she trains a trusted assistant: here is the question, here is a good answer, here are the rules for pass and fail. The assistant marks every paper and writes one sentence explaining each mark. Each week the teacher re-marks a few papers herself to check that the assistant still agrees with her.",
-    },
     engineering: {
       text: "LLM-as-a-judge uses a strong model with a clear prompt and rubric to grade outputs, often against a reference answer, so you can evaluate thousands of cases cheaply and catch differences that string matching misses (same meaning, different words). Use binary pass/fail or small scales, ask for brief reasoning before the verdict, set temperature 0, and validate the judge against human labels before trusting its numbers.",
       code: {
@@ -111,10 +99,6 @@ const concepts: ConceptInput[] = [
     official:
       "The judge sees two answers and picks the better one. More stable than a 1-10 score.",
     kid: "Picking the better of two pictures is easier than giving one picture an exact score. The judge looks at two answers side by side and simply picks the better one.",
-    realWorld: {
-      title: "Which of these two essays is better?",
-      text: "Ask five teachers to mark one essay out of ten and you get 6, 7, 8, 7 and 5. Ask them which of two essays is better and they almost always agree. So when the school compares last year's homework robot with the new one, it puts their answers side by side and asks 'which one would you rather receive?', and counts the wins.",
-    },
     engineering: {
       text: "Pairwise comparison shows the judge two candidate outputs for the same input and asks which is better (or tie). Relative judgements are more consistent than absolute 1-10 scores, which drift and cluster. It is ideal for comparing prompts, models or versions. Judges have position bias, so run each pair twice with the order swapped and count inconsistent verdicts as ties; aggregate as win rates or Elo-style ratings.",
       code: {
@@ -144,10 +128,6 @@ const concepts: ConceptInput[] = [
     official:
       "Grade against written criteria (correct, complete, tone), each on a clear scale.",
     kid: "Instead of just saying 'good' or 'bad', the teacher has a list: is it right, is it complete, is it polite. Each part gets its own small score, so everyone knows what to improve.",
-    realWorld: {
-      title: "The marking scheme on the board",
-      text: "For the history essay the teacher writes the marking scheme on the board: facts correct (up to 4 points), answers the whole question (up to 4), clear and friendly writing (up to 4). Now two teachers marking the same essay give almost the same scores, and every pupil can see exactly where they lost points.",
-    },
     engineering: {
       text: "Rubric scoring grades outputs against written criteria, each on a small, clearly defined scale with descriptions of every level (for example correctness, completeness, tone, format), instead of one holistic score. Explicit levels make human and LLM graders more consistent and the results actionable. Keep criteria independent, prefer 2-4 levels over 1-10, and define how criteria combine into pass or fail.",
       code: {
@@ -177,10 +157,6 @@ const concepts: ConceptInput[] = [
     official:
       "Is every claim in the answer backed by the retrieved context?",
     kid: "If a pupil says 'the book says dinosaurs had feathers', you check the book to see if it really says that. Faithfulness checks every sentence of the answer against the pages it used.",
-    realWorld: {
-      title: "Did the book really say that?",
-      text: "A pupil hands in a report using three library books. The teacher takes each sentence and looks for it in the books. 'Dinosaurs lived 66 million years ago': found. 'Some had feathers': found. 'They were all green': not in any of the books. Three of four sentences are backed by the sources, so the report is 75% faithful, however nice it sounds.",
-    },
     engineering: {
       text: "Faithfulness (groundedness) measures whether every claim in a generated answer is supported by the retrieved context, independent of whether it is true in the world. The usual method splits the answer into atomic claims and has a judge check each one against the context; the score is supported claims divided by total claims. It is the main hallucination metric for RAG; libraries such as Ragas and DeepEval implement it.",
       code: {
@@ -210,10 +186,6 @@ const concepts: ConceptInput[] = [
     official:
       "Does the answer actually address the question that was asked?",
     kid: "If the teacher asks 'what colour is the sky?' and you talk about clouds, you might be right but you didn't answer. Answer relevance checks that the answer fits the question.",
-    realWorld: {
-      title: "Right facts, wrong question",
-      text: "Asked 'what time does the library close on Saturday?', one pupil answers '14:00'. Another writes a lovely paragraph about the library's history and its 20,000 books, every word true. The teacher marks the second answer as off-topic: true facts are worthless if they don't answer what was asked.",
-    },
     engineering: {
       text: "Answer relevance measures whether the response addresses the actual question: directly, completely and without unnecessary content, regardless of factual accuracy. It is judged with an LLM rubric, or computed by generating likely questions from the answer and comparing them with the original question by embedding similarity (as Ragas does). Use it together with faithfulness: one checks the answer is grounded, the other that it is on point.",
       code: {
@@ -243,10 +215,6 @@ const concepts: ConceptInput[] = [
     official:
       "How much of the retrieved context was actually useful for the answer?",
     kid: "If you bring ten books to answer a question but only two help, most of the pile was a waste. Context precision checks how much of what was fetched was actually useful.",
-    realWorld: {
-      title: "How much of the pile was useful?",
-      text: "For the question 'how long do elephants live?', the librarian's pile has five books. Only two help: the elephant lifespan book and the zoo animals book. The other three are about ivory, herds and circus history. The teacher notes that only 2 of 5 books were useful, and that the useful ones were not even on top. A smaller, better-sorted pile would have been faster to read.",
-    },
     engineering: {
       text: "Context precision measures how much of the retrieved context is relevant to answering the question, usually weighted by rank so useful chunks near the top count more (an average precision over the retrieved list). Low precision means noisy context: higher cost, distraction and more hallucination risk. It complements recall (did we fetch everything needed?) and is improved by reranking, filtering and fewer, better chunks.",
       code: {
@@ -276,10 +244,6 @@ const concepts: ConceptInput[] = [
     official:
       "Did the agent pick the right tool, with the right arguments?",
     kid: "If you ask the robot for the weather in Paris, it should pick the weather tool and type 'Paris', not the calendar tool or 'Berlin'. We check that it picks the right tool with the right details.",
-    realWorld: {
-      title: "Right shop, right shopping list",
-      text: "The teacher tests the errand robot with ten little jobs. 'Weather in Paris tomorrow?' should go to the weather station with 'Paris, 1 day'. 'Hello!' should go to no shop at all. For each job she checks two things: did it walk into the right shop, and did it hand over the right note? Right shop with the wrong city still counts as a mistake.",
-    },
     engineering: {
       text: "Tool call accuracy evaluates whether an agent selects the correct tool (or correctly selects none) and passes correct arguments, compared against expected calls in a test set. Check the tool name exactly and the arguments by exact match, normalisation or a judge for free-text fields. Test 'no tool needed' cases and similar-looking tools, and report errors by type: wrong tool, missing call, bad arguments and unnecessary call.",
       code: {
@@ -309,10 +273,6 @@ const concepts: ConceptInput[] = [
     official:
       "Judge the whole path of steps the agent took, not only its final answer.",
     kid: "Two pupils get the right answer, but one guessed and crossed things out ten times. The teacher also looks at the working, not just the final answer.",
-    realWorld: {
-      title: "Marking the working, not just the answer",
-      text: "Two robots both come home with the right shopping. One went bakery, market, home. The other went to the bakery three times, rode a taxi it wasn't allowed to use and took two hours. Checking only the bag, both pass. The teacher also reads each robot's route, and the second one fails for wasted trips and broken rules.",
-    },
     engineering: {
       text: "Trajectory evaluation judges the whole sequence of an agent's steps (tool calls, arguments, intermediate reasoning and order), not only the final output. It catches agents that reach right answers through wasteful, unsafe or lucky paths, which become costly or dangerous in production. Combine rule-based checks (step count, forbidden tools, repeated calls, required order) with an LLM judge or comparison against reference trajectories, using traces as input.",
       code: {
@@ -342,10 +302,6 @@ const concepts: ConceptInput[] = [
     official:
       "Run the eval suite on every prompt or code change and block the change if scores drop.",
     kid: "Before the new homework robot is allowed into class, it must pass the same test as the old one. If its score drops, it has to stay outside until it is fixed.",
-    realWorld: {
-      title: "The test at the classroom door",
-      text: "Every time someone changes the homework robot, even one word of its instructions, it must sit the answer-key test at the classroom door before going in. The old robot scored 92%. If the new one scores 86%, the door stays shut and the change goes back to the workshop with a list of the questions that broke.",
-    },
     engineering: {
       text: "Regression evals in CI run the eval suite automatically on every change to prompts, models, retrieval or code (typically on pull requests) and fail the build when scores fall below a threshold or drop versus the baseline. This treats prompts like code and stops silent quality regressions. Keep the CI suite fast and affordable (a curated subset), cache LLM calls where possible, report per-case diffs, and run the full suite nightly.",
       code: {
@@ -375,10 +331,6 @@ const concepts: ConceptInput[] = [
     official:
       "Send two prompt versions to real users and compare the numbers.",
     kid: "The teacher gives half the class worksheet A and the other half worksheet B. At the end she counts which group learned more, and only then picks a winner.",
-    realWorld: {
-      title: "Two worksheets, two halves of the class",
-      text: "The teacher isn't sure whether the new worksheet is better. So pupils whose names start with A to L get the old one, M to Z the new one, and nobody switches. After a month she compares the test results. With only ten pupils per group a small difference could be luck; with two hundred per group she can trust it.",
-    },
     engineering: {
       text: "A/B testing serves two prompt (or model) versions to randomly split, sticky groups of real users and compares business and quality metrics such as thumbs-up rate, task success, escalation rate, latency and cost. It measures what offline evals cannot: real user behaviour. Decide the metric and sample size in advance, run until the difference is statistically significant, watch guardrail metrics, and only test variants that already passed offline evals.",
       code: {
@@ -408,10 +360,6 @@ const concepts: ConceptInput[] = [
     official:
       "People grade a sample of outputs. This is the truth you check your judges against.",
     kid: "Before trusting the helper who marks the tests, the teacher marks some papers herself and compares. If they agree, the helper can be trusted with the rest.",
-    realWorld: {
-      title: "The teacher marks a sample herself",
-      text: "Every Friday the teacher takes 20 random papers that the assistant already marked and marks them again herself, without looking at the assistant's marks. They agree on 18. On the two where they disagree, she finds the assistant is too generous with half-finished answers, so she rewrites its marking rules. People's marks are the ground truth everything else is checked against.",
-    },
     engineering: {
       text: "Human labeling has domain experts grade a sample of real outputs with clear guidelines. These labels are the ground truth for checking automated evaluators: you measure agreement between the LLM judge and the humans, tune the judge prompt where they disagree, and only then rely on the judge at scale. Use clear instructions, measure inter-annotator agreement, label continuously on fresh production samples, and give labelers an efficient review tool.",
       code: {
@@ -441,10 +389,6 @@ const concepts: ConceptInput[] = [
     official:
       "Have an LLM generate varied test cases, edge cases included, then review them yourself.",
     kid: "Writing hundreds of test questions by hand is slow. A computer can write lots of practice questions quickly, and then the teacher checks them before they go in the test.",
-    realWorld: {
-      title: "The assistant drafts practice questions",
-      text: "The teacher needs 200 test questions about the library rules but only has time to write 20. Her assistant reads the rules and drafts 200: easy ones, tricky wording, questions with spelling mistakes, and questions the rules cannot answer. The teacher reads through them, throws out the wrong or silly ones, and keeps the good ones.",
-    },
     engineering: {
       text: "Synthetic test data uses an LLM to generate evaluation inputs (and sometimes expected outputs) from documents, schemas or seed examples, to cover more cases than people can write: paraphrases, edge cases, typos, adversarial and out-of-scope questions, and personas. Steer generation with explicit dimensions to get diversity, generate from real documents so answers are checkable, and have people review cases before they join the golden set.",
       code: {
@@ -474,10 +418,6 @@ const concepts: ConceptInput[] = [
     official:
       "Record every step of a request (prompts, tool calls, time, tokens) so you can debug it later.",
     kid: "A trace is like the story of one question: who did what, in which order, and how long each part took. When something goes wrong, you read the diary to find the step that broke.",
-    realWorld: {
-      title: "The robot's diary for every errand",
-      text: "For every errand the robot keeps a diary page: 09:00 read the request, 09:01 searched the catalogue for 'elephants' and got 5 books, 09:02 asked the brain for an answer (2,100 words read, 1.7 seconds), 09:03 replied. When a pupil complains about a wrong answer, the teacher opens that page and sees that the search found the wrong books.",
-    },
     engineering: {
       text: "Tracing records every step of a request as a tree of spans: the overall request, retrieval, each LLM call with its exact prompt, response, model, tokens, cost and latency, tool calls with arguments and results, and errors. Traces are essential for debugging non-deterministic LLM apps, for error analysis and for building eval datasets from real usage. Instrument from day one with an SDK or OpenTelemetry, and include ids that link traces to users and feedback.",
       code: {
@@ -507,10 +447,6 @@ const concepts: ConceptInput[] = [
     official:
       "Open-source LLM observability: traces, prompt management, evals and cost tracking.",
     kid: "Langfuse is like a big notebook app for teachers: it keeps every robot diary, every version of the instructions, every mark and every cost in one place.",
-    realWorld: {
-      title: "The school's control room",
-      text: "The school sets up one control room for its homework robot. One wall shows every diary page from today. Another shows each version of the robot's instruction card and which version is in use. A third shows the marks from the assistant and the teachers, and a fourth shows how much the robot costs per day. When something breaks, everything needed is in one room.",
-    },
     engineering: {
       text: "Langfuse is an open-source LLM engineering platform (self-hostable or cloud) for tracing, prompt management with versions and labels, evaluations (LLM-as-a-judge, human annotation, datasets and experiments), and cost and latency tracking. It integrates through Python and JS SDKs, OpenTelemetry and integrations for OpenAI, LangChain, LlamaIndex and others. It is one of several such tools, alongside LangSmith, Arize Phoenix and Braintrust.",
       code: {
@@ -540,10 +476,6 @@ const concepts: ConceptInput[] = [
     official:
       "The open tracing standard, with conventions for LLM calls, so traces work across tools.",
     kid: "If every school wrote report cards differently, no one could compare them. OpenTelemetry is one shared report card format, so any tool can read the robot's diaries.",
-    realWorld: {
-      title: "One diary format for every school",
-      text: "Each school used to keep robot diaries in its own format, so moving to a new control room meant rewriting every diary. Now all schools agree on one diary format, with fixed boxes for 'which brain', 'words read', 'words written' and 'time taken'. Any control room that reads the format can show any school's diaries, and switching rooms is easy.",
-    },
     engineering: {
       text: "OpenTelemetry (OTel) is the vendor-neutral open standard for traces, metrics and logs. Its GenAI semantic conventions define standard span names and attributes for LLM calls and agents (such as gen_ai.request.model, gen_ai.usage.input_tokens and gen_ai.usage.output_tokens). Instrument once with OTel SDKs or auto-instrumentation libraries and export over OTLP to any compatible backend, so LLM traces sit alongside the rest of your system's traces.",
       code: {
@@ -573,10 +505,6 @@ const concepts: ConceptInput[] = [
     official:
       "95% of requests are faster than this. It shows the slow tail that an average hides.",
     kid: "If most pupils at school finish a test in 10 minutes but a few need an hour, the average hides those few. P95 tells you how long the slowest pupils, except the very last few, have to wait.",
-    realWorld: {
-      title: "The slow end of the queue",
-      text: "The library help desk says 'the average wait is 2 minutes'. But the librarian looks closer: 95 out of 100 pupils are served within 3 minutes, and the last 5 wait up to 12 minutes because their questions need the archive. The average looked fine; the p95 of 3 minutes and the long tail behind it show what the unlucky pupils really feel.",
-    },
     engineering: {
       text: "P95 latency is the 95th percentile of response times: 95% of requests are faster, 5% slower. Averages hide tail latency, which LLM apps have plenty of (long outputs, retries, cold caches, tool calls, provider slowdowns). Track p50, p95 and p99 per endpoint and model, measure time to first token separately for streaming, and set SLOs and alerts on percentiles rather than averages.",
       code: {
@@ -606,10 +534,6 @@ const concepts: ConceptInput[] = [
     official:
       "Total token + infra spend divided by requests. Track it per feature.",
     kid: "If the school spends 300 euros on the robot and it answers 1,000 questions, each question costs 30 cents. Knowing the price per question shows which jobs are too expensive.",
-    realWorld: {
-      title: "What does one answer cost?",
-      text: "At the end of the month the school adds up the robot's bills: the brain, the search catalogue and the electricity. Divided by the questions answered, each answer costs 3 cents. Split by job, homework help costs 1 cent but essay feedback costs 12 cents, because it reads whole essays and writes long replies. Now the school knows which job to make cheaper first.",
-    },
     engineering: {
       text: "Cost per request is total spend (model tokens, embeddings, reranking, vector database, servers, third-party APIs) divided by requests, tracked per feature, customer or model. LLM costs vary hugely between requests with input size, output length, retries and agent steps, so log the cost on every request from the usage data and look at distributions, not only averages. It drives pricing, routing and optimisation decisions and catches runaway agents.",
       code: {
@@ -639,10 +563,6 @@ const concepts: ConceptInput[] = [
     official:
       "Thumbs up/down and user corrections flow back into your test datasets.",
     kid: "When a pupil says 'this answer was wrong', the teacher writes that question into next year's test. Mistakes people point out become new test questions, so they never sneak back.",
-    realWorld: {
-      title: "Complaints become test questions",
-      text: "Under every answer from the homework robot there are two buttons: thumbs up and thumbs down. When a pupil presses thumbs down and writes the right answer, the case lands on the teacher's desk. She checks it, and if the pupil was right, she adds that question to the answer-key test. From then on, every new version of the robot is tested on that exact mistake.",
-    },
     engineering: {
       text: "User feedback loops capture explicit signals (thumbs up or down, ratings, corrections, regenerate clicks) and implicit ones (follow-up rephrasing, abandonment, escalation to a human), link them to traces, and route negative cases to review. Reviewed cases become new golden dataset entries and error-analysis input, so each real failure turns into a permanent regression test. Watch feedback rates per version as an online quality metric.",
       code: {

@@ -1,13 +1,12 @@
 # Content guide
 
-Each concept is written in three voices for three readers, in this order. Write the `kid` line **last**, after the engineering text, so it is a true simplification and not a vague one.
+Each concept is written in two voices for two readers. Write the `kid` line **last**, after the engineering text, so it is a true simplification and not a vague one.
 
-## The three layers
+## The two layers
 
 | Layer | Reader | Length | Rules |
 | --- | --- | --- | --- |
 | `kid` | An 8-year-old or a non-technical adult | 1–2 sentences, max 220 characters | Everyday words only. One idea. Uses a thing the reader has touched (toy, sandwich, school bag, football). No acronyms, no numbers above 100. |
-| `realWorld` | Any adult | `title` + 2–4 sentences (max 500 chars) | One concrete scene with a person doing something. The scene maps 1:1 onto the mechanism (who is the model, what is the prompt, what is the cache). Keep the same scene across an area. |
 | `engineering` | A developer | 2–5 sentences + 5–20 lines of code + up to 4 pitfalls + 1 docs link | Precise terms, the real names of libraries and parameters, what breaks in production. The code shows the concept, not a whole app. |
 
 `official` is copied character-for-character from the roadmap. It is the only text that must never be reworded.
@@ -27,7 +26,7 @@ Each concept is written in three voices for three readers, in this order. Write 
 
 ## Translations (German)
 
-German content lives in `src/content/i18n/de/concepts/<area>.ts`, keyed by concept id. For each concept write `official` (a faithful translation shown under the English original, which stays verbatim), `kid`, `realWorld`, `engineering.text` and `engineering.pitfalls` (same number as in English), and optional German `name` and `keywords`. Keep the same scene as the English area, address the reader as „du“, and keep common technical terms (Prompt, Token, Embedding, Retrieval) in English where German developers use them. The same limits apply: `kid` at most 220 characters and 2 sentences, `realWorld.text` at most 500. `tests/i18n.test.ts` fails when a concept is missing or a limit is broken.
+German content lives in `src/content/i18n/de/concepts/<area>.ts`, keyed by concept id. For each concept write `official` (a faithful translation shown under the English original, which stays verbatim), `kid`, `engineering.text` and `engineering.pitfalls` (same number as in English), and optional German `name` and `keywords`. Address the reader as „du“, and keep common technical terms (Prompt, Token, Embedding, Retrieval) in English where German developers use them. The same limits apply: `kid` at most 220 characters and 2 sentences. `tests/i18n.test.ts` fails when a concept is missing or a limit is broken.
 
 ## Hand-written topic quizzes
 

@@ -58,7 +58,7 @@ const de: Messages = {
     back: "Zurück zur Roadmap",
   },
   home: {
-    lead: "8 Bereiche · je 20 Konzepte · 160 Dinge zum Meistern, dazu die Reihenfolge zum Lernen und was du nach jedem Bereich baust. Jedes Konzept ist dreifach erklärt: für ein 8-jähriges Kind, mit einer Geschichte aus dem Alltag und für Engineers.",
+    lead: "8 Bereiche · je 20 Konzepte · 160 Dinge zum Meistern, dazu die Reihenfolge zum Lernen und was du nach jedem Bereich baust. Jedes Konzept ist zweifach erklärt: so einfach, dass ein 8-jähriges Kind es versteht, und ausführlich für Engineers.",
     startHere: "Hier starten",
     jumpLlm: "Direkt zu den LLM-Grundlagen",
     dotsCaption: "Jeder Punkt ist ein Konzept. Er leuchtet auf, sobald du es im Code genutzt hast.",
@@ -133,7 +133,6 @@ const de: Messages = {
     areaLink: (n, name) => `Bereich ${n} · ${name}`,
     definition: "Definition",
     tabKid: "Erklär es mir, als wäre ich 8",
-    tabReal: "Im echten Leben",
     tabEng: "Für Engineers",
     base: "Grundlage",
     production: "Produktionsniveau",
@@ -159,7 +158,6 @@ const de: Messages = {
     comingSoon: (what) =>
       `Die ${what} für dieses Konzept wird gerade geschrieben. Bis dahin fasst der offizielle Einzeiler oben es zusammen.`,
     soonKid: "einfache Erklärung",
-    soonReal: "Alltagsgeschichte",
     soonEng: "Engineering-Vertiefung",
     tryBadge: "ausprobieren",
     openPage: (name) => `${name} auf eigener Seite öffnen`,
@@ -529,10 +527,10 @@ const de: Messages = {
     title: "Über diese Seite",
     roadmapTitle: "Die Roadmap",
     roadmapText:
-      "Die AI Engineer Roadmap umfasst 8 Bereiche mit je 20 Konzepten: 160 Dinge zum Meistern, in einer empfohlenen Reihenfolge über etwa sechs Monate. Jedes Konzept hat eine Einzeiler-Definition, einfache Erklärungen, eine Alltagsgeschichte, Engineering-Notizen mit Code, eine interaktive Demo, ein Quiz und einen Platz, um deinen Fortschritt festzuhalten.",
-    whyTitle: "Warum drei Erklärungen",
+      "Die AI Engineer Roadmap umfasst 8 Bereiche mit je 20 Konzepten: 160 Dinge zum Meistern, in einer empfohlenen Reihenfolge über etwa sechs Monate. Jedes Konzept hat eine Einzeiler-Definition, eine einfache Erklärung, Engineering-Notizen mit Code, einen Deep Dive, eine interaktive Demo, ein Quiz und einen Platz, um deinen Fortschritt festzuhalten.",
+    whyTitle: "Warum zwei Erklärungen",
     whyText:
-      "Jedes Konzept ist für drei Leser an derselben Stelle geschrieben: ein achtjähriges Kind (oder jeden neugierigen Erwachsenen ohne Technik-Hintergrund), jemanden, der am besten mit einer Geschichte aus dem Alltag lernt, und Engineers, die die genaue Version mit Code wollen. Die einfache Ebene kommt immer zuerst, die Engineering-Ebene ist einen Klick entfernt. Der „Einfache Modus“ im Header blendet die Engineering-Ebene überall aus.",
+      "Jedes Konzept ist für zwei Leser an derselben Stelle geschrieben: ein achtjähriges Kind (oder jeden neugierigen Erwachsenen ohne Technik-Hintergrund) und Engineers, die die genaue Version mit Code wollen. Die einfache Ebene kommt immer zuerst, die Engineering-Ebene ist einen Klick entfernt. Der „Einfache Modus“ im Header blendet die Engineering-Ebene überall aus.",
     progressTitle: "Fortschritt",
     progressText:
       "Die Roadmap bittet dich, ein Konzept erst abzuhaken, wenn du es im Code genutzt hast. Der Fortschritt wird in deinem Browser gespeichert; auf der Seite „Mein Fortschritt“ kannst du ihn als Datei exportieren und importieren.",
@@ -542,7 +540,7 @@ const de: Messages = {
     builtAfter: "; Korrekturen und bessere Erklärungen sind als Pull Requests willkommen.",
     languageTitle: "Sprache",
     languageText:
-      "Die deutsche Version übersetzt die Oberfläche und die drei Erklärungen jedes Konzepts. Die offiziellen Einzeiler der Roadmap stehen im englischen Original, mit einer deutschen Übersetzung darunter. Code-Beispiele, Demos und Quizfragen sind bisher auf Englisch.",
+      "Die deutsche Version übersetzt die Oberfläche und die beiden Erklärungen jedes Konzepts. Die offiziellen Einzeiler der Roadmap stehen im englischen Original, mit einer deutschen Übersetzung darunter. Code-Beispiele, Demos und Quizfragen sind bisher auf Englisch.",
     whoTitle: "Wer",
     whoBefore: "Gebaut von ",
     whoAfter:

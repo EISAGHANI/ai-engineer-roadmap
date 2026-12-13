@@ -12,10 +12,6 @@ const concepts: ConceptInput[] = [
     official:
       "Turn text into a list of numbers (a vector) so similar meanings end up close together.",
     kid: "A computer can't feel what words mean, so it gives each one a spot on a giant map. Words that mean similar things, like puppy and dog, end up living close together.",
-    realWorld: {
-      title: "Every book on the librarian's map",
-      text: "The librarian pins every book onto a huge wall map of ideas. Books about dogs sit together in one corner, cooking books in another, space books far away from both. When a pupil asks 'how do I look after my puppy?', she finds that spot on the map and grabs the books nearby, even if none of them uses the word 'puppy'.",
-    },
     engineering: {
       text: "An embedding model maps text to a fixed-length vector (often 384 to 3,072 numbers) so that texts with similar meaning get nearby vectors. Retrieval embeds the query with the same model and finds the closest document vectors. Use the same model for indexing and querying, re-embed everything when you change models, and choose a model by testing on your own data; public leaderboards such as MTEB are a starting point, not the answer.",
       code: {
@@ -45,10 +41,6 @@ const concepts: ConceptInput[] = [
     official:
       "Scores how closely two vectors point the same way (1 = same). The usual way to compare embeddings.",
     kid: "Two friends pointing at the same tree point the same way, even if one arm is longer. Cosine similarity checks how much two arrows point the same way: 1 means exactly the same way.",
-    realWorld: {
-      title: "Pointing at shelves",
-      text: "Imagine every book as an arrow from the library door pointing towards its topic. Two books about horses point almost the same way, so their score is close to 1. A horse book and a book about taxes point at right angles and score about 0. Only the direction matters, not the length of the arrow, so a thin pamphlet and a fat encyclopedia about horses still match.",
-    },
     engineering: {
       text: "Cosine similarity is the dot product of two vectors divided by the product of their lengths: cos θ = a·b / (|a| |b|). It ranges from -1 (opposite) through 0 (unrelated) to 1 (same direction) and ignores magnitude. For vectors normalised to unit length it equals the dot product, which is why many systems normalise once at indexing time and then use the faster inner product. Cosine distance is 1 minus cosine similarity.",
       code: {
@@ -78,10 +70,6 @@ const concepts: ConceptInput[] = [
     official:
       "Split documents into pieces (by size, sentence or heading) small enough to retrieve precisely.",
     kid: "A whole book is too big to hand to someone who asked one question. So we cut it into small pieces, like chapters or pages, and hand over only the piece with the answer.",
-    realWorld: {
-      title: "Cutting the encyclopedia into cards",
-      text: "A pupil asks how long elephants live. Handing over the whole 900-page encyclopedia is useless, and a card cut in the middle of a sentence is confusing. So the librarian copies the encyclopedia onto cards one section at a time, each card holding one complete idea with its heading. Now she can hand over exactly the card about elephant lifespans.",
-    },
     engineering: {
       text: "Chunking splits documents into retrievable units before embedding. Common strategies: fixed size in tokens with overlap, recursive splitting on paragraphs then sentences, and structure-aware splitting on headings, sections or code blocks. Chunks that are too large blur the embedding and waste context; chunks that are too small lose meaning. Start around 200-800 tokens with 10-20% overlap, keep headings and metadata with each chunk, and tune the size against Recall@k on your own questions.",
       code: {
@@ -111,10 +99,6 @@ const concepts: ConceptInput[] = [
     official:
       "Databases built to store vectors and find the nearest ones fast (Qdrant, Pinecone, Weaviate, Chroma).",
     kid: "A normal list finds a book by its exact name. A vector database finds books by meaning, so asking for sad stories about dogs finds the right shelf even with different words.",
-    realWorld: {
-      title: "The magic card cabinet",
-      text: "The library's new card cabinet does not sort cards by alphabet. Each card is filed by where its book sits on the wall map of ideas, and the cabinet can instantly pull out the ten cards nearest to any spot, even with a million cards inside. It also remembers each card's shelf, year and owner, so the librarian can ask for 'the nearest ten, but only from this year'.",
-    },
     engineering: {
       text: "A vector database stores embeddings together with ids, text and metadata, and answers nearest-neighbour queries quickly using approximate indexes such as HNSW or IVF. Dedicated engines (Qdrant, Pinecone, Weaviate, Milvus, Chroma) add filtering, hybrid search, replication and multi-tenancy; Postgres with pgvector covers many apps without adding a new system. Choose by scale, filtering needs, operational effort and cost rather than by benchmark headlines.",
       code: {
@@ -144,10 +128,6 @@ const concepts: ConceptInput[] = [
     official:
       "A Postgres extension that adds vector columns and similarity search to the database you already use.",
     kid: "Instead of buying a brand new cabinet, you add a special drawer to the cabinet you already own. pgvector adds a search-by-meaning drawer to Postgres, the box where many apps already keep their data.",
-    realWorld: {
-      title: "A new drawer in the old cabinet",
-      text: "The library already keeps all its records (members, loans, book titles) in one trusty cabinet called Postgres. Rather than buying a separate magic cabinet, the librarian fits a new drawer into the old one that stores each book's spot on the idea map. Now one question can say 'books near this idea, borrowed by this pupil, published after 2020' and get its answer from one place.",
-    },
     engineering: {
       text: "pgvector is a Postgres extension that adds a vector column type, distance operators (<-> for L2, <=> for cosine distance, <#> for negative inner product) and approximate indexes (HNSW and IVFFlat). Embeddings live next to your relational data, so filters, joins, transactions, backups and access control work as usual. It handles millions of vectors on one server; dedicated vector databases become attractive at much larger scale or for specialised features.",
       code: {
@@ -177,10 +157,6 @@ const concepts: ConceptInput[] = [
     official:
       "A graph-based index for approximate nearest-neighbour search. Fast even over millions of vectors.",
     kid: "To find a friend in a huge city, you take the fast train first, then a bus, then walk the last few steps. HNSW finds close matches the same way: big jumps first, then small steps.",
-    realWorld: {
-      title: "Express routes across the map",
-      text: "Checking every one of a million cards would take the librarian all day. So she draws express routes across the map: from any card she can jump to far-away cards first, then to closer ones, then walk to the exact neighbours. Within a dozen hops she reaches the right corner while checking only a tiny fraction of the cards. Now and then she misses the very best card, but she is almost always close.",
-    },
     engineering: {
       text: "HNSW (Hierarchical Navigable Small World) is a layered proximity graph. Upper layers hold few nodes with long-range links; lower layers are denser. A search enters at the top, greedily moves to the neighbour closest to the query, and descends layer by layer, giving roughly logarithmic search time. Key parameters are m (links per node), ef_construction (build quality) and ef_search (search breadth, trading speed for recall). It uses more memory than IVF indexes but gives excellent recall and latency.",
       code: {
@@ -210,10 +186,6 @@ const concepts: ConceptInput[] = [
     official:
       "Narrow the search by fields like date, user or document type.",
     kid: "If you only want this year's comics, you first walk to the shelf with this year's comics, then pick the best one. Filters shrink the pile before searching by meaning.",
-    realWorld: {
-      title: "Only this year's books, please",
-      text: "A teacher asks for the best books about volcanoes, but only ones published after 2020 and suitable for ten-year-olds. The librarian does not search the whole map and then throw most of it away. She first takes only the cards stamped 'after 2020' and 'age 10', then looks for the volcano corner among those.",
-    },
     engineering: {
       text: "Store structured fields (date, source, document type, tenant, language, access level) as metadata with each chunk and apply them as filters in the vector query. Filters enforce hard constraints that similarity cannot, such as recency or permissions, and improve precision. Pre-filtering applies conditions before or during the approximate search; post-filtering applies them afterwards and can leave you with too few results. Index the fields you filter on.",
       code: {
@@ -243,10 +215,6 @@ const concepts: ConceptInput[] = [
     official:
       "Classic keyword ranking. Catches exact names, codes and terms that embeddings miss.",
     kid: "Sometimes you need the exact word, like the model number printed on a toy's box. Keyword search counts the exact words and gives extra points to rare ones.",
-    realWorld: {
-      title: "The old card catalogue",
-      text: "A pupil asks for the manual of the 'XR-200 microscope'. The idea map is no help: XR-200 and XR-300 mean almost the same thing. So the librarian uses the old card catalogue that lists every exact word. Rare words like 'XR-200' count for a lot, common words like 'the' count for almost nothing, and long books don't win just because they are long.",
-    },
     engineering: {
       text: "BM25 is a classic ranking function over an inverted index. For each query term it adds the term's inverse document frequency (rare terms weigh more) times a saturating function of how often the term appears in the document, normalised by document length (usually k1 ≈ 1.2, b ≈ 0.75). It excels at identifiers, names, codes and rare jargon that dense embeddings blur, needs no model and is cheap. It does not understand synonyms, which is why it is paired with vector search.",
       code: {
@@ -276,10 +244,6 @@ const concepts: ConceptInput[] = [
     official:
       "Merge keyword and vector results (for example with reciprocal rank fusion) to find more of the right chunks.",
     kid: "Two librarians help you: one knows every exact word, the other understands meaning. You take the books that both of them put near the top of their lists.",
-    realWorld: {
-      title: "Two librarians, one pile",
-      text: "Ms Words knows the card catalogue by heart and is unbeatable on exact titles and codes. Mr Meaning knows the idea map and finds books even when the pupil uses different words. For every question both write a ranked list, and the books near the top of both lists go to the front of the final pile. Neither librarian alone is as good as the two together.",
-    },
     engineering: {
       text: "Hybrid search runs keyword (BM25) and vector retrieval in parallel and merges the results. Reciprocal Rank Fusion is the usual merge: each document scores the sum over lists of 1 / (k + rank), with k around 60, which needs no score calibration. Alternatives are weighted fusion of normalised scores, or a reranker over the union. Hybrid search usually improves recall over either method alone, especially for queries that mix concepts with exact terms.",
       code: {
@@ -309,10 +273,6 @@ const concepts: ConceptInput[] = [
     official:
       "A second model re-scores the top results so the best chunks go into the prompt.",
     kid: "First you quickly grab twenty books that might help. Then a careful helper reads each one next to your question and puts the best three on top.",
-    realWorld: {
-      title: "The careful second look",
-      text: "The librarian's quick search brings back twenty possible cards in a second, but only roughly in the right order. Her assistant then reads each card side by side with the pupil's exact question and gives it a mark out of ten. Only the three best-marked cards go to the pupil. The assistant is slow per card, which is why she checks twenty cards, not the whole library.",
-    },
     engineering: {
       text: "A reranker is usually a cross-encoder that reads the query and one candidate passage together and outputs a relevance score, which is far more accurate than comparing two independently computed embeddings. The usual pattern: retrieve 20-100 candidates with fast hybrid search, rerank them, and keep the top 3-10 for the prompt. Options include open cross-encoders and hosted rerank APIs. It adds latency that grows with the number of candidates.",
       code: {
@@ -342,10 +302,6 @@ const concepts: ConceptInput[] = [
     official:
       "Let the LLM rephrase or expand the user's question before you search.",
     kid: "When a friend asks 'what about the other one?', you first work out what they really mean. The computer rewrites unclear questions into clear ones before it goes looking.",
-    realWorld: {
-      title: "What do you mean by 'it'?",
-      text: "A pupil who has been chatting about the Titanic asks: 'how many survived it?' Looking up 'survived it' finds nothing useful. The librarian quietly turns the question into 'How many passengers survived the sinking of the Titanic in 1912?' and searches with that. For broad questions she sometimes writes three versions and searches all of them.",
-    },
     engineering: {
       text: "Query rewriting uses an LLM (or rules) to turn the raw user input into better search queries before retrieval: resolving pronouns from the conversation, fixing spelling, expanding abbreviations, splitting multi-part questions, or generating several paraphrases (multi-query) and merging their results. It is cheap with a small model and often gives large gains in conversational RAG, where follow-up questions are rarely self-contained.",
       code: {
@@ -375,10 +331,6 @@ const concepts: ConceptInput[] = [
     official:
       "Have the LLM write a hypothetical answer, embed that answer, and search with it.",
     kid: "To find a lost toy, it helps to picture what it looks like first. HyDE asks the computer to imagine an answer, then looks for real pages that look like that imagined answer.",
-    realWorld: {
-      title: "Imagine the answer, then find its twin",
-      text: "A pupil asks 'why is the sky blue?'. A short question and a long textbook page look very different, so they sit far apart on the idea map. The librarian quickly writes a pretend answer paragraph, 'sunlight scatters off the tiny bits of air...', which looks just like a textbook page. She searches with her paragraph and lands right next to the real pages. Her pretend answer is never shown to the pupil.",
-    },
     engineering: {
       text: "HyDE (Hypothetical Document Embeddings) has an LLM write a hypothetical answer to the query, embeds that answer instead of the query, and searches with it. Because the generated text resembles the target documents in style and vocabulary, it often lands closer to relevant passages than a short question does. It helps most for short or vague queries and new domains, costs one extra generation per query, and can mislead retrieval when the model's guess is confidently wrong. The hypothetical text is only used for searching, never as the answer.",
       code: {
@@ -408,10 +360,6 @@ const concepts: ConceptInput[] = [
     official:
       "Use an LLM to add a short note to each chunk saying where it sits in the document, then index it.",
     kid: "A page that only says 'it grew by 3%' makes no sense on its own. So before filing each page, we write a tiny note on top saying which book and which chapter it came from.",
-    realWorld: {
-      title: "Labelling every card before filing it",
-      text: "The card 'Sales grew 3% compared to last quarter' is useless on its own: whose sales, which quarter? Before filing, the librarian reads the whole report and writes one line at the top of each card: 'From the ACME Corp report for Q2 2023, about revenue.' Now a pupil asking about ACME's second-quarter results finds the card straight away.",
-    },
     engineering: {
       text: "Contextual retrieval, described by Anthropic in 2024, uses an LLM to prepend a short chunk-specific context (typically 50-100 tokens that situate the chunk within the whole document) before embedding and BM25-indexing the chunk. This repairs chunks that lose their meaning when cut out of the document. Anthropic reported large reductions in failed retrievals, improved further by adding reranking. Prompt caching of the full document keeps the per-chunk LLM calls affordable.",
       code: {
@@ -441,10 +389,6 @@ const concepts: ConceptInput[] = [
     official:
       "Search small chunks for precision, then send their bigger parent section for context.",
     kid: "You find the exact sentence you need in a book, then read the whole page around it to understand it. Small pieces help us find things; bigger pieces help us understand them.",
-    realWorld: {
-      title: "Find the sentence, hand over the page",
-      text: "Small cards are easy to match: the card 'Elephants can live 60 to 70 years' fits the question about elephant lifespans perfectly. But that one sentence lacks the details around it, such as wild versus zoo. So each small card carries a note saying which full page it came from, and the librarian hands the pupil the whole page instead of the single sentence.",
-    },
     engineering: {
       text: "Parent-child (small-to-big) retrieval indexes small child chunks for precise matching but returns their larger parent (a section or page) to the LLM. Each child stores its parent id; after retrieval you de-duplicate the parents and send them as context. This separates the best unit for matching from the best unit for answering. Variants include sentence-window retrieval (return the neighbouring sentences) and auto-merging (return the parent when several of its children match).",
       code: {
@@ -474,10 +418,6 @@ const concepts: ConceptInput[] = [
     official:
       "Getting clean text, tables and structure out of PDFs, web pages and scans.",
     kid: "If you read a page with two columns straight across, the sentences get mixed up. Parsing means reading pages, tables and pictures the right way before using them.",
-    realWorld: {
-      title: "Reading the newspaper the right way",
-      text: "The library receives scanned newspapers with two columns, tables of football results and photos with captions. A careless helper reads every line straight across both columns, so stories get mixed and tables turn into a jumble of numbers. A careful helper follows each column down, keeps tables as tables and notes which caption belongs to which photo. Only the careful version is worth filing.",
-    },
     engineering: {
       text: "Document parsing turns PDFs, HTML, Office files and scans into clean text with structure: reading order, headings, lists, tables and image captions, using OCR where needed. Most RAG quality problems start here. Tools range from fast text extractors (pypdf, PyMuPDF) to layout-aware parsers (Docling, Unstructured, Marker) and vision-model parsing for complex layouts. Convert to Markdown, keep tables intact, keep page numbers for citations, and inspect samples by eye.",
       code: {
@@ -507,10 +447,6 @@ const concepts: ConceptInput[] = [
     official:
       "Answers point to the exact source chunks, so users can check them.",
     kid: "When you write a school report, you say which book each fact came from. A good answer from the computer does the same, so anyone can check it.",
-    realWorld: {
-      title: "Bookmarks in every answer",
-      text: "When the librarian answers a pupil, she slips a numbered bookmark into each book she used and writes the numbers next to her sentences: 'Elephants can live about 70 years [1] and eat for up to 18 hours a day [2].' The pupil, or the teacher, can open book 1 at the bookmark and check. An answer without bookmarks is just her opinion.",
-    },
     engineering: {
       text: "Citations link each claim in a generated answer to the exact source chunks that support it, so users can verify answers and you can detect unsupported claims. Give every chunk a stable id with document, page and position, instruct the model to cite ids inline, check that cited ids exist in the context, and render them as links. Some APIs offer native citation features that return the exact quoted spans. Evaluate citation accuracy, not just whether citations are present.",
       code: {
@@ -540,10 +476,6 @@ const concepts: ConceptInput[] = [
     official:
       "Build a graph of entities and their relations, and retrieve over it for connect-the-dots questions.",
     kid: "Some questions need you to follow a chain of friends, like your friend's brother's football coach. GraphRAG draws who is connected to who like a map, then follows the lines to answer.",
-    realWorld: {
-      title: "String between the cards",
-      text: "A pupil asks: 'What does the company Ana works for make now?' No single card says that. One card says Ana works at Acme, another says Acme bought Beta, a third says Beta makes solar lamps. The librarian has pinned strings between related cards, so she follows Ana to Acme, Acme to Beta and Beta to solar lamps, and answers using all three cards.",
-    },
     engineering: {
       text: "GraphRAG uses an LLM to extract entities and relationships from documents, stores them as a knowledge graph, and retrieves by traversing relationships. Microsoft's GraphRAG also summarises detected communities of entities to answer global questions about a whole corpus. It handles multi-hop 'connect the dots' questions and corpus-wide summaries that chunk similarity misses. The costs are a heavy indexing pipeline, extraction errors and graph maintenance, so use it when questions really are about relationships.",
       code: {
@@ -573,10 +505,6 @@ const concepts: ConceptInput[] = [
     official:
       "An agent decides when to search, where, and how many times, instead of one fixed lookup.",
     kid: "A clever helper doesn't look in one book and stop. They decide where to look, read, and look again somewhere else until they really have the answer.",
-    realWorld: {
-      title: "The librarian who keeps digging",
-      text: "A pupil asks: 'Was the author of our class reader born before the first moon landing?' A simple helper does one search and gives up. The digging librarian thinks: first find who wrote the class reader, then look up that author's birth year, then check the moon landing date, then compare. She chooses where to search each time and stops when she is sure.",
-    },
     engineering: {
       text: "Agentic RAG gives retrieval to an agent as tools (vector search, keyword search, SQL, web search, document fetch) and lets the model decide whether to search, which tool and query to use, and when the evidence is sufficient, looping until done. It handles multi-hop, ambiguous and comparison questions that one fixed retrieval misses. The costs are more LLM calls, higher latency and less predictable behaviour, so add step limits, tracing and evals on the whole trajectory.",
       code: {
@@ -606,10 +534,6 @@ const concepts: ConceptInput[] = [
     official:
       "Out of all the relevant chunks, how many showed up in the top k results.",
     kid: "If five good books exist and your top ten pile has four of them, you found four out of five. Recall at k counts how many of the good books made it into your top pile.",
-    realWorld: {
-      title: "How many of the right books did she bring?",
-      text: "For a test question, the teacher knows the five library books that contain the answer. The librarian brings back her top ten. If four of the five right books are in her pile, her recall at ten is four out of five, 80%. Bringing back more books raises recall but makes the pile harder to read, which is why recall is always measured at a chosen k.",
-    },
     engineering: {
       text: "Recall@k is the fraction of all relevant chunks for a query that appear in the top k results, averaged over a test set of queries with labelled relevant chunks. It measures whether retrieval finds the evidence at all, which caps answer quality: the LLM cannot use what was never retrieved. Match k to how many chunks you send to the LLM, track it on every change to chunking, embeddings or search settings, and pair it with a ranking metric such as MRR or nDCG.",
       code: {
@@ -639,10 +563,6 @@ const concepts: ConceptInput[] = [
     official:
       "Ranking metrics that reward putting the right chunk near the top of the list.",
     kid: "Finding the right book is good, but finding it on top of the pile is even better. These scores give more points when the right books are near the top.",
-    realWorld: {
-      title: "Points for putting it on top",
-      text: "The teacher marks the librarian's pile. With MRR she only looks at where the first right book is: on top earns a full point, second place half a point, third place a third. With nDCG she gives points for every right book, more for very helpful ones, and fewer the lower they sit. A pile with the best book buried at the bottom scores badly, even though the book is in there.",
-    },
     engineering: {
       text: "MRR (Mean Reciprocal Rank) averages 1 / rank of the first relevant result across queries and suits tasks where one good hit is enough. nDCG@k (normalised Discounted Cumulative Gain) sums graded relevance discounted by log2(rank + 1) and divides by the score of the ideal ordering, so it rewards putting the most relevant results first and supports several relevance levels. Use them with Recall@k to tune rerankers and fusion, where order matters because only the top few chunks reach the LLM.",
       code: {

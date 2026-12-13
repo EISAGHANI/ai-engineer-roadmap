@@ -61,7 +61,7 @@ export const CodeSample = z.object({
 });
 
 /**
- * The three explanation layers. They are optional while content is being
+ * The explanation layers (kid and engineering). They are optional while content is being
  * written (Step 7 of the plan); the UI shows a "coming soon" state for a
  * missing layer. The `official` one-liner from the PDF is always required.
  */
@@ -76,12 +76,6 @@ export const Concept = z.object({
   /** Translation of `official` on localized pages. The English original is always shown as well. */
   officialTranslation: z.string().min(1).optional(),
   kid: z.string().max(220).optional(),
-  realWorld: z
-    .object({
-      title: z.string().min(1),
-      text: z.string().max(500),
-    })
-    .optional(),
   engineering: z
     .object({
       text: z.string().min(1),

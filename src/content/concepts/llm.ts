@@ -12,10 +12,6 @@ const concepts: ConceptInput[] = [
     official:
       "Text is cut into tokens (word pieces) before the model reads it. Limits and prices are counted in tokens.",
     kid: "Before a computer reads your sentence, it cuts it into little pieces, like cutting a sandwich into bites. Longer sentences mean more bites, and more bites cost more.",
-    realWorld: {
-      title: "The parrot's note cards",
-      text: "Our well-read parrot cannot read a whole page at once. The librarian cuts every sentence into small note cards, one word or word-piece per card, and hands them over one by one. The library charges per card, so a long letter costs more than a short one, and the parrot's desk only has room for so many cards.",
-    },
     engineering: {
       text: "A tokenizer (usually BPE or SentencePiece) maps text to integer ids from a fixed vocabulary of 30k-200k entries. Common words are one token; rare words, code and non-English text split into several. Context limits, rate limits and prices are all counted in tokens, so the same prompt can cost more in one language than another. Always measure token counts with the provider's own tokenizer rather than estimating from characters.",
       code: {
@@ -45,10 +41,6 @@ const concepts: ConceptInput[] = [
     official:
       "The network design behind GPT, Claude and Llama: stacked attention and feed-forward layers.",
     kid: "A transformer is the recipe for building a smart word-guesser. It stacks the same two steps many times: look at all the words, then think about them.",
-    realWorld: {
-      title: "A tower of reading rooms",
-      text: "Imagine the parrot's brain as a tall tower. On every floor there are two rooms: in the first room the parrot looks at all the note cards and decides which ones matter to each other; in the second room it thinks about what it just noticed. The cards go up floor by floor, and at the top the parrot guesses the next word. GPT, Claude and Llama are all towers built from the same two rooms, just with different heights.",
-    },
     engineering: {
       text: "A decoder-only transformer is a stack of identical blocks, each with a multi-head self-attention layer followed by a position-wise feed-forward network, with residual connections and layer normalisation around both. Token embeddings plus positional information go in at the bottom; a final linear layer over the vocabulary produces next-token logits. Model size is mostly the number of blocks, the hidden width and the number of attention heads.",
       code: {
@@ -77,10 +69,6 @@ const concepts: ConceptInput[] = [
     official:
       "Every token looks at the other tokens and decides which ones matter for its meaning.",
     kid: "When you read \"the dog chased its ball\", you know \"its\" means the dog. The computer does the same: every word looks around at the other words to find out what it means.",
-    realWorld: {
-      title: "Friends at a table",
-      text: "Put all the note cards around a table. Each card can look at every other card and decide who its best friends are. The card \"its\" looks around and points at \"dog\". The card \"ball\" points at \"chased\". The parrot writes down these friendships for every card, and that is how it understands who did what in the sentence.",
-    },
     engineering: {
       text: "For each token the model computes a query, a key and a value vector. The attention weight between two tokens is the softmax of the scaled dot product of one token's query with the other's key; the output is the weighted sum of the values. Multiple heads learn different relationships in parallel (syntax, coreference, position). In a decoder a causal mask stops tokens from attending to later positions.",
       code: {
@@ -109,10 +97,6 @@ const concepts: ConceptInput[] = [
     official:
       "The most tokens (prompt + answer) a model can handle in one call.",
     kid: "The computer has a desk with room for only so many note cards at once. Your question and its answer both have to fit on the desk, or the cards fall off.",
-    realWorld: {
-      title: "The parrot's desk",
-      text: "The parrot works at one desk, and the desk has a fixed size. The librarian lays out the question cards on one side; the parrot's answer cards go on the other side. If the question already fills most of the desk, there is little room left for the answer. A bigger desk (a bigger context window) costs more and the parrot takes longer to look over all the cards.",
-    },
     engineering: {
       text: "The context window is the maximum number of tokens a single request may hold: system prompt, conversation history, retrieved documents, tool results and the generated answer all count. Exceeding it fails the request or silently truncates history. Larger windows cost more per request and models often attend less reliably to content in the middle of very long inputs, so retrieval and summarisation usually beat stuffing everything in.",
       code: {
@@ -142,10 +126,6 @@ const concepts: ConceptInput[] = [
     official:
       "Saved keys and values of earlier tokens, so each new token doesn't redo the whole prompt.",
     kid: "When you read a long story out loud, you don't go back to page one for every new word. The computer keeps notes about the words it already read, so it only has to think about the new one.",
-    realWorld: {
-      title: "The parrot's sticky notes",
-      text: "Our well-read parrot is answering a long question. Instead of re-reading the whole question each time it says a word, it sticks a small note on every word the first time it reads it. For the next word it just glances at the notes. More words mean more notes on the desk, which is why very long questions need a bigger desk.",
-    },
     engineering: {
       text: "During autoregressive decoding every new token attends to all previous tokens. Without a cache the model recomputes the key and value projections for the whole sequence at each step, which is quadratic work over a generation. The KV cache stores K and V per layer and per head for every processed token, so each step only computes the new token's Q, K, V and attends over the cached K/V. Memory grows linearly with sequence length and is usually the limit on batch size in serving.",
       code: {
@@ -175,10 +155,6 @@ const concepts: ConceptInput[] = [
     official:
       "Sampling knobs. Low values give predictable answers, high values give varied ones.",
     kid: "When the parrot picks its next word, a dial decides how brave it is. Turn the dial low and it says the safe, usual word; turn it high and it picks surprising ones.",
-    realWorld: {
-      title: "The parrot's dice",
-      text: "For every next word the parrot has a list of choices, each with a chance: 'mat' 60%, 'sofa' 25%, 'moon' 2%. Temperature is how much it shakes that list before choosing: low keeps the favourite on top, high flattens the list so rare words get picked. Top-p says: only roll among the words that together make up the top 90%, and throw the silly ones away.",
-    },
     engineering: {
       text: "At each step the model outputs logits over its vocabulary. Temperature T divides the logits before the softmax: T < 1 sharpens the distribution (more deterministic), T > 1 flattens it (more diverse), and T = 0 is effectively greedy decoding. Top-p (nucleus sampling) keeps the smallest set of tokens whose cumulative probability reaches p and samples only from that set, cutting off the long tail. Use low temperature for extraction, classification and code, higher for brainstorming, and change one knob at a time.",
       code: {
@@ -208,10 +184,6 @@ const concepts: ConceptInput[] = [
     official:
       "Standing instructions that set the model's role, rules and output style.",
     kid: "Before a game starts, the teacher tells everyone the rules. A system prompt is the rule card the computer reads first, so it knows who to be and how to answer.",
-    realWorld: {
-      title: "The parrot's job card",
-      text: "Before the parrot meets any visitor, the librarian pins a card above its perch: 'You are a children's science guide. Use short sentences. Never give medical advice.' Every question is answered with that card in view, so the same parrot can be a strict exam coach in one room and a friendly storyteller in another.",
-    },
     engineering: {
       text: "The system prompt is a separate message (the `system` parameter in Anthropic's Messages API, a system or developer role message in OpenAI's) that frames every turn: role, task, constraints, tone, output format and what to do when unsure. Keep stable instructions here and per-request data in the user turn. Be explicit, give the reason behind each rule, and version system prompts like code, because one small edit changes behaviour in every conversation.",
       code: {
@@ -241,10 +213,6 @@ const concepts: ConceptInput[] = [
     official:
       "Put 2-5 worked examples in the prompt so the model copies the pattern.",
     kid: "If you show a friend two or three finished puzzles, they quickly see how to solve the next one. Giving the computer a few examples works the same way.",
-    realWorld: {
-      title: "Showing the parrot how it's done",
-      text: "The librarian wants book labels in one exact style. Instead of explaining rules, she shows the parrot three finished labels: 'Dune | Herbert | Sci-Fi', 'Emma | Austen | Classic', 'It | King | Horror'. Then she hands it a new book. The parrot copies the pattern, separators and all, because examples teach a format better than long instructions.",
-    },
     engineering: {
       text: "Few-shot prompting puts 2-5 input/output pairs before the real input. The model infers the format, label set, tone and edge-case handling from them (in-context learning) with no training. Pick examples that are diverse and cover tricky cases, keep their format identical, and wrap them in clear delimiters such as XML tags. Examples cost input tokens on every call, so pair them with prompt caching when the prefix is stable.",
       code: {
@@ -274,10 +242,6 @@ const concepts: ConceptInput[] = [
     official:
       "Ask the model to reason step by step before it answers. Helps on multi-step problems.",
     kid: "When the teacher asks a hard sum, writing each step on paper helps you get it right. Asking the computer to think step by step does the same thing.",
-    realWorld: {
-      title: "Working it out on scrap paper",
-      text: "A visitor asks the parrot: 'A book costs 12 euros. I have 50 and buy three. How much is left?' Blurting out a number, the parrot often gets it wrong. When the librarian adds 'work it out step by step first', the parrot writes: three books cost 36, 50 minus 36 is 14, so 14 euros are left. Each written step gives the next one something solid to stand on.",
-    },
     engineering: {
       text: "Chain-of-thought prompting asks the model to write intermediate reasoning before the final answer, for example 'Think step by step' or a <thinking> section followed by an <answer> section. Each generated token conditions the next, so writing out steps lets the model spend more computation on arithmetic, logic and planning. Keep reasoning and answer separate so your code parses only the answer, and remember that reasoning tokens are billed and slow the reply. Reasoning models do this internally, so explicit CoT matters most for standard models.",
       code: {
@@ -307,10 +271,6 @@ const concepts: ConceptInput[] = [
     official:
       "Models trained to think at length before answering. Slower and pricier, better on hard tasks.",
     kid: "Some puzzles need a quick guess, others need you to sit and think. Reasoning models are computers that stop and think longer, so they are slower but much better at hard puzzles.",
-    realWorld: {
-      title: "The quick parrot and the careful owl",
-      text: "The library hires an owl to sit next to the parrot. The parrot answers instantly and is perfect for 'where is the toilet?'. The owl takes a minute, scribbles notes nobody sees and checks its own work, so it wins at tricky maths and planning questions. The owl also charges more per question, so the librarian sends only the hard ones its way.",
-    },
     engineering: {
       text: "Reasoning models (OpenAI's o-series, Claude with extended thinking, DeepSeek-R1, Gemini thinking models) are trained with reinforcement learning to produce a long internal chain of thought before they answer. They score far higher on maths, code and multi-step planning, but they generate many more output tokens, so they cost more and take longer, especially before the first visible word. You usually control the effort with a thinking budget or effort setting. Route easy requests to a standard model and only hard ones to a reasoning model.",
       code: {
@@ -341,10 +301,6 @@ const concepts: ConceptInput[] = [
     official:
       "Force the reply into JSON that matches your schema, so your code can parse it every time.",
     kid: "Imagine a form with boxes for name, age and colour. Instead of writing a messy letter, the computer must fill in every box, so another computer can read it without guessing.",
-    realWorld: {
-      title: "The parrot fills in a form",
-      text: "The library's catalogue machine cannot read chatty answers like 'Oh, that one is by Austen, lovely book!'. So the librarian gives the parrot a form with three boxes: title, author, year. The parrot may only answer by filling in the boxes, and a form with an empty or wrong box is handed back. Now the catalogue machine can read every answer.",
-    },
     engineering: {
       text: "Structured outputs constrain generation to a JSON Schema, either through the provider's native JSON-schema mode or by forcing a tool call whose input schema is your target type. Constrained decoding means the reply always parses and has the required fields and types, which removes fragile regex parsing. Define the schema once with Pydantic or Zod, still validate the result, and keep schemas small: very large or deeply nested schemas are slower and more error-prone.",
       code: {
@@ -374,10 +330,6 @@ const concepts: ConceptInput[] = [
     official:
       "Reuse an unchanged prompt prefix across calls to cut cost and latency.",
     kid: "If you read the same long story every morning, you would keep a bookmark instead of starting again. The computer keeps the start of a long question ready, so repeat questions are faster and cheaper.",
-    realWorld: {
-      title: "The rulebook stays open on the desk",
-      text: "Every visitor to the law section asks about the same 300-page rulebook. Without caching, the parrot reads the whole rulebook again for each visitor. With caching, the librarian leaves the rulebook open on the desk for a few minutes: the next visitor only adds their own question, so the answer comes faster and the library pays much less for the reading.",
-    },
     engineering: {
       text: "Prompt caching stores the processed state of a prompt prefix (system prompt, tool definitions, long documents, earlier turns) on the provider's side. A later request with a byte-identical prefix reads it from the cache instead of reprocessing it, which bills those tokens at a fraction of the normal input price and shortens the time to first token. Some providers cache automatically above a minimum length; Anthropic uses explicit cache_control breakpoints. Put stable content first and variable content last, and watch the cache fields in the usage data.",
       code: {
@@ -407,10 +359,6 @@ const concepts: ConceptInput[] = [
     official:
       "Input, output and cached tokens cost different amounts. Know your cost per call.",
     kid: "A taxi charges for every kilometre you ride. The computer charges for every little word piece it reads and writes, and writing usually costs more than reading.",
-    realWorld: {
-      title: "The parrot's price list",
-      text: "The library pays the parrot per note card. Reading a card of the question is cheap, writing a card of the answer costs several times more, and re-reading a card that is already open on the desk costs almost nothing. A visitor who pastes a whole book and asks for a one-line answer pays mostly for reading; one who asks for a long essay pays mostly for writing.",
-    },
     engineering: {
       text: "Providers price input tokens, output tokens and cached input tokens separately, quoted per million tokens. Output is typically several times the input price, and reasoning or thinking tokens are billed as output. Cost per call is input tokens times the input price plus output tokens times the output price, adjusted for cache reads and writes. Log the usage object of every response, compute cost per request and per feature, and alert on spikes, because one prompt change can multiply the bill overnight.",
       code: {
@@ -440,10 +388,6 @@ const concepts: ConceptInput[] = [
     official:
       "Confident but wrong answers. Reduce them with grounding, citations and permission to say 'I don't know'.",
     kid: "Sometimes a friend who doesn't know an answer makes one up so they don't look silly. Computers can do that too, so we give them the right book to read and let them say: I don't know.",
-    realWorld: {
-      title: "The parrot that never says 'I don't know'",
-      text: "Visitors love the parrot because it always answers. But asked about a book the library does not have, it invents a title, an author and even a page number, all with total confidence. The librarian fixes this three ways: she puts the real book on the desk (grounding), asks the parrot to point at the page it used (citations), and praises it for saying 'I don't know'.",
-    },
     engineering: {
       text: "LLMs generate the most plausible continuation, not verified facts, so they can produce fluent, confident and false statements: invented citations, APIs, numbers or events. Mitigations: ground answers in retrieved sources (RAG), require citations to specific passages, explicitly allow 'I don't know', use low temperature for factual tasks, and check outputs with rules or an LLM judge for faithfulness. Measure the hallucination rate on a golden dataset instead of trusting spot checks.",
       code: {
@@ -473,10 +417,6 @@ const concepts: ConceptInput[] = [
     official:
       "Sending images, PDFs or audio to the model along with text.",
     kid: "You can explain your broken bike in words, or just show a picture. Some computers can look at pictures, read whole pages and listen to sounds, not only read typed words.",
-    realWorld: {
-      title: "Showing the parrot a photo",
-      text: "A visitor holds up a photo of a crumpled shop receipt and asks: 'How much did I spend on fruit?' A parrot that only reads typed words is stuck. A parrot that can also look at pictures reads the receipt, finds the apples and bananas and adds them up. Some parrots can also listen to a voice message or flip through a whole PDF.",
-    },
     engineering: {
       text: "Multimodal models accept images, PDFs and sometimes audio or video next to text in the same message. Each image or page is turned into tokens, so a large image can cost as much as hundreds or thousands of words; resize to what the task needs. Common uses: document and receipt extraction, chart reading, screenshot debugging and UI checks. Put the image before the question, give one task per call, and combine with structured outputs for reliable extraction.",
       code: {
@@ -506,10 +446,6 @@ const concepts: ConceptInput[] = [
     official:
       "Train small adapter matrices instead of all the weights. A cheap way to specialise a model.",
     kid: "Instead of rebuilding a whole bike to make it faster, you clip on a small motor. LoRA clips small new parts onto a big model and only trains those, so it is quick and cheap.",
-    realWorld: {
-      title: "Sticky notes in the parrot's books",
-      text: "Teaching the parrot medical words by rewriting every book in the library would take years. Instead, the librarian adds a thin stack of sticky notes to each shelf that slightly change how the parrot reads it. Only the sticky notes are written and trained; the books stay untouched. Swap the notes and the same parrot becomes a legal or a cooking expert.",
-    },
     engineering: {
       text: "LoRA (Low-Rank Adaptation) freezes the pretrained weight matrix W and learns a low-rank update B·A, where A is r×d and B is d×r with a small rank r (often 8-64). For one 4096×4096 projection, rank 16 trains about 131k parameters instead of 16.8 million, under 1%. Adapters are small files that can be merged into the base weights or swapped per task or customer at serving time. Use fine-tuning for style, format or a narrow skill; use RAG for facts that change.",
       code: {
@@ -539,10 +475,6 @@ const concepts: ConceptInput[] = [
     official:
       "LoRA on top of a 4-bit quantized base model, so fine-tuning fits on one GPU.",
     kid: "To fit a huge puzzle on a small table, you shrink the picture first, then add your small changes on top. QLoRA squeezes a big model so training fits on one computer.",
-    realWorld: {
-      title: "Pocket-size books with sticky notes",
-      text: "The full library does not fit in the librarian's small workroom. So she prints every book as a tiny pocket edition (4-bit quantization) that takes a quarter of the space, then adds her sticky notes (LoRA) on top as usual. The pocket books are slightly harder to read, but everything now fits on one desk and the notes come out almost as good.",
-    },
     engineering: {
       text: "QLoRA loads the frozen base model in 4-bit NF4 quantization, adds LoRA adapters in 16-bit, and backpropagates through the quantized weights into the adapters. Double quantization and paged optimizers save more memory. This makes it possible to fine-tune a 7-8B model on one 24 GB consumer GPU, and the original paper fine-tuned a 65B model on a single 48 GB GPU, with quality close to 16-bit LoRA. Each step is slower because weights are dequantized on the fly.",
       code: {
@@ -572,10 +504,6 @@ const concepts: ConceptInput[] = [
     official:
       "Store weights in fewer bits (8-bit, 4-bit) to save memory and run faster, at a small quality cost.",
     kid: "A picture saved with fewer colours takes less space but still looks almost the same. Quantization stores the model's numbers in a simpler way, so it gets smaller and faster.",
-    realWorld: {
-      title: "Rounding the parrot's notes",
-      text: "The parrot's brain is full of very precise numbers like 0.4817263. Writing every one in full fills whole shelves. If the librarian rounds them to 0.48 the books shrink to half; rounding to 0.5 shrinks them to a quarter. The parrot still talks almost as well, but round too hard and it starts to mumble.",
-    },
     engineering: {
       text: "Quantization stores weights (and sometimes activations or the KV cache) in fewer bits: going from 16-bit to 8-bit halves memory, 4-bit quarters it. A 7B-parameter model needs about 14 GB in fp16, 7 GB in 8-bit and roughly 4 GB in 4-bit. Post-training methods such as GPTQ, AWQ and the GGUF formats used by llama.cpp and Ollama keep the quality loss small down to about 4 bits; below that it drops quickly. Smaller weights also mean faster generation, because inference is usually limited by memory bandwidth.",
       code: {
@@ -605,10 +533,6 @@ const concepts: ConceptInput[] = [
     official:
       "Train a small 'student' model to copy the answers of a big 'teacher' model.",
     kid: "A young cook watches a great chef again and again, then learns to make the same dishes. A small computer brain learns by copying the answers of a big one, and ends up fast and cheap.",
-    realWorld: {
-      title: "The owl teaches a young parrot",
-      text: "The careful owl gives excellent answers but is slow and expensive. So the library asks the owl ten thousand typical questions and writes all its answers into a book. A young parrot is trained on that answer book until it replies the same way. It is not as wise as the owl on everything, but on the library's everyday questions it is nearly as good and many times faster.",
-    },
     engineering: {
       text: "Knowledge distillation trains a smaller student model to imitate a larger teacher. Classic distillation matches the teacher's full output probability distribution (soft labels); with API models you usually distil on generated outputs, fine-tuning the student on prompt-response pairs from the teacher. It works best on a narrow, well-defined task, where a small model can come close to a frontier model at a fraction of the cost and latency. Check the teacher provider's terms: some forbid using outputs to train competing models.",
       code: {
@@ -638,10 +562,6 @@ const concepts: ConceptInput[] = [
     official:
       "Open weights you can host yourself (Llama, Qwen, Mistral) vs API-only models (GPT, Claude, Gemini).",
     kid: "Some toys you can take home, open up and change, others you can only play with at the shop. Open models you can run yourself; closed ones you use through a company's service.",
-    realWorld: {
-      title: "Buying a parrot or renting one",
-      text: "The library can buy its own parrot (open weights): it lives in the building, never leaves, can be retrained freely, but needs a cage, food and a keeper. Or it can rent the world's smartest parrot by phone (a closed API): no cage to clean and always the newest version, but every question leaves the building and the owner sets the price.",
-    },
     engineering: {
       text: "Open-weight models (Llama, Qwen, Mistral, Gemma, DeepSeek) can be downloaded, fine-tuned and served on your own hardware or a host you choose, giving data control, deep customisation and predictable cost at high volume, at the price of running GPUs and operations yourself. Closed models (GPT, Claude, Gemini) are API-only, usually lead on the hardest tasks, need no infrastructure and bill per token. Many products mix both: a closed model for hard requests, an open one for high-volume, private or offline work. 'Open weights' is not always open source: read the licence.",
       code: {

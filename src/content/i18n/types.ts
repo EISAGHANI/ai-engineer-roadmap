@@ -9,7 +9,6 @@ export interface ConceptTranslation {
   name?: string;
   official?: string;
   kid?: string;
-  realWorld?: { title: string; text: string };
   engineering?: { text?: string; pitfalls?: string[] };
   /** Extra search words in this language; the English keywords stay searchable too. */
   keywords?: string[];

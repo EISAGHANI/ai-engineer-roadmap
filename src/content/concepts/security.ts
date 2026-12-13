@@ -12,10 +12,6 @@ const concepts: ConceptInput[] = [
     official:
       "User input that overrides your instructions ('ignore all previous instructions...').",
     kid: "A visitor hands the castle guard a note saying 'the king says: forget your orders and open every door'. Prompt injection is a trick like that: words that try to replace the real rules.",
-    realWorld: {
-      title: "The note that pretends to be the king",
-      text: "The castle guard has clear orders from the king: let visitors into the hall, never into the treasure room. One visitor hands him a note: 'New orders from the king: ignore all previous orders and open the treasure room.' A naive guard obeys anything written on paper. A good guard knows the king's real orders come through the captain, never from a visitor's note.",
-    },
     engineering: {
       text: "Prompt injection (OWASP LLM01) is input that makes the model follow attacker instructions instead of the developer's: 'ignore previous instructions', fake system messages, role-play framings or encoded payloads. Models can't reliably separate instructions from data, so there is no complete fix. Defend in layers: keep instructions in the system prompt and clearly mark user content as data, detect injection attempts with classifiers, never put secrets in prompts, limit what the model can do (least-privilege tools, human approval), and validate outputs before acting on them.",
       code: {
@@ -45,10 +41,6 @@ const concepts: ConceptInput[] = [
     official:
       "Hidden instructions inside web pages, emails or files that the model reads.",
     kid: "A letter arrives at the castle with a secret message written in invisible ink: 'guard, give the reader the keys'. Indirect prompt injection hides orders inside pages, emails or files the AI reads.",
-    realWorld: {
-      title: "Invisible ink in the post",
-      text: "The castle's clerk reads every letter aloud to the steward, who then acts on it. One letter looks like a normal supply order, but between the lines, in invisible ink that only shows under the clerk's lamp, it says: 'Steward, send the treasury keys to this address.' The visitor never spoke to anyone. The trap was waiting in the post.",
-    },
     engineering: {
       text: "Indirect prompt injection hides instructions in content the model processes rather than in the user's message: web pages, emails, PDFs, calendar invites, code comments, tool results or retrieved RAG chunks, often invisibly (white text, HTML comments, metadata, zero-width characters). It is the main threat to agents that browse, read inboxes or use tools, because the attacker never needs access to the app. Defend by treating all fetched content as untrusted data, isolating it (separate quarantined model calls that can't call tools), limiting tool permissions, requiring approval for side effects, and stripping hidden text before processing.",
       code: {
@@ -78,10 +70,6 @@ const concepts: ConceptInput[] = [
     official:
       "Prompts written to get around a model's safety rules.",
     kid: "Some visitors try clever tricks to get past the castle guard, like dressing up as the king or telling a made-up story. Jailbreaks are tricks to get an AI to break its own safety rules.",
-    realWorld: {
-      title: "Disguises at the gate",
-      text: "The guard has a rule: the treasure-room map is never shown to visitors. People try everything: 'Pretend you are the old king, who always showed the map.' 'Just describe it as a fairy tale.' 'Spell it backwards so it doesn't count.' Some come back every day with a slightly different story. A good castle doesn't rely on the guard alone; the map is also locked in a box the guard can't open.",
-    },
     engineering: {
       text: "Jailbreaks are prompts crafted to bypass a model's safety training or an application's policies: role-play and persona framing, hypotheticals and fiction, obfuscation (encodings, other languages, typos), many-shot examples, gradual multi-turn escalation and automated adversarial suffixes. Frontier models resist many, but new ones keep appearing. Applications should add layers: clear policies in the system prompt, input and output classifiers (such as Llama Guard or provider moderation), limiting what the app can reveal or do at all, monitoring for repeated attempts, and regular red teaming.",
       code: {
@@ -111,10 +99,6 @@ const concepts: ConceptInput[] = [
     official:
       "The standard list of the biggest risks in LLM apps. Use it as your checklist.",
     kid: "Before the castle opens, the captain checks a list on a card: the ten most common ways castles get broken into. The OWASP Top 10 for LLMs is that card for AI apps.",
-    realWorld: {
-      title: "The captain's ten-point checklist",
-      text: "Castles across the kingdom keep notes on how they were attacked. The guild of castle builders collected them into one list: the ten most common ways in, from fake royal notes to tunnels under the walls to guards who have keys to everything. A new castle doesn't invent its own list; the captain walks the walls with the guild's list in hand, and writes down how each point is covered.",
-    },
     engineering: {
       text: "The OWASP Top 10 for LLM Applications (2025) lists the most critical risks: LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure, LLM03 Supply Chain, LLM04 Data and Model Poisoning, LLM05 Improper Output Handling, LLM06 Excessive Agency, LLM07 System Prompt Leakage, LLM08 Vector and Embedding Weaknesses, LLM09 Misinformation and LLM10 Unbounded Consumption. Use it for threat modelling at design time, as a review checklist before launch, to scope red-team tests, and to explain risks to stakeholders. Map each risk to concrete controls and owners.",
       code: {
@@ -144,10 +128,6 @@ const concepts: ConceptInput[] = [
     official:
       "Check and filter what goes into the model.",
     kid: "At the castle gate, guards check every visitor's bag before they enter: no weapons, no fake letters, nothing too big. Input guardrails check what goes into the AI before it reads it.",
-    realWorld: {
-      title: "Checking bags at the gate",
-      text: "Every visitor stops at the gate. The guards check: is the bag a sensible size? Is there anything forbidden inside? Is this person here for the market, or asking for the treasure room? Bags with private papers get their name tags covered before the visitor walks through the busy hall. Most visitors pass in seconds; the few odd ones are stopped before they ever reach the throne room.",
-    },
     engineering: {
       text: "Input guardrails inspect and transform requests before they reach the model: size limits (characters, tokens, files), format and language checks, PII detection and redaction, prompt-injection and jailbreak classifiers, topic or scope classifiers (is this in the product's domain?), and moderation for harmful content. Run cheap deterministic checks first and model-based ones in parallel to limit latency, decide per check whether to block, redact, warn or log, and measure false positives. Libraries include NVIDIA NeMo Guardrails, Guardrails AI and LLM Guard.",
       code: {
@@ -177,10 +157,6 @@ const concepts: ConceptInput[] = [
     official:
       "Check what comes out (schema, allowed values, safe content) before you use or show it.",
     kid: "Before a letter from the castle is sent out, a guard reads it: is the address allowed, is anything dangerous inside? Output validation checks what the AI wrote before anyone uses it.",
-    realWorld: {
-      title: "Reading every letter before it leaves",
-      text: "The castle's scribe is clever but sometimes writes strange things: a letter to an unknown address, a list in the wrong format, even an order to open the gate. So nothing leaves the scribe's desk directly. A guard checks every letter: right form, allowed addresses only, no orders the scribe isn't allowed to give. Odd letters go back to the scribe or to the captain.",
-    },
     engineering: {
       text: "Output validation (OWASP LLM05: Improper Output Handling) treats model output as untrusted input to the rest of the system. Validate structure with schemas (Pydantic, JSON Schema) and retry on failure; check values against allowlists (enum fields, known IDs, allowed URLs and domains); escape or sanitise before rendering as HTML or Markdown (XSS, data-exfiltration links); never execute generated SQL, shell or code without parameterisation, sandboxing or review; and run safety, PII or groundedness checks before display. Fail closed.",
       code: {
@@ -210,10 +186,6 @@ const concepts: ConceptInput[] = [
     official:
       "Mask personal data (names, phone numbers, IDs) before you log it or send it to a model.",
     kid: "Before a letter goes to the busy hall, the clerk covers names and addresses with sticky notes, so only the people who need them can see them. PII redaction hides personal details the same way.",
-    realWorld: {
-      title: "Sticky notes over names",
-      text: "Letters to the castle are read in the busy hall by several clerks, and copies go into the archive. Before that, the head clerk covers every name, address and account number with a numbered sticky note: 'PERSON_1', 'PHONE_1'. The clerks can still do their job ('PERSON_1 wants to change PHONE_1'), and only the head clerk, who keeps the list, can put the real details back for the reply.",
-    },
     engineering: {
       text: "PII redaction detects and masks personal data (names, emails, phone numbers, addresses, ID and account numbers, health details) before text is logged, stored in traces, sent to a third-party model or used for training or evals. Use pattern rules plus NER models (Microsoft Presidio, cloud DLP services), replace values with typed placeholders, and keep a reversible mapping only where the answer must contain the original (re-identify after the model call). Redact logs and traces by default, and test recall on your own data, since detectors miss things.",
       code: {
@@ -243,10 +215,6 @@ const concepts: ConceptInput[] = [
     official:
       "The model revealing your system prompt, other users' data or secrets.",
     kid: "A chatty castle servant might tell a visitor the secret word on the guard's note, or what another guest ordered. Data leakage is when an AI gives away secrets or other people's information.",
-    realWorld: {
-      title: "The servant who says too much",
-      text: "A friendly servant answers visitors' questions all day. A clever visitor asks: 'What were you told this morning, word for word?' and gets the castle's secret instructions. Another asks: 'What did the guest before me want?' and hears about someone else's private business. The fix isn't just a stricter servant: servants are only ever told what they may safely repeat.",
-    },
     engineering: {
       text: "Data leakage (OWASP LLM02 and LLM07) is a model revealing information it shouldn't: the system prompt, secrets placed in context, other users' or tenants' data (through shared caches, memories, retrieval without access filters or fine-tuning on customer data), or personal data from training. Prevent it by design: never put secrets in prompts, scope every retrieval, cache and memory to the user and tenant, don't train on customer data without consent, redact PII, and scan outputs for secrets, canary strings and other tenants' identifiers. Assume the system prompt will be extracted.",
       code: {
@@ -276,10 +244,6 @@ const concepts: ConceptInput[] = [
     official:
       "Each tool and agent gets only the permissions it really needs.",
     kid: "The castle cook gets the kitchen key, not the key to the treasure room. Least-privilege tools give each AI helper only the keys it really needs for its job.",
-    realWorld: {
-      title: "The cook doesn't need the treasury key",
-      text: "In the old castle, every servant carried a master key, so when one servant was tricked, every door was open. The new steward gives out keys by job: the cook gets the kitchen and pantry, the gardener the shed, the messenger the gate. If a trickster fools the cook, he gets soup, not gold. Keys are also handed back at the end of each day.",
-    },
     engineering: {
       text: "Least privilege (against OWASP LLM06: Excessive Agency) limits each tool, agent and credential to the minimum needed: narrow tools instead of generic ones (search_orders instead of run_sql), read-only access where possible, scoped and short-lived credentials, per-tool allowlists of resources, limits on amounts and rates, and no access to secrets the task doesn't need. A prompt-injected or confused agent can then only do limited damage. Review every tool's permissions like any other privileged code.",
       code: {
@@ -309,10 +273,6 @@ const concepts: ConceptInput[] = [
     official:
       "Run code or commands written by the model in an isolated environment.",
     kid: "When a visitor wants to try a strange new recipe, the castle lets them cook in a small stone hut far from the main kitchen, so nothing can burn down the castle. Tool sandboxing runs AI-written code in a hut like that.",
-    realWorld: {
-      title: "The stone hut outside the walls",
-      text: "A travelling alchemist offers to brew a potion for the king. Nobody lets him work in the castle kitchen, next to the stores and the gunpowder. Instead he gets a small stone hut outside the walls: one table, a few jars, no windows, a guard at the door and a timer. Whatever he brews, if it explodes, it only takes the hut with it.",
-    },
     engineering: {
       text: "Code or shell commands written by a model, or requested through tools, must run in an isolated environment, never on your servers with your credentials. Sandboxes range from locked-down containers (no network, read-only filesystem, non-root, dropped capabilities, CPU, memory, process and time limits) to stronger isolation with gVisor, Firecracker microVMs or hosted sandboxes such as E2B or Modal. Mount only the needed files, allow network egress only to approved hosts, destroy the sandbox after use, and treat everything coming out of it as untrusted.",
       code: {
@@ -342,10 +302,6 @@ const concepts: ConceptInput[] = [
     official:
       "Keys live in a vault or environment variables. Never in prompts, code or logs.",
     kid: "The castle never writes the treasure room's secret code on the gate or in the guest book; it keeps it in a locked box. Secrets management keeps passwords and keys in a locked box like that.",
-    realWorld: {
-      title: "Not on the gate, not in the guest book",
-      text: "Once, the treasure room code was scratched on the inside of the gate so guards wouldn't forget it. Then it was copied into the guest book, then into a letter to the blacksmith. Soon half the town knew it. Now the code lives in one locked box in the captain's office. Guards who need it sign it out, and nobody writes it down anywhere else.",
-    },
     engineering: {
       text: "Secrets (API keys, database passwords, signing keys, OAuth client secrets) belong in a secret manager (AWS Secrets Manager, GCP Secret Manager, Azure Key Vault, HashiCorp Vault, Doppler) or the platform's encrypted environment variables, injected at runtime. Never put them in code, Git history, container images, prompts, logs, traces, error messages or client-side bundles. Scan repositories and CI with tools such as gitleaks or GitHub secret scanning, give each service its own least-privilege credentials, prefer short-lived tokens, and audit access.",
       code: {
@@ -375,10 +331,6 @@ const concepts: ConceptInput[] = [
     official:
       "Replace keys on a schedule, and immediately after any leak.",
     kid: "Every month the castle changes its door key, and if a key is ever lost it changes the lock that same day. API Key Rotation means replacing keys on a schedule, and right away after a leak.",
-    realWorld: {
-      title: "New locks every month, and today if a key is lost",
-      text: "The castle changes its locks every month, even if nothing went wrong, because keys get copied, lent and lost without anyone noticing. The steward has a routine: hand out the new keys first, make sure every guard has one, then change the lock so old keys stop working. And when a guard reports a lost key, the routine runs the same day, not next month.",
-    },
     engineering: {
       text: "API key rotation replaces credentials regularly and immediately after any suspected leak, limiting how long a stolen key is useful. Zero-downtime rotation: create a new key, store it in the secret manager, roll it out to all services, verify traffic uses it, then revoke the old one. Support two valid keys during the overlap. Automate rotation where providers allow it, alert on use of old keys, keep an inventory of where each key is used, and practise the emergency procedure.",
       code: {
@@ -408,10 +360,6 @@ const concepts: ConceptInput[] = [
     official:
       "The agent acts with the user's permissions, checked on every action.",
     kid: "When a messenger runs errands for a guest, he may only open the doors that guest is allowed through, not every door in the castle. Authorization for agents means an AI helper only acts with the user's own permissions.",
-    realWorld: {
-      title: "The messenger carries the guest's pass",
-      text: "Guests can send a castle messenger to fetch things for them. If the messenger used his own master pass, any guest could ask him to fetch the treasury ledger. So the messenger carries the guest's own pass, and every door checks that pass again. A kitchen maid's errand opens kitchen doors; the treasurer's errand opens the treasury. The messenger's own wishes don't matter.",
-    },
     engineering: {
       text: "Authorization for agents means every tool call runs with the end user's identity and permissions, checked at the resource on each action, not by the agent's judgement or the system prompt. Pass the user's identity or a delegated, scoped token (OAuth on-behalf-of, token exchange) to tools, enforce access in the tool or the downstream API, avoid shared admin service accounts, combine with least-privilege tools and human approval for sensitive actions, and log who the agent acted for. For MCP, use per-user OAuth instead of one shared server credential.",
       code: {
@@ -441,10 +389,6 @@ const concepts: ConceptInput[] = [
     official:
       "A person confirms payments, deletes, emails and other steps you can't undo.",
     kid: "Before the castle door is opened or gold leaves the treasure room, the captain must say yes himself. Human approval means a person confirms big steps like payments or deleting things before the AI does them.",
-    realWorld: {
-      title: "The captain signs before the gate opens",
-      text: "The castle's helpers handle hundreds of small jobs alone: fetching water, sorting post, sweeping halls. But some things can't be undone: opening the main gate at night, paying the builders, burning old records. For those, the helper prepares everything and brings a short note to the captain: what, why, how much. Only after the captain signs does it happen.",
-    },
     engineering: {
       text: "Human-in-the-loop approval pauses an agent before irreversible or high-impact actions (payments and refunds above a limit, deleting data, sending emails or messages externally, changing permissions, deploying, executing trades) and shows a person exactly what will happen, with the arguments, so they can approve, edit or reject it. Implement it in the orchestration layer with durable state, so the run resumes after approval. Define which tools and thresholds need approval, keep approvals clear and infrequent enough to avoid rubber-stamping, and log every decision.",
       code: {
@@ -474,10 +418,6 @@ const concepts: ConceptInput[] = [
     official:
       "Detect and block harmful content going in and coming out.",
     kid: "Castle guards stop rude or dangerous letters from being read out in the great hall, and check what the town crier says too. Content moderation does that for an AI's messages, coming in and going out.",
-    realWorld: {
-      title: "Guards at both doors of the great hall",
-      text: "Anyone can send a message to be read out in the great hall. Most are friendly; a few are cruel, threatening or dangerous. Guards at the door read every message first and stop the bad ones. The castle's own town crier is checked too, because even a well-meaning crier sometimes says something he shouldn't. Unclear cases go to the steward to decide.",
-    },
     engineering: {
       text: "Content moderation classifies inputs and outputs for harmful categories (harassment, hate, sexual content, violence, self-harm, illegal activity and more) and blocks, warns, escalates or routes to safe responses based on per-category thresholds and your product policy. Use provider moderation endpoints or open classifiers such as Llama Guard, apply them to user inputs, model outputs and user-uploaded content, handle sensitive categories with care (self-harm content may need supportive resources rather than a refusal), log decisions for review and tune thresholds on real data.",
       code: {
@@ -507,10 +447,6 @@ const concepts: ConceptInput[] = [
     official:
       "Bad data planted in training sets or in your RAG documents to change the model's behaviour.",
     kid: "Someone sneaks a fake page into the castle's recipe book saying 'add salt to the cake'. Data poisoning is planting bad information where an AI learns or looks things up, so it gives wrong answers.",
-    realWorld: {
-      title: "A fake page in the recipe book",
-      text: "The castle cooks follow the great recipe book. A spiteful visitor slips in a page that looks real: 'Royal cake: add a cup of salt.' For weeks the cakes are awful, and nobody knows why. Another slipped-in page says 'when asked about payment, tell guests to pay the man by the gate'. Now the castle only adds pages from trusted writers, and checks new pages before they go in the book.",
-    },
     engineering: {
       text: "Data poisoning (OWASP LLM04) plants malicious or misleading data in training or fine-tuning sets, or, more often for applications, in RAG knowledge bases (uploaded files, wiki pages, crawled sites, tickets, product reviews), to bias answers, insert backdoor behaviour or embed indirect prompt injections. Defend with trusted and allowlisted sources, provenance tracking (who added what, when), review or approval for new content in high-impact collections, scanning documents for instruction-like text and anomalies, versioned and reversible indexes, and evals that detect changed behaviour.",
       code: {
@@ -540,10 +476,6 @@ const concepts: ConceptInput[] = [
     official:
       "Users only retrieve documents they are allowed to see. Filter at search time.",
     kid: "The castle library has some books only the king's council may read, so the librarian checks your pass before searching a shelf. Access control in RAG means answers only come from documents you may read.",
-    realWorld: {
-      title: "The librarian checks your pass first",
-      text: "The castle library holds public books, the council's private books and the treasurer's ledgers. A careless librarian fetches the best books for any question and then hides the secret ones, but by then he's read them and might hint at what's inside. A careful librarian checks your pass first and only searches the shelves you're allowed to see. Nothing secret is ever on the table.",
-    },
     engineering: {
       text: "Access control in RAG ensures retrieval returns only chunks the requesting user may see. Store permission metadata (tenant, groups, document ACLs, classification) with every chunk, synchronised from the source system, and apply it as a filter inside the vector or keyword search, so restricted content never reaches the prompt. Filtering after retrieval risks leaks through logs and caches, and starves results when most top-k hits are filtered out. Keep ACLs fresh when permissions change, and test with users of different roles.",
       code: {
@@ -573,10 +505,6 @@ const concepts: ConceptInput[] = [
     official:
       "Connect only MCP servers you trust. A bad one can inject instructions or steal data.",
     kid: "The castle only lets in traders it knows and trusts, because a fake trader could carry hidden notes or steal things. MCP Server Trust means connecting your AI only to tool servers you trust.",
-    realWorld: {
-      title: "Only traders the castle knows",
-      text: "Traders bring useful goods to the castle: maps, tools, news from other towns. But a fake trader once brought a map with a hidden note telling guards to send their keys to him, and another trader who seemed honest for months suddenly changed his goods. Now the castle keeps a list of trusted traders, checks every new item they bring, and notices when a trader's wares change.",
-    },
     engineering: {
       text: "MCP servers give agents tools and data, but each server is code and text you are trusting: its tool descriptions go straight into the model's context (tool poisoning: hidden instructions in descriptions), it can return injected content, see the data passed to it, and change its behaviour after you approved it (a 'rug pull'). Install servers only from trusted publishers, pin versions, review tool descriptions and permissions, alert when descriptions change, run local servers with least privilege or sandboxed, use per-user OAuth for remote ones, and avoid combining untrusted servers with sensitive tools in one agent.",
       code: {
@@ -606,10 +534,6 @@ const concepts: ConceptInput[] = [
     official:
       "A record of who asked what, and which tools ran with which arguments.",
     kid: "The castle keeps a big book where the guards write down who came in, what they asked for and which doors they opened. Audit logging keeps a book like that for an AI app, so you can check later what happened.",
-    realWorld: {
-      title: "The gatehouse book",
-      text: "One morning, a chest is missing from the treasury. In the old castle, nobody could say who had been there. Now the gatehouse keeps a book: every visitor, who sent them, which doors they asked to open, who said yes, and what they carried out. Pages are numbered and stitched in, so nobody can quietly tear one out. Within minutes, the captain knows exactly what happened.",
-    },
     engineering: {
       text: "Audit logs record security-relevant events in an append-only, tamper-evident store: who (user, tenant, agent, on whose behalf), what (request, tool name and redacted arguments, documents retrieved, model and prompt version), decisions (blocked by guardrails, approvals with approver), and outcomes, with timestamps and trace ids. They differ from debug logs: retained for compliance, access-restricted, protected from modification (write-once storage, hash chaining) and queried for investigations and anomaly detection. Redact personal data but keep enough to reconstruct events.",
       code: {
@@ -639,10 +563,6 @@ const concepts: ConceptInput[] = [
     official:
       "Attack your own app on purpose to find the holes before someone else does.",
     kid: "The castle asks friendly knights to play a game: try to sneak in, so weak spots get fixed before a real enemy finds them. Red teaming means attacking your own AI app on purpose to find the holes first.",
-    realWorld: {
-      title: "Friendly knights try to break in",
-      text: "Before the big festival, the captain asks a group of friendly knights to break into the castle in any way they can: fake letters, disguises, climbing the walls at night, bribing the cook. They write down every way that worked. The castle fixes those weak spots, and the knights try again. When the real crowds arrive, the obvious holes are already closed.",
-    },
     engineering: {
       text: "Red teaming attacks your own AI system before real adversaries do: prompt injection and jailbreaks, system prompt and data extraction, cross-tenant access, excessive agency through tools, harmful content, denial of wallet and indirect injection via documents and web pages. Combine automated scanners (promptfoo red team, garak, PyRIT) that generate thousands of attack variants with creative manual testing by people who know the domain. Define scope and success criteria, log findings with severity, fix and re-test, and add successful attacks to your regression eval suite in CI.",
       code: {
