@@ -3,6 +3,7 @@ import { AlertTriangle, BookOpenText, Check, Clock, Lightbulb, X } from "lucide-
 import type { DeepDive, DeepDiveBlock } from "@/content/deep-dives";
 import type { Messages } from "@/i18n";
 import { deepDiveFigures } from "./figures";
+import { DeepDiveDisclosure } from "./DeepDiveDisclosure";
 import { Diagram } from "./diagrams";
 
 interface ConceptDeepDiveProps {
@@ -178,6 +179,11 @@ function Block({ block, html, color, t, uid }: { block: DeepDiveBlock; html?: st
 export function ConceptDeepDive({ deepDive, codeHtml, color, t, showLanguageNote }: ConceptDeepDiveProps) {
   return (
     <section className="mt-8 rounded-card border border-border bg-surface p-5 sm:p-8" aria-labelledby="deep-dive">
+      <DeepDiveDisclosure
+        color={color}
+        showLabel={t.show}
+        hideLabel={t.hide}
+        summary={
       <header>
         <p className="flex items-center gap-2 font-mono text-xs font-semibold tracking-widest uppercase" style={{ color }}>
           <BookOpenText className="h-4 w-4" aria-hidden="true" /> {t.title}
@@ -192,7 +198,8 @@ export function ConceptDeepDive({ deepDive, codeHtml, color, t, showLanguageNote
           <p className="mt-2 text-sm text-muted">{t.englishOnly}</p>
         )}
       </header>
-
+        }
+      >
       <div lang="en">
         <p className="mt-5 rounded-xl border border-border bg-surface-2 px-5 py-4 text-[17px] leading-8 text-text">
           <Inline text={deepDive.intro} />
@@ -244,6 +251,7 @@ export function ConceptDeepDive({ deepDive, codeHtml, color, t, showLanguageNote
           </ul>
         </section>
       </div>
+      </DeepDiveDisclosure>
     </section>
   );
 }

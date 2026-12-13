@@ -168,6 +168,8 @@ const de: Messages = {
       "Der Code und die Demos sind auf Englisch, so wie du sie in Bibliotheken und Doku findest.",
   },
   deepDive: {
+    show: "Ganze Erklärung zeigen",
+    hide: "Ausblenden",
     title: "Vertiefung",
     jump: "Vertiefung ↓",
     heading: "Die ausführliche Erklärung",

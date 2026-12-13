@@ -168,6 +168,8 @@ const en = {
     codeNote: "",
   },
   deepDive: {
+    show: "Show the full explanation",
+    hide: "Hide",
     title: "Deep dive",
     jump: "Deep Dive ↓",
     heading: "The full explanation",
