@@ -1,4 +1,4 @@
-import type { CustomQuiz } from "./types";
+import type { CustomQuiz } from "../types";
 
 /**
  * Context Windows (llm-04): 15 hand-written questions in 3 sets of 5.

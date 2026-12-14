@@ -79,7 +79,7 @@ describe("hand-written topic quizzes", () => {
   });
 
   it("replace the generated questions for Self-Attention", async () => {
-    const { default: selfAttention } = await import("@/content/quizzes/llm-03");
+    const { default: selfAttention } = await import("@/content/quizzes/llm/llm-03");
     const rows = buildQuizSeedRows(concepts).filter((r) => r.conceptId === "llm-03");
     expect(rows).toHaveLength(15);
     expect(rows[0].prompt).toBe(selfAttention[0][0].prompt);
@@ -87,7 +87,7 @@ describe("hand-written topic quizzes", () => {
   });
 
   it("replace the generated questions for Context Windows and bump seed version", async () => {
-    const { default: contextWindows } = await import("@/content/quizzes/llm-04");
+    const { default: contextWindows } = await import("@/content/quizzes/llm/llm-04");
     const { QUIZ_SEED_VERSION } = await import("@/lib/quiz-seed");
     const rows = buildQuizSeedRows(concepts).filter((r) => r.conceptId === "llm-04");
     expect(rows).toHaveLength(15);
