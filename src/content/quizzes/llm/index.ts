@@ -12,6 +12,7 @@ import llm10 from "./llm-10";
 import llm11 from "./llm-11";
 import llm12 from "./llm-12";
 import llm13 from "./llm-13";
+import llm14 from "./llm-14";
 
 /** Hand-written topic quizzes for the LLM area, keyed by concept id. */
 const quizzes: Record<string, CustomQuiz> = {
@@ -28,6 +29,7 @@ const quizzes: Record<string, CustomQuiz> = {
   "llm-11": llm11,
   "llm-12": llm12,
   "llm-13": llm13,
+  "llm-14": llm14,
 };
 
 export default quizzes;

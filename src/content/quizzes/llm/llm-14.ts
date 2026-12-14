@@ -25,7 +25,7 @@ const quiz: CustomQuiz = [
         "An internal assistant is asked about a company policy introduced last month. It answers in detail, but the answer is invented. What is the most direct fix?",
       options: [
         "Retrieve the current policy and put it in the context so the answer is grounded",
-        "Raise the temperature so the model considers more possible policy wordings",
+        "Raise the temperature so that the model considers more possible policy wordings",
         "Ask the model to state its confidence and hide answers below 90 percent",
         "Fine-tune the model on last month's policy so it memorises every clause",
       ],
@@ -49,7 +49,7 @@ const quiz: CustomQuiz = [
     {
       prompt: "A product team wants to show only answers in which the model writes 'I am certain'. Why is this a weak safeguard?",
       options: [
-        "Models are not allowed to express certainty, so the phrase never appears",
+        "Models are not allowed to express certainty, so the phrase will never appear",
         "Certainty phrases add tokens, so they increase the hallucination rate",
         "The phrase only works when it appears in the system prompt as well",
         "Confident wording says nothing reliable about whether the answer is correct",
@@ -111,7 +111,7 @@ const quiz: CustomQuiz = [
       options: [
         "Run it at a high temperature so it catches more unsupported claims",
         "Calibrate it against human-labelled answers and check that verdicts agree",
-        "Use the same prompt as the answering model so both share the same view",
+        "Use the same prompt as the answering model so that both share the same view",
         "Nothing, since a judge with sources in its prompt cannot hallucinate",
       ],
       correctAnswer: 1,
@@ -182,11 +182,11 @@ const quiz: CustomQuiz = [
       prompt: "A coding assistant sometimes calls library methods that do not exist. What catches these hallucinations most systematically?",
       options: [
         "Asking the model to double-check each method name in a follow-up message",
-        "Running the generated code through type checkers and tests before use",
         "Raising the temperature so the model explores more real method names",
+        "Running the generated code through type checkers and tests before use",
         "Adding 'only use real methods' in capitals to the system prompt",
       ],
-      correctAnswer: 1,
+      correctAnswer: 2,
       explanation: "Type checkers and tests detect invented functions immediately; design so wrong answers are detectable, not just less likely.",
     },
   ],
