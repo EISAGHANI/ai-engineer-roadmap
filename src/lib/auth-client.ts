@@ -69,7 +69,7 @@ export const useAuth = create<AuthState>()((set) => ({
       }
       set({ user: data.user, loading: false });
       if (data.progress) {
-        useProgress.setState({
+        useProgress.getState().adoptServerCopy({
           used: data.progress.used ?? {},
           prereqs: data.progress.prereqs ?? {},
         });
@@ -106,7 +106,7 @@ export const useAuth = create<AuthState>()((set) => ({
       }
       set({ user: data.user, loading: false });
       if (data.progress) {
-        useProgress.setState({
+        useProgress.getState().adoptServerCopy({
           used: data.progress.used ?? {},
           prereqs: data.progress.prereqs ?? {},
         });
@@ -125,7 +125,7 @@ export const useAuth = create<AuthState>()((set) => ({
       // Ignore network errors on logout
     }
     set({ user: null, loading: false });
-    useProgress.setState({ used: {}, prereqs: {} });
+    useProgress.getState().clearLocal();
     useBuildSteps.getState().clearLocal();
     useLearning.getState().clearLocal();
   },

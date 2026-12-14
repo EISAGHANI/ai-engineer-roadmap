@@ -148,3 +148,46 @@ describe("password minimum", () => {
     expect(auth.authenticateUser).toHaveBeenCalledWith({ email: "ada@example.com", password: "abc123" });
   });
 });
+
+describe("/api/progress op format", () => {
+  const T = "2026-12-01T10:00:00.000Z";
+  const patch = (op: unknown) => progress.PATCH(req("/api/progress", "PATCH", { op }));
+  beforeEach(() => auth.getSessionUser.mockResolvedValue(user));
+
+  it("applies concept and prerequisite ops for the session user", async () => {
+    expect((await patch({ id: "1", kind: "set", key: "concept:llm-01", value: T })).status).toBe(200);
+    expect(db.setConceptUsedInDb).toHaveBeenCalledWith("usr_abc", "llm-01", true, T);
+    await patch({ id: "2", kind: "delete", key: "concept:llm-01" });
+    expect(db.setConceptUsedInDb).toHaveBeenLastCalledWith("usr_abc", "llm-01", false, undefined);
+    await patch({ id: "3", kind: "set", key: "prereq:llm-call", value: true });
+    expect(db.setPrereqInDb).toHaveBeenCalledWith("usr_abc", "llm-call", true);
+    await patch({ id: "4", kind: "clear" });
+    expect(db.clearProgressInDb).toHaveBeenCalledWith("usr_abc");
+  });
+
+  it("rejects unknown keys and values of the wrong kind with 400", async () => {
+    for (const op of [
+      { id: "1", kind: "set", key: "quiz:llm-01", value: T },
+      { id: "2", kind: "set", key: "concept:llm-01", value: true },
+      { id: "3", kind: "set", key: "prereq:python", value: T },
+      { id: "4", kind: "set", key: "concept:llm-01", value: "yesterday" },
+    ]) {
+      expect((await patch(op)).status).toBe(400);
+    }
+    expect(db.setConceptUsedInDb).not.toHaveBeenCalled();
+    expect(db.setPrereqInDb).not.toHaveBeenCalled();
+  });
+
+  it("still accepts the older one-change format from tabs opened before the update", async () => {
+    const res = await progress.PATCH(req("/api/progress", "PATCH", { type: "concept", id: "llm-02", value: true, usedAt: T }));
+    expect(res.status).toBe(200);
+    expect(db.setConceptUsedInDb).toHaveBeenCalledWith("usr_abc", "llm-02", true, T);
+  });
+
+  it("tells a signed-out client it is not synced, so it keeps the change queued", async () => {
+    auth.getSessionUser.mockResolvedValue(null);
+    const res = await patch({ id: "1", kind: "set", key: "concept:llm-01", value: T });
+    expect(await res.json()).toMatchObject({ synced: false });
+    expect(db.setConceptUsedInDb).not.toHaveBeenCalled();
+  });
+});
