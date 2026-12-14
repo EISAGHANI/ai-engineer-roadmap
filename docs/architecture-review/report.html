@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Engineer Roadmap: Architecture, Code Design and Project Review</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Inter", sans-serif; font-size: 9.6pt; line-height: 1.45; color: #1e293b; margin: 0; }
+  h1, h2, h3, h4 { font-family: "Inter Display", "Inter", sans-serif; color: #0f172a; line-height: 1.2; }
+  h1 { font-size: 22pt; margin: 0 0 6pt; }
+  h2 { font-size: 16pt; margin: 0 0 8pt; padding-bottom: 4pt; border-bottom: 2px solid #4f46e5; break-after: avoid; }
+  h3 { font-size: 12pt; margin: 14pt 0 5pt; break-after: avoid; color: #312e81; }
+  h4 { font-size: 10.5pt; margin: 10pt 0 3pt; break-after: avoid; }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+  li { margin-bottom: 2.5pt; }
+  code, .mono { font-family: "JetBrains Mono", monospace; font-size: 8.6pt; background: #f1f5f9; padding: 0.5pt 3pt; border-radius: 3px; color: #0f172a; }
+  pre { font-family: "JetBrains Mono", monospace; font-size: 8.2pt; background: #0f172a; color: #e2e8f0; padding: 8pt 10pt; border-radius: 6px; line-height: 1.45; white-space: pre-wrap; break-inside: avoid; margin: 4pt 0 9pt; }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  section { break-before: page; }
+  section.nobreak { break-before: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; font-size: 8.6pt; break-inside: auto; }
+  th { background: #eef2ff; color: #312e81; text-align: left; font-weight: 600; }
+  th, td { border: 1px solid #cbd5e1; padding: 3pt 5pt; vertical-align: top; }
+  tr { break-inside: avoid; }
+  figure { margin: 4pt 0 8pt; break-inside: avoid; text-align: center; }
+  figure svg { width: 100%; height: auto; }
+  figcaption { font-size: 8.6pt; color: #64748b; margin-top: 3pt; font-style: italic; }
+  .lead { font-size: 11pt; color: #334155; }
+  .callout { border-left: 4px solid #4f46e5; background: #eef2ff; padding: 7pt 10pt; border-radius: 0 6px 6px 0; margin: 6pt 0 10pt; break-inside: avoid; }
+  .callout.warn { border-color: #d97706; background: #fffbeb; }
+  .callout.bad { border-color: #dc2626; background: #fef2f2; }
+  .callout.good { border-color: #059669; background: #ecfdf5; }
+  .callout p:last-child { margin-bottom: 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8pt; }
+  .stat { border: 1px solid #c7d2fe; border-radius: 8px; padding: 7pt 8pt; background: #fafaff; break-inside: avoid; }
+  .stat b { display: block; font-size: 17pt; color: #4338ca; font-family: "Inter Display"; line-height: 1.1; }
+  .stat span { font-size: 8.4pt; color: #475569; }
+  .sev { display: inline-block; font-size: 7.6pt; font-weight: 700; padding: 1pt 5pt; border-radius: 3px; color: #fff; letter-spacing: 0.3px; white-space: nowrap; }
+  .sev.high { background: #dc2626; } .sev.med { background: #d97706; } .sev.low { background: #2563eb; } .sev.ok { background: #059669; }
+  .score { display: inline-block; width: 100%; height: 8pt; background: #e2e8f0; border-radius: 4px; overflow: hidden; vertical-align: middle; }
+  .score i { display: block; height: 100%; background: linear-gradient(90deg, #6366f1, #4f46e5); }
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover .band { background: linear-gradient(135deg, #312e81, #4f46e5 60%, #0ea5e9); color: #fff; border-radius: 14px; padding: 30pt 26pt; }
+  .cover .band h1 { color: #fff; font-size: 30pt; margin-bottom: 10pt; }
+  .cover .band p { color: #e0e7ff; font-size: 12pt; margin: 0; }
+  .cover .meta { font-size: 9.5pt; color: #475569; }
+  .toc { columns: 2; column-gap: 20pt; font-size: 10pt; }
+  .toc div { break-inside: avoid; padding: 2.5pt 0; border-bottom: 1px dotted #cbd5e1; }
+  .toc b { color: #4338ca; display: inline-block; width: 22pt; }
+  .small { font-size: 8.6pt; color: #475569; }
+  .tag { display: inline-block; font-size: 7.8pt; background: #e0e7ff; color: #3730a3; border-radius: 3px; padding: 0 4pt; margin-right: 2pt; }
+  .k { color: #4338ca; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<div class="cover">
+  <div>
+    <div class="band">
+      <p style="font-size:10pt; letter-spacing:2px; text-transform:uppercase; margin-bottom:14pt; color:#c7d2fe">Technical review &amp; architecture guide</p>
+      <h1>AI Engineer Roadmap</h1>
+      <p>Interactive learning site: full evaluation of features, code quality and system design, plus a detailed explanation of the code design, architecture and system design, with diagrams.</p>
+    </div>
+    <div style="margin-top:22pt" class="grid3">
+      <div class="stat"><b>160</b><span>concepts across 8 areas, each with kid / engineer layers, a deep dive and a demo</span></div>
+      <div class="stat"><b>159 + 1</b><span>interactive demos (lazy-loaded) plus 1 static illustration</span></div>
+      <div class="stat"><b>~92k</b><span>lines of TypeScript; 55k of them are typed content</span></div>
+      <div class="stat"><b>181 / 181</b><span>unit tests passing (25 files, Vitest)</span></div>
+      <div class="stat"><b>338</b><span>pages prerendered (2 locales: English and German)</span></div>
+      <div class="stat"><b>11</b><span>REST API routes on Next.js route handlers + Neon Postgres</span></div>
+    </div>
+  </div>
+  <div class="meta">
+    <p><b>Repository:</b> EISAGHANI/ai-engineer-roadmap &nbsp;·&nbsp; <b>Commit reviewed:</b> a624084 (<i>chore: remove the "In the real world" layer</i>)</p>
+    <p><b>Reviewed on:</b> 14 December 2026 &nbsp;·&nbsp; <b>Stack:</b> Next.js 15 (App Router) · React 19 · TypeScript (strict) · Tailwind v4 · Zustand · Zod · Neon Postgres · Vercel · GitHub Actions</p>
+    <p><b>How it was checked:</b> every module was read; <code>vitest</code>, <code>eslint</code>, <code>tsc --noEmit</code>, the kid-text check and a full <code>next build</code> were run. All passed.</p>
+  </div>
+</div>
+
+<!-- ============================== TOC ============================== -->
+<section>
+  <h2>Contents</h2>
+  <div class="toc">
+    <div><b>1</b> Executive summary and scorecard</div>
+    <div><b>2</b> What the product does</div>
+    <div><b>3</b> System context (the big picture)</div>
+    <div><b>4</b> Deployment and runtime architecture</div>
+    <div><b>5</b> Code organisation and layers</div>
+    <div><b>6</b> Routing, i18n and rendering strategy</div>
+    <div><b>7</b> Content pipeline (content as code)</div>
+    <div><b>8</b> Client state and offline-first sync</div>
+    <div><b>9</b> Authentication and sessions</div>
+    <div><b>10</b> Data model (Postgres)</div>
+    <div><b>11</b> API reference</div>
+    <div><b>12</b> Interactive demo system</div>
+    <div><b>13</b> Learning engine: quizzes, review, placement</div>
+    <div><b>14</b> Quality pipeline: tests and CI/CD</div>
+    <div><b>15</b> Evaluation: what is up to the mark</div>
+    <div><b>16</b> Issues found, ranked by severity</div>
+    <div><b>17</b> Best features that are missing</div>
+    <div><b>18</b> Target architecture and roadmap</div>
+    <div><b>A</b> Appendix: file map and glossary</div>
+  </div>
+
+  <h3 style="margin-top:22pt">How to read this document</h3>
+  <p>Sections 2–14 explain how the application is built, from the widest view (who talks to what) down to individual modules. Each has a diagram. Sections 15–18 are the evaluation: what is good, what is wrong (with file and line references) and what to build next. If you only have ten minutes, read Section 1, then Sections 16 and 17.</p>
+  <p>Diagram conventions used throughout:</p>
+  <svg viewBox="0 0 680 60" style="width:100%">
+    <defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+    <rect x="4" y="12" width="110" height="34" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="59" y="33" font-size="11" text-anchor="middle" font-family="Inter">Code we own</text>
+    <rect x="134" y="12" width="110" height="34" rx="7" fill="#ecfdf5" stroke="#059669"/><text x="189" y="33" font-size="11" text-anchor="middle" font-family="Inter">Data store</text>
+    <rect x="264" y="12" width="110" height="34" rx="7" fill="#f8fafc" stroke="#64748b" stroke-dasharray="4 3"/><text x="319" y="33" font-size="11" text-anchor="middle" font-family="Inter">External service</text>
+    <rect x="394" y="12" width="110" height="34" rx="7" fill="#fff7ed" stroke="#ea580c"/><text x="449" y="33" font-size="11" text-anchor="middle" font-family="Inter">Proposed / new</text>
+    <line x1="524" y1="29" x2="600" y2="29" stroke="#334155" stroke-width="1.5" marker-end="url(#a0)"/><text x="562" y="22" font-size="10" text-anchor="middle" font-family="Inter">call / data</text>
+    <line x1="610" y1="29" x2="676" y2="29" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a0)"/><text x="643" y="22" font-size="10" text-anchor="middle" font-family="Inter">async</text>
+  </svg>
+</section>
+
+<!-- ============================== 1 SUMMARY ============================== -->
+<section>
+  <h2>1. Executive summary and scorecard</h2>
+  <p class="lead">This is a well-built, content-heavy learning product. The engineering is above average for a project of its size: strict TypeScript, schema-validated content, an offline-first sync design with a tested operation queue, per-area code splitting for 159 demos, a bilingual routing layer and a CI pipeline that also checks the <em>writing</em>. Build, type check, lint and all 181 tests pass.</p>
+  <p>The weak spots are concentrated in the thin server layer. One API route lets anyone read, overwrite or delete progress for any profile id. There is no rate limiting on sign-in. The schema is declared twice. One of the three client stores still uses an older fire-and-forget sync that can lose data. Most of the generated topic quizzes are trivia about the roadmap itself, not about the concept. None of these is hard to fix (see Sections 16 and 18).</p>
+
+  <h3>Scorecard</h3>
+  <table>
+    <tr><th style="width:26%">Dimension</th><th style="width:12%">Score</th><th style="width:16%"></th><th>Why</th></tr>
+    <tr><td>Feature breadth</td><td>9 / 10</td><td><span class="score"><i style="width:90%"></i></span></td><td>160 concepts × (2 explanations + deep dive + demo + reading + quiz), build-a-project guides, review, placement, interview, papers, portfolio, public profiles, 2 languages.</td></tr>
+    <tr><td>Code design &amp; modularity</td><td>8.5 / 10</td><td><span class="score"><i style="width:85%"></i></span></td><td>Clear layers, small pure helpers in <code>lib/</code> with tests, registries for demos. Minus: two sync styles, schema duplicated, some 400–600-line components.</td></tr>
+    <tr><td>Front-end architecture</td><td>8 / 10</td><td><span class="score"><i style="width:80%"></i></span></td><td>SSG for all content, 2-level lazy demo loading, hydration-safe stores. Minus: first-load JS 195–218 kB (budget in PLAN.md is 180 kB), the search index is inlined into every page.</td></tr>
+    <tr><td>Back-end &amp; data design</td><td>6.5 / 10</td><td><span class="score"><i style="width:65%"></i></span></td><td>Parameterised SQL, upserts, FKs with cascade, advisory-locked seeding. Minus: DDL run at request time, a non-atomic replace, static quiz data kept in the DB, no migrations tool.</td></tr>
+    <tr><td>Security</td><td>5.5 / 10</td><td><span class="score"><i style="width:55%"></i></span></td><td>Good: scrypt hashes, hashed session tokens, httpOnly cookies, Zod on every input. Bad: unauthenticated <code>?profile=</code> access, no rate limits, 6-char passwords, no security headers, raw error messages returned.</td></tr>
+    <tr><td>Testing &amp; CI</td><td>7.5 / 10</td><td><span class="score"><i style="width:75%"></i></span></td><td>181 fast unit tests incl. content invariants and Python-parse checks. Missing: API/DB tests, E2E (Playwright), Lighthouse/bundle budgets (all listed as TODO in PLAN.md).</td></tr>
+    <tr><td>Operability</td><td>5 / 10</td><td><span class="score"><i style="width:50%"></i></span></td><td>Health route and weekly link check exist. No error tracking, logging, analytics or uptime alerts.</td></tr>
+    <tr><td><b>Overall</b></td><td><b>7.4 / 10</b></td><td><span class="score"><i style="width:74%"></i></span></td><td><b>Ship-quality front end and content; the server side needs one focused hardening pass.</b></td></tr>
+  </table>
+
+  <h3>Top 5 actions</h3>
+  <ol>
+    <li><span class="sev high">HIGH</span> Remove the <code>?profile=</code> fallback in <code>src/app/api/progress/route.ts:33-43</code>. It lets anyone without a session read, replace or delete progress for any id.</li>
+    <li><span class="sev high">HIGH</span> Add rate limiting to <code>/api/auth/login</code> and <code>/register</code>, raise the minimum password length to 10 or more, and add security headers (CSP, HSTS, frame-ancestors).</li>
+    <li><span class="sev med">MED</span> Move <code>useProgress</code> onto the same pending-op queue the learning and build-step stores already use, so offline ticks are never lost.</li>
+    <li><span class="sev med">MED</span> Use a single source for the schema (a migrations tool) and stop running DDL in request paths. Serve quizzes from static content, not from Postgres.</li>
+    <li><span class="sev med">MED</span> Replace the template-generated quiz questions with concept-level questions (scenario, code-reading, "what breaks if…"), starting with the base concepts.</li>
+  </ol>
+  <div class="callout good"><p><b>Biggest opportunity:</b> the site teaches RAG, agents and evals but has no AI in it. An <i>"Ask the tutor"</i> panel that uses RAG over the site's own 160 concepts and deep dives, with citations and evals, would be the most valuable missing feature. It would also showcase everything the roadmap teaches (design in Section 17).</p></div>
+</section>
+
+<!-- ============================== 2 PRODUCT ============================== -->
+<section>
+  <h2>2. What the product does</h2>
+  <p>The site turns a printed "AI Engineer Roadmap" (8 areas × 20 concepts) into an interactive course. Concepts 01–10 in each area are <b>base</b> concepts; 11–20 are <b>production</b> concepts. A learner ticks a concept only after using it in code.</p>
+
+  <figure>
+  <svg viewBox="0 0 680 300" font-family="Inter" style="width:88%">
+    <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+    <!-- learner journey -->
+    <g font-size="11">
+      <rect x="10" y="20" width="110" height="52" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="65" y="42" text-anchor="middle" font-weight="600">/start</text><text x="65" y="58" text-anchor="middle" font-size="9.5">16-question placement</text>
+      <rect x="145" y="20" width="110" height="52" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="200" y="42" text-anchor="middle" font-weight="600">/ (home)</text><text x="200" y="58" text-anchor="middle" font-size="9.5">160-dot grid, phases</text>
+      <rect x="280" y="20" width="110" height="52" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="335" y="42" text-anchor="middle" font-weight="600">/[area]</text><text x="335" y="58" text-anchor="middle" font-size="9.5">20 concept cards</text>
+      <rect x="415" y="20" width="120" height="52" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/><text x="475" y="42" text-anchor="middle" font-weight="600">/[area]/[slug]</text><text x="475" y="58" text-anchor="middle" font-size="9.5">the concept page</text>
+      <rect x="560" y="20" width="110" height="52" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="615" y="42" text-anchor="middle" font-weight="600">/review</text><text x="615" y="58" text-anchor="middle" font-size="9.5">spaced repetition</text>
+      <line x1="120" y1="46" x2="143" y2="46" stroke="#334155" marker-end="url(#a2)"/>
+      <line x1="255" y1="46" x2="278" y2="46" stroke="#334155" marker-end="url(#a2)"/>
+      <line x1="390" y1="46" x2="413" y2="46" stroke="#334155" marker-end="url(#a2)"/>
+      <line x1="535" y1="46" x2="558" y2="46" stroke="#334155" marker-end="url(#a2)"/>
+    </g>
+    <!-- concept page anatomy -->
+    <rect x="150" y="100" width="380" height="190" rx="10" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/>
+    <text x="340" y="120" text-anchor="middle" font-size="11.5" font-weight="700" fill="#312e81">Anatomy of one concept page</text>
+    <g font-size="10">
+      <rect x="165" y="130" width="170" height="24" rx="5" fill="#e0e7ff"/><text x="250" y="146" text-anchor="middle">Official one-liner (verbatim)</text>
+      <rect x="345" y="130" width="170" height="24" rx="5" fill="#e0e7ff"/><text x="430" y="146" text-anchor="middle">Tabs: Explain like I'm 8 / Engineers</text>
+      <rect x="165" y="160" width="170" height="24" rx="5" fill="#e0e7ff"/><text x="250" y="176" text-anchor="middle">Interactive demo (lazy)</text>
+      <rect x="345" y="160" width="170" height="24" rx="5" fill="#e0e7ff"/><text x="430" y="176" text-anchor="middle">Code sample (Shiki) + pitfalls</text>
+      <rect x="165" y="190" width="170" height="24" rx="5" fill="#e0e7ff"/><text x="250" y="206" text-anchor="middle">Topic quiz (5 Q × 3 sets)</text>
+      <rect x="345" y="190" width="170" height="24" rx="5" fill="#e0e7ff"/><text x="430" y="206" text-anchor="middle">Further reading (2–4 links)</text>
+      <rect x="165" y="220" width="170" height="24" rx="5" fill="#fef3c7"/><text x="250" y="236" text-anchor="middle">Build a Project stage (11–20)</text>
+      <rect x="345" y="220" width="170" height="24" rx="5" fill="#e0e7ff"/><text x="430" y="236" text-anchor="middle">Deep dive (collapsible)</text>
+      <rect x="165" y="250" width="170" height="24" rx="5" fill="#e0e7ff"/><text x="250" y="266" text-anchor="middle">Interview questions</text>
+      <rect x="345" y="250" width="170" height="24" rx="5" fill="#dcfce7"/><text x="430" y="266" text-anchor="middle">"I used this in code" checkbox</text>
+    </g>
+    <line x1="475" y1="72" x2="420" y2="98" stroke="#4f46e5" stroke-dasharray="4 3"/>
+    <!-- side pages -->
+    <g font-size="9.5">
+      <rect x="10" y="110" width="125" height="170" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+      <text x="72" y="128" text-anchor="middle" font-weight="700" font-size="10.5">Other pages</text>
+      <text x="20" y="148">/progress  rings, activity</text><text x="20" y="164">/projects  + [id]</text><text x="20" y="180">/portfolio  project ideas</text><text x="20" y="196">/interview</text><text x="20" y="212">/papers</text><text x="20" y="228">/from-software-eng.</text><text x="20" y="244">/u/[handle]  public</text><text x="20" y="260">/about, 404</text>
+      <rect x="545" y="110" width="125" height="170" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+      <text x="607" y="128" text-anchor="middle" font-weight="700" font-size="10.5">Cross-cutting</text>
+      <text x="555" y="148">⌘K fuzzy search</text><text x="555" y="164">EN / DE switch</text><text x="555" y="180">Dark / light theme</text><text x="555" y="196">Simple mode</text><text x="555" y="212">Reduce motion</text><text x="555" y="228">Optional account</text><text x="555" y="244">Export / import JSON</text><text x="555" y="260">Weekly goal, streak</text>
+    </g>
+  </svg>
+  <figcaption>Figure 2.1: The learner journey (top) and what each of the 160 concept pages contains (centre).</figcaption>
+  </figure>
+
+  <h3>Feature inventory</h3>
+  <table>
+    <tr><th>Feature</th><th>Where it lives</th><th>Notes</th></tr>
+    <tr><td>Two-layer explanations + official line</td><td><code>content/concepts/*.ts</code>, <code>ConceptBody.tsx</code></td><td>Kid lines limited to 220 chars and linted for jargon by <code>scripts/check-kid-text.mjs</code>.</td></tr>
+    <tr><td>Deep dives (all 160)</td><td><code>content/deep-dives/</code>, <code>ConceptDeepDive.tsx</code></td><td>Typed blocks: text, code, diagrams, figures.</td></tr>
+    <tr><td>159 interactive demos</td><td><code>components/demos/&lt;area&gt;/</code></td><td>One per concept (Transformer uses a static illustration).</td></tr>
+    <tr><td>Build a Project (8 Python projects)</td><td><code>content/build-project/</code></td><td>Setup on concept 11, one stage per concept 11–20, finale on 20. Tests check every Python block parses.</td></tr>
+    <tr><td>Topic quizzes (2,400 questions)</td><td><code>lib/quiz-seed.ts</code> → Postgres</td><td>Generated from content; 2 concepts have hand-written sets.</td></tr>
+    <tr><td>Spaced review</td><td><code>lib/review.ts</code>, <code>/review</code></td><td>3-box Leitner (1 / 7 / 30 days).</td></tr>
+    <tr><td>Placement check</td><td><code>components/start/StartCheck.tsx</code>, <code>lib/placement.ts</code></td><td>16 questions suggest where to start.</td></tr>
+    <tr><td>Progress, streak, activity graph, weekly goal</td><td><code>lib/progress.ts</code>, <code>activity-graph.ts</code>, <code>weekly-goal.ts</code></td><td>localStorage first, synced when signed in.</td></tr>
+    <tr><td>Accounts and public profiles</td><td><code>lib/auth.ts</code>, <code>/api/auth/*</code>, <code>/u/[handle]</code></td><td>Email + password; opt-in public page showing projects and per-area counts.</td></tr>
+    <tr><td>Learner project tracking</td><td><code>/api/build-projects</code>, <code>ProjectRepoCard.tsx</code></td><td>Repo URL, demo URL, status; last push from the GitHub API.</td></tr>
+    <tr><td>Bilingual site</td><td><code>middleware.ts</code>, <code>i18n/</code>, <code>content/i18n/de</code></td><td>English unprefixed, German at <code>/de</code>; hreflang and sitemap.</td></tr>
+  </table>
+</section>
+
+<!-- ============================== 3 CONTEXT ============================== -->
+<section>
+  <h2>3. System context (the big picture)</h2>
+  <p>At the highest level the system is a <b>static-first web app</b> with a <b>small JSON API</b>. Nearly everything a learner reads is pre-rendered HTML. The database only holds per-user state (progress, quiz results, projects, sessions) and, today, the quiz bank.</p>
+  <figure>
+  <svg viewBox="0 0 680 360" font-family="Inter">
+    <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+    <!-- learner -->
+    <circle cx="80" cy="60" r="16" fill="#fff" stroke="#334155" stroke-width="1.5"/><path d="M50 110 Q80 70 110 110" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+    <text x="80" y="130" text-anchor="middle" font-size="11" font-weight="600">Learner</text>
+    <text x="80" y="144" text-anchor="middle" font-size="9.5" fill="#475569">anonymous or signed in</text>
+    <!-- browser -->
+    <rect x="20" y="170" width="200" height="150" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+    <text x="120" y="190" text-anchor="middle" font-size="11.5" font-weight="700">Browser (React 19 client)</text>
+    <g font-size="9.8"><text x="34" y="212">• Pre-rendered HTML + hydration</text><text x="34" y="228">• Zustand stores → localStorage</text><text x="34" y="244">• Pending-op queue (offline-first)</text><text x="34" y="260">• Lazy demo chunks per area</text><text x="34" y="276">• Fuse.js ⌘K search</text><text x="34" y="292">• Settings: theme, motion, simple</text></g>
+    <line x1="80" y1="148" x2="80" y2="168" stroke="#334155" marker-end="url(#a3)"/>
+    <!-- vercel -->
+    <rect x="270" y="40" width="200" height="280" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+    <text x="370" y="60" text-anchor="middle" font-size="11.5" font-weight="700">Next.js 15 on Vercel</text>
+    <rect x="285" y="72" width="170" height="40" rx="6" fill="#fff" stroke="#818cf8"/><text x="370" y="89" text-anchor="middle" font-size="10" font-weight="600">Edge middleware</text><text x="370" y="103" text-anchor="middle" font-size="9">locale rewrite / redirect</text>
+    <rect x="285" y="120" width="170" height="52" rx="6" fill="#fff" stroke="#818cf8"/><text x="370" y="137" text-anchor="middle" font-size="10" font-weight="600">Static pages (SSG / ISR)</text><text x="370" y="151" text-anchor="middle" font-size="9">338 HTML pages from CDN</text><text x="370" y="164" text-anchor="middle" font-size="9">ISR 1 h where GitHub data shown</text>
+    <rect x="285" y="180" width="170" height="40" rx="6" fill="#fff" stroke="#818cf8"/><text x="370" y="197" text-anchor="middle" font-size="10" font-weight="600">Dynamic page</text><text x="370" y="211" text-anchor="middle" font-size="9">/u/[handle] (public profile)</text>
+    <rect x="285" y="228" width="170" height="80" rx="6" fill="#fff" stroke="#818cf8"/><text x="370" y="245" text-anchor="middle" font-size="10" font-weight="600">Route handlers /api/*</text><text x="370" y="260" text-anchor="middle" font-size="9">auth · progress · learning</text><text x="370" y="273" text-anchor="middle" font-size="9">build-steps · build-projects</text><text x="370" y="286" text-anchor="middle" font-size="9">profile · review/questions · health</text><text x="370" y="299" text-anchor="middle" font-size="9">(Node serverless functions)</text>
+    <line x1="220" y1="210" x2="283" y2="150" stroke="#334155" marker-end="url(#a3)"/><text x="232" y="168" font-size="9" fill="#475569">GET pages</text>
+    <line x1="220" y1="270" x2="283" y2="268" stroke="#334155" marker-end="url(#a3)"/><text x="226" y="262" font-size="9" fill="#475569">fetch JSON</text>
+    <!-- neon -->
+    <rect x="520" y="200" width="150" height="110" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+    <text x="595" y="220" text-anchor="middle" font-size="11.5" font-weight="700">Neon Postgres</text>
+    <g font-size="9.4"><text x="532" y="240">users, sessions</text><text x="532" y="255">concept/prereq progress</text><text x="532" y="270">quiz_results, activity_days</text><text x="532" y="285">projects, build steps</text><text x="532" y="300">quiz_sets / quiz_questions</text></g>
+    <line x1="455" y1="268" x2="518" y2="260" stroke="#334155" marker-end="url(#a3)"/><text x="463" y="255" font-size="9" fill="#475569">SQL / HTTP</text>
+    <!-- github -->
+    <rect x="520" y="60" width="150" height="80" rx="10" fill="#f8fafc" stroke="#64748b" stroke-dasharray="5 3"/>
+    <text x="595" y="82" text-anchor="middle" font-size="11.5" font-weight="700">GitHub REST API</text>
+    <text x="595" y="100" text-anchor="middle" font-size="9.4">repo stats, README,</text><text x="595" y="114" text-anchor="middle" font-size="9.4">last push of learner repos</text><text x="595" y="128" text-anchor="middle" font-size="9" fill="#475569">fetch cache: revalidate 3600 s</text>
+    <line x1="455" y1="146" x2="518" y2="110" stroke="#334155" marker-end="url(#a3)"/>
+    <line x1="455" y1="250" x2="530" y2="142" stroke="#334155" stroke-dasharray="4 3" marker-end="url(#a3)"/>
+    <!-- CI -->
+    <rect x="520" y="10" width="150" height="40" rx="8" fill="#f8fafc" stroke="#64748b" stroke-dasharray="5 3"/><text x="595" y="28" text-anchor="middle" font-size="10" font-weight="600">GitHub Actions</text><text x="595" y="42" text-anchor="middle" font-size="9">CI + weekly link check</text>
+    <line x1="520" y1="30" x2="472" y2="50" stroke="#334155" stroke-dasharray="4 3" marker-end="url(#a3)"/>
+    <text x="340" y="345" text-anchor="middle" font-size="9.5" fill="#475569">The browser is the source of truth while signed out; Postgres becomes the source of truth once signed in.</text>
+  </svg>
+  <figcaption>Figure 3.1: System context. Static HTML comes from Vercel's CDN; a small set of serverless API routes talk to Neon Postgres.</figcaption>
+  </figure>
+
+  <h3>Key architectural decisions (and why they are sound)</h3>
+  <table>
+    <tr><th style="width:30%">Decision</th><th>Effect</th></tr>
+    <tr><td><b>Content as typed code</b>, not a CMS or database</td><td>Content is type-checked, validated by Zod at build, tested, reviewed in pull requests and versioned with the code. No runtime content queries means fast, cacheable pages.</td></tr>
+    <tr><td><b>Static-first rendering</b> (SSG + ISR)</td><td>338 pages are built once. A traffic spike costs CDN bandwidth, not database load.</td></tr>
+    <tr><td><b>Browser-first state, optional account</b></td><td>Anyone can learn without signing up. The account only adds sync across devices and a public profile.</td></tr>
+    <tr><td><b>Operation log for sync</b> (<code>pending-sync.ts</code>)</td><td>Changes are recorded as ordered set/delete/clear ops and replayed on top of the server copy. Server wins, unsent changes survive. This is a simple CRDT-like approach that avoids most merge bugs.</td></tr>
+    <tr><td><b>Serverless Postgres over HTTP</b> (Neon)</td><td>No connection pool to manage on Vercel. Each query is one HTTPS round trip.</td></tr>
+  </table>
+</section>
+
+<!-- ============================== 4 DEPLOYMENT ============================== -->
+<section>
+  <h2>4. Deployment and runtime architecture</h2>
+  <p>The app is deployed on Vercel from <code>main</code>. Neon provides Postgres with branch databases (<code>neon.ts</code> gives non-default branches a 7-day TTL). The diagram shows what happens at <b>build time</b> and what happens at <b>request time</b>.</p>
+  <figure>
+  <svg viewBox="0 0 680 330" font-family="Inter">
+    <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+    <text x="10" y="18" font-size="11" font-weight="700" fill="#312e81">BUILD TIME (on every push to main)</text>
+    <g font-size="10">
+      <rect x="10" y="30" width="100" height="48" rx="7" fill="#f8fafc" stroke="#64748b" stroke-dasharray="4 3"/><text x="60" y="51" text-anchor="middle" font-weight="600">git push</text><text x="60" y="65" text-anchor="middle" font-size="9">main branch</text>
+      <rect x="135" y="30" width="120" height="48" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="195" y="51" text-anchor="middle" font-weight="600">Content load</text><text x="195" y="65" text-anchor="middle" font-size="9">Zod parseAll() or fail</text>
+      <rect x="280" y="30" width="120" height="48" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="340" y="51" text-anchor="middle" font-weight="600">Prerender</text><text x="340" y="65" text-anchor="middle" font-size="9">338 pages, Shiki HTML</text>
+      <rect x="425" y="30" width="120" height="48" rx="7" fill="#ecfdf5" stroke="#059669"/><text x="485" y="51" text-anchor="middle" font-weight="600">Quiz seed</text><text x="485" y="65" text-anchor="middle" font-size="9">upsert 2,400 rows once</text>
+      <rect x="570" y="30" width="100" height="48" rx="7" fill="#f8fafc" stroke="#64748b" stroke-dasharray="4 3"/><text x="620" y="51" text-anchor="middle" font-weight="600">Vercel CDN</text><text x="620" y="65" text-anchor="middle" font-size="9">static assets</text>
+      <line x1="110" y1="54" x2="133" y2="54" stroke="#334155" marker-end="url(#a4)"/><line x1="255" y1="54" x2="278" y2="54" stroke="#334155" marker-end="url(#a4)"/>
+      <line x1="400" y1="54" x2="423" y2="54" stroke="#334155" marker-end="url(#a4)"/><path d="M400 70 Q 485 105 570 70" fill="none" stroke="#334155" marker-end="url(#a4)"/>
+      <text x="485" y="100" text-anchor="middle" font-size="8.8" fill="#475569">concept pages read quizzes from DB during prerender</text>
+    </g>
+    <line x1="10" y1="120" x2="670" y2="120" stroke="#cbd5e1" stroke-dasharray="6 4"/>
+    <text x="10" y="142" font-size="11" font-weight="700" fill="#312e81">REQUEST TIME</text>
+    <g font-size="10">
+      <rect x="10" y="160" width="110" height="150" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="65" y="180" text-anchor="middle" font-weight="600">Browser</text>
+      <text x="20" y="202" font-size="9">1. GET /rag/hnsw</text><text x="20" y="232" font-size="9">2. hydrate stores</text><text x="20" y="262" font-size="9">3. GET /api/auth/me</text><text x="20" y="292" font-size="9">4. sync stores</text>
+      <rect x="160" y="160" width="120" height="40" rx="7" fill="#f8fafc" stroke="#64748b" stroke-dasharray="4 3"/><text x="220" y="177" text-anchor="middle" font-weight="600">Vercel Edge</text><text x="220" y="191" text-anchor="middle" font-size="9">CDN + middleware</text>
+      <rect x="320" y="160" width="130" height="40" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="385" y="177" text-anchor="middle" font-weight="600">Static HTML</text><text x="385" y="191" text-anchor="middle" font-size="9">/en/rag/hnsw.html</text>
+      <rect x="160" y="240" width="120" height="60" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="220" y="258" text-anchor="middle" font-weight="600">Serverless fn</text><text x="220" y="272" text-anchor="middle" font-size="9">route handler</text><text x="220" y="285" text-anchor="middle" font-size="9">getSessionUser()</text>
+      <rect x="320" y="240" width="130" height="60" rx="7" fill="#ecfdf5" stroke="#059669"/><text x="385" y="258" text-anchor="middle" font-weight="600">Neon (HTTP)</text><text x="385" y="272" text-anchor="middle" font-size="9">1 query = 1 HTTPS</text><text x="385" y="285" text-anchor="middle" font-size="9">round trip</text>
+      <line x1="120" y1="198" x2="158" y2="185" stroke="#334155" marker-end="url(#a4)"/>
+      <line x1="280" y1="180" x2="318" y2="180" stroke="#334155" marker-end="url(#a4)"/><text x="299" y="172" text-anchor="middle" font-size="8.5">rewrite</text>
+      <line x1="120" y1="262" x2="158" y2="265" stroke="#334155" marker-end="url(#a4)"/>
+      <line x1="280" y1="270" x2="318" y2="270" stroke="#334155" marker-end="url(#a4)"/>
+      <rect x="480" y="160" width="190" height="140" rx="8" fill="#fffbeb" stroke="#d97706"/>
+      <text x="575" y="178" text-anchor="middle" font-weight="700" font-size="10">Cold start cost today</text>
+      <text x="490" y="198" font-size="9">• First DB call in a fresh function</text><text x="498" y="211" font-size="9">runs ~16 DDL statements</text><text x="498" y="224" font-size="9">(ensureProgressTables)</text>
+      <text x="490" y="244" font-size="9">• A signed-in page view makes 4</text><text x="498" y="257" font-size="9">sequential API calls, each doing</text><text x="498" y="270" font-size="9">its own session lookup</text>
+      <text x="490" y="290" font-size="9">→ fix in Section 18</text>
+    </g>
+  </svg>
+  <figcaption>Figure 4.1: Build-time vs request-time paths. Only API routes and /u/[handle] execute server code per request.</figcaption>
+  </figure>
+
+  <h3>Environment configuration</h3>
+  <table>
+    <tr><th>Variable</th><th>Used by</th><th>Required?</th></tr>
+    <tr><td><code>NEXT_PUBLIC_SITE_URL</code></td><td>canonical URLs, Open Graph, sitemap (<code>lib/site.ts</code>)</td><td>Yes in production</td></tr>
+    <tr><td><code>NEXT_PUBLIC_GITHUB_OWNER</code></td><td>Projects pages</td><td>Yes</td></tr>
+    <tr><td><code>DATABASE_URL</code> / <code>_UNPOOLED</code></td><td><code>lib/db.ts</code>, <code>scripts/migrate.mjs</code></td><td>Optional: without it the site builds and works offline-only, with no quizzes or accounts</td></tr>
+    <tr><td><code>GITHUB_TOKEN</code></td><td><code>lib/github.ts</code></td><td>Optional (raises the rate limit from 60 to 5,000 requests per hour)</td></tr>
+  </table>
+  <div class="callout"><p><b>Graceful degradation is a design goal:</b> every DB-touching path checks for <code>DATABASE_URL</code> and falls back (no quiz, no account) instead of failing the build. This makes forks and local development easy.</p></div>
+</section>
+
+<!-- ============================== 5 CODE LAYERS ============================== -->
+<section>
+  <h2>5. Code organisation and layers</h2>
+  <p>The code follows a clean <b>layered architecture</b>. Dependencies point downward only: routes use components and lib; components use lib and content types; content depends on nothing but the schema.</p>
+  <figure>
+  <svg viewBox="0 0 680 380" font-family="Inter">
+    <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+    <!-- layer bands -->
+    <rect x="10" y="10" width="660" height="70" rx="8" fill="#eef2ff" stroke="#4f46e5"/>
+    <text x="22" y="30" font-size="11" font-weight="700" fill="#312e81">ROUTES  src/app/</text><text x="658" y="30" font-size="9" text-anchor="end" fill="#475569">1,861 lines</text>
+    <g font-size="9.5"><rect x="22" y="40" width="200" height="30" rx="5" fill="#fff" stroke="#a5b4fc"/><text x="122" y="59" text-anchor="middle">[locale]/… 15 page routes (server comps)</text>
+    <rect x="232" y="40" width="200" height="30" rx="5" fill="#fff" stroke="#a5b4fc"/><text x="332" y="59" text-anchor="middle">api/… 11 route handlers (Node)</text>
+    <rect x="442" y="40" width="216" height="30" rx="5" fill="#fff" stroke="#a5b4fc"/><text x="550" y="59" text-anchor="middle">middleware.ts · sitemap.ts · robots.ts</text></g>
+
+    <rect x="10" y="95" width="660" height="90" rx="8" fill="#eef2ff" stroke="#4f46e5"/>
+    <text x="22" y="115" font-size="11" font-weight="700" fill="#312e81">COMPONENTS  src/components/</text><text x="658" y="115" font-size="9" text-anchor="end" fill="#475569">19,098 lines (13,221 are demos)</text>
+    <g font-size="9.2">
+      <rect x="22" y="125" width="76" height="50" rx="5" fill="#fff" stroke="#a5b4fc"/><text x="60" y="146" text-anchor="middle">ui/</text><text x="60" y="160" text-anchor="middle" font-size="8">9 primitives</text>
+      <rect x="104" y="125" width="76" height="50" rx="5" fill="#fff" stroke="#a5b4fc"/><text x="142" y="146" text-anchor="middle">layout/</text><text x="142" y="160" text-anchor="middle" font-size="8">Header, ⌘K</text>
+      <rect x="186" y="125" width="76" height="50" rx="5" fill="#fff" stroke="#a5b4fc"/><text x="224" y="146" text-anchor="middle">roadmap/</text><text x="224" y="160" text-anchor="middle" font-size="8">cards, quiz</text>
+      <rect x="268" y="125" width="96" height="50" rx="5" fill="#fff" stroke="#a5b4fc" stroke-width="2"/><text x="316" y="146" text-anchor="middle">demos/</text><text x="316" y="160" text-anchor="middle" font-size="8">8 registries, 159</text>
+      <rect x="370" y="125" width="76" height="50" rx="5" fill="#fff" stroke="#a5b4fc"/><text x="408" y="146" text-anchor="middle">deep-dive/</text><text x="408" y="160" text-anchor="middle" font-size="8">SVG diagrams</text>
+      <rect x="452" y="125" width="76" height="50" rx="5" fill="#fff" stroke="#a5b4fc"/><text x="490" y="146" text-anchor="middle">build-project</text><text x="490" y="160" text-anchor="middle" font-size="8">guide, repo</text>
+      <rect x="534" y="125" width="60" height="50" rx="5" fill="#fff" stroke="#a5b4fc"/><text x="564" y="146" text-anchor="middle">review/</text><text x="564" y="160" text-anchor="middle" font-size="8">start/</text>
+      <rect x="600" y="125" width="58" height="50" rx="5" fill="#fff" stroke="#a5b4fc"/><text x="629" y="146" text-anchor="middle">auth/</text><text x="629" y="160" text-anchor="middle" font-size="8">interview/</text>
+    </g>
+
+    <rect x="10" y="200" width="325" height="110" rx="8" fill="#eef2ff" stroke="#4f46e5"/>
+    <text x="22" y="220" font-size="11" font-weight="700" fill="#312e81">LIB (client)  src/lib/</text>
+    <g font-size="9.2"><text x="22" y="240">progress.ts · learning-store.ts · build-steps-store.ts</text><text x="22" y="256">my-projects-store.ts · settings.ts · auth-client.ts</text><text x="22" y="272">pending-sync.ts · op-sender.ts (sync engine)</text><text x="22" y="288">review · weekly-goal · placement · activity-graph</text><text x="22" y="303" fill="#475569">pure functions are unit-tested</text></g>
+
+    <rect x="345" y="200" width="325" height="110" rx="8" fill="#eef2ff" stroke="#4f46e5"/>
+    <text x="357" y="220" font-size="11" font-weight="700" fill="#312e81">LIB (server)  src/lib/</text>
+    <g font-size="9.2"><text x="357" y="240">db.ts (all SQL, 582 lines) · auth.ts (scrypt, sessions)</text><text x="357" y="256">quizzes.ts + quiz-seed.ts (generate + seed)</text><text x="357" y="272">github.ts (ISR fetch) · views.ts (Shiki, view models)</text><text x="357" y="288">profile.ts · project-repo.ts (validation)</text><text x="357" y="303" fill="#475569">"server-only" by convention, not enforced</text></g>
+
+    <rect x="10" y="325" width="440" height="45" rx="8" fill="#ecfdf5" stroke="#059669"/>
+    <text x="22" y="344" font-size="11" font-weight="700" fill="#065f46">CONTENT  src/content/   54,869 lines</text>
+    <text x="22" y="360" font-size="9.2">schema.ts (Zod) · concepts · deep-dives · build-project · reading · extras · quizzes · i18n/de</text>
+    <rect x="460" y="325" width="210" height="45" rx="8" fill="#eef2ff" stroke="#4f46e5"/>
+    <text x="472" y="344" font-size="11" font-weight="700" fill="#312e81">I18N  src/i18n/</text><text x="472" y="360" font-size="9.2">config, en/de dictionaries, provider</text>
+    <line x1="340" y1="80" x2="340" y2="93" stroke="#334155" marker-end="url(#a5)"/>
+    <line x1="170" y1="185" x2="170" y2="198" stroke="#334155" marker-end="url(#a5)"/>
+    <line x1="500" y1="80" x2="500" y2="93" stroke="#334155" opacity="0"/>
+    <path d="M600 80 L600 198" stroke="#334155" fill="none" marker-end="url(#a5)"/><text x="606" y="190" font-size="8.5" fill="#475569">api → db</text>
+    <line x1="230" y1="310" x2="230" y2="323" stroke="#334155" marker-end="url(#a5)"/>
+    <line x1="420" y1="310" x2="420" y2="323" stroke="#334155" marker-end="url(#a5)"/>
+  </svg>
+  <figcaption>Figure 5.1: Layered architecture with line counts. Arrows show allowed dependency direction.</figcaption>
+  </figure>
+
+  <h3>Design patterns in use</h3>
+  <table>
+    <tr><th style="width:24%">Pattern</th><th style="width:32%">Where</th><th>Purpose</th></tr>
+    <tr><td>Schema-first validation</td><td><code>content/schema.ts</code>, every API route</td><td>One Zod schema gives both runtime checks and TypeScript types.</td></tr>
+    <tr><td>Registry / plugin map</td><td><code>demos/index.tsx</code> + <code>demos/&lt;area&gt;/registry.ts</code></td><td>Content refers to demos by string key; adding a demo needs no change to page code.</td></tr>
+    <tr><td>View-model builder</td><td><code>lib/views.ts</code></td><td>Server prepares exactly the data a client component needs (smaller RSC payload, highlighted code).</td></tr>
+    <tr><td>Overlay / fallback merge</td><td><code>content/localized.ts</code></td><td>German content overlays English by id; missing fields fall back automatically.</td></tr>
+    <tr><td>Operation log + replay</td><td><code>pending-sync.ts</code>, <code>op-sender.ts</code></td><td>Offline-first sync with "server wins, unsent changes survive".</td></tr>
+    <tr><td>Repository (data access)</td><td><code>lib/db.ts</code></td><td>All SQL in one module; routes never write SQL.</td></tr>
+    <tr><td>Memoised lazy init</td><td><code>ensureProgressTables</code>, <code>ensureQuizzesSeeded</code></td><td>Run once per process; the promise is reset on failure so a later call can retry.</td></tr>
+    <tr><td>Deterministic generation</td><td><code>quiz-seed.ts</code></td><td>Seeded shuffle, so builds are reproducible and the answer is not always option A.</td></tr>
+  </table>
+</section>
+
+<!-- ============================== 6 ROUTING ============================== -->
+<section>
+  <h2>6. Routing, i18n and rendering strategy</h2>
+  <h3>6.1 Locale routing in middleware</h3>
+  <p>All pages live under <code>src/app/[locale]/</code>, but English URLs stay unprefixed for SEO and backwards compatibility. <code>src/middleware.ts</code> does the translation:</p>
+  <figure>
+  <svg viewBox="0 0 680 210" font-family="Inter">
+    <defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+    <g font-size="10">
+      <rect x="10" y="80" width="120" height="44" rx="8" fill="#f8fafc" stroke="#64748b"/><text x="70" y="99" text-anchor="middle" font-weight="600">Incoming URL</text><text x="70" y="114" text-anchor="middle" font-size="9">(not /api, _next, *.ext)</text>
+      <polygon points="200,102 250,72 300,102 250,132" fill="#fff" stroke="#4f46e5"/><text x="250" y="99" text-anchor="middle" font-size="9">starts with</text><text x="250" y="111" text-anchor="middle" font-size="9">/en ?</text>
+      <polygon points="370,152 420,122 470,152 420,182" fill="#fff" stroke="#4f46e5"/><text x="420" y="149" text-anchor="middle" font-size="9">starts with</text><text x="420" y="161" text-anchor="middle" font-size="9">/de ?</text>
+      <rect x="370" y="20" width="160" height="44" rx="8" fill="#fef2f2" stroke="#dc2626"/><text x="450" y="39" text-anchor="middle" font-weight="600">308 redirect</text><text x="450" y="54" text-anchor="middle" font-size="9">/en/rag → /rag (canonical)</text>
+      <rect x="520" y="130" width="150" height="44" rx="8" fill="#ecfdf5" stroke="#059669"/><text x="595" y="149" text-anchor="middle" font-weight="600">NextResponse.next()</text><text x="595" y="164" text-anchor="middle" font-size="9">/de/rag served as is</text>
+      <rect x="520" y="70" width="150" height="44" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="595" y="89" text-anchor="middle" font-weight="600">Internal rewrite</text><text x="595" y="104" text-anchor="middle" font-size="9">/rag → /en/rag (URL unchanged)</text>
+      <line x1="130" y1="102" x2="198" y2="102" stroke="#334155" marker-end="url(#a6)"/>
+      <path d="M250 72 L250 42 L368 42" fill="none" stroke="#334155" marker-end="url(#a6)"/><text x="258" y="58" font-size="9">yes</text>
+      <path d="M250 132 L250 152 L368 152" fill="none" stroke="#334155" marker-end="url(#a6)"/><text x="258" y="146" font-size="9">no</text>
+      <line x1="470" y1="152" x2="518" y2="152" stroke="#334155" marker-end="url(#a6)"/><text x="482" y="146" font-size="9">yes</text>
+      <path d="M420 122 L420 92 L518 92" fill="none" stroke="#334155" marker-end="url(#a6)"/><text x="426" y="110" font-size="9">no</text>
+    </g>
+  </svg>
+  <figcaption>Figure 6.1: Locale middleware decision flow.</figcaption>
+  </figure>
+  <p>UI strings come from typed dictionaries (<code>i18n/messages/en.ts</code>, <code>de.ts</code>); TypeScript makes sure both have the same keys. Content translation is an overlay: <code>getContent("de")</code> merges <code>content/i18n/de</code> over the English source. Ids, slugs, code and demos are never translated.</p>
+
+  <h3>6.2 Rendering mode per route (measured from <code>next build</code>)</h3>
+  <table>
+    <tr><th>Route</th><th>Mode</th><th>Pages</th><th>First-load JS</th><th>Data source</th></tr>
+    <tr><td><code>/[locale]</code> (home)</td><td>SSG</td><td>2</td><td>195 kB</td><td>content</td></tr>
+    <tr><td><code>/[locale]/[area]</code></td><td>SSG + ISR 1 h</td><td>16</td><td><b>218 kB</b></td><td>content + GitHub stats</td></tr>
+    <tr><td><code>/[locale]/[area]/[slug]</code></td><td>SSG, <code>dynamicParams=false</code></td><td>320</td><td><b>213 kB</b></td><td>content + Shiki + quiz from DB at build</td></tr>
+    <tr><td><code>/projects</code>, <code>/projects/[id]</code>, <code>/portfolio</code></td><td>SSG + ISR 1 h</td><td>2 + 24 + 2</td><td>142–189 kB</td><td>content + GitHub API</td></tr>
+    <tr><td><code>/progress</code>, <code>/review</code>, <code>/start</code>, <code>/interview</code></td><td>SSG shell, client data</td><td>8</td><td>136–196 kB</td><td>localStorage / API</td></tr>
+    <tr><td><code>/u/[handle]</code></td><td>Dynamic (SSR)</td><td>n/a</td><td>105 kB</td><td>Postgres + GitHub</td></tr>
+    <tr><td><code>/api/*</code></td><td>Dynamic</td><td>n/a</td><td>n/a</td><td>Postgres</td></tr>
+  </table>
+  <div class="callout warn"><p><b>Page weight:</b> every page's HTML includes the full search index (160 concepts with kid lines, official lines and keywords) because <code>layout.tsx:52</code> passes <code>searchItems</code> to the client Header. That is why even <code>/about</code> is 114 kB of HTML. Concept pages are 204 kB and area pages 334 kB. Loading the index only when ⌘K is first opened would remove most of that.</p></div>
+</section>
+
+<!-- ============================== 7 CONTENT ============================== -->
+<section>
+  <h2>7. Content pipeline (content as code)</h2>
+  <p>About 60% of the codebase is content, and it is treated as code: written in TypeScript, validated by Zod, cross-checked by tests and linted for plain language.</p>
+  <figure>
+  <svg viewBox="0 0 680 330" font-family="Inter">
+    <defs><marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+    <g font-size="9.5">
+      <rect x="10" y="10" width="150" height="300" rx="8" fill="#ecfdf5" stroke="#059669"/>
+      <text x="85" y="30" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065f46">Source files</text>
+      <text x="20" y="52">concepts/&lt;area&gt;.ts ×8</text><text x="20" y="70">deep-dives/*.ts</text><text x="20" y="88">build-project/*.ts</text><text x="20" y="106">reading/*.ts</text><text x="20" y="124">extras/ (interview,</text><text x="28" y="138">papers, bridges, ideas)</text><text x="20" y="156">quizzes/llm-03, llm-04</text><text x="20" y="174">areas · phases · projects</text>
+      <text x="20" y="200" font-weight="700">i18n/de/</text><text x="20" y="216">areas, phases, projects</text><text x="20" y="232">concepts/&lt;area&gt;.ts</text>
+      <text x="20" y="262" fill="#475569">scripts/jargon.json</text><text x="20" y="278" fill="#475569">scripts/everyday.json</text>
+
+      <rect x="195" y="40" width="130" height="66" rx="8" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="260" y="60" text-anchor="middle" font-weight="700">content/index.ts</text><text x="260" y="76" text-anchor="middle" font-size="9">parseAll(Concept, …)</text><text x="260" y="90" text-anchor="middle" font-size="9">throws on first invalid item</text>
+      <rect x="195" y="130" width="130" height="66" rx="8" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="260" y="150" text-anchor="middle" font-weight="700">localized.ts</text><text x="260" y="166" text-anchor="middle" font-size="9">getContent(locale)</text><text x="260" y="180" text-anchor="middle" font-size="9">overlay de on en, by id</text>
+      <rect x="195" y="220" width="130" height="66" rx="8" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="260" y="240" text-anchor="middle" font-weight="700">quiz-seed.ts</text><text x="260" y="256" text-anchor="middle" font-size="9">3 sets × 5 Q per concept</text><text x="260" y="270" text-anchor="middle" font-size="9">custom quizzes override</text>
+
+      <rect x="360" y="40" width="140" height="66" rx="8" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="430" y="60" text-anchor="middle" font-weight="700">views.ts</text><text x="430" y="76" text-anchor="middle" font-size="9">buildConceptView()</text><text x="430" y="90" text-anchor="middle" font-size="9">Shiki highlight() → HTML</text>
+      <rect x="360" y="130" width="140" height="66" rx="8" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="430" y="150" text-anchor="middle" font-weight="700">Server components</text><text x="430" y="166" text-anchor="middle" font-size="9">page.tsx per route</text><text x="430" y="180" text-anchor="middle" font-size="9">generateStaticParams</text>
+      <rect x="360" y="220" width="140" height="66" rx="8" fill="#ecfdf5" stroke="#059669"/>
+      <text x="430" y="240" text-anchor="middle" font-weight="700">Postgres</text><text x="430" y="256" text-anchor="middle" font-size="9">quiz_sets / quiz_questions</text><text x="430" y="270" text-anchor="middle" font-size="9">version in quiz_meta</text>
+
+      <rect x="535" y="85" width="135" height="66" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+      <text x="602" y="105" text-anchor="middle" font-weight="700">Static HTML</text><text x="602" y="121" text-anchor="middle" font-size="9">+ RSC payload</text><text x="602" y="135" text-anchor="middle" font-size="9">338 pages</text>
+      <rect x="535" y="180" width="135" height="106" rx="8" fill="#fff7ed" stroke="#ea580c"/>
+      <text x="602" y="198" text-anchor="middle" font-weight="700">Quality gates</text><text x="545" y="216" font-size="9">• content.test.ts: 160 count,</text><text x="553" y="229" font-size="9">ids resolve, related exist</text><text x="545" y="244" font-size="9">• check-kid-text: jargon</text><text x="545" y="259" font-size="9">• build-project-code.test:</text><text x="553" y="272" font-size="9">Python parses, N passed</text>
+
+      <line x1="160" y1="73" x2="193" y2="73" stroke="#334155" marker-end="url(#a7)"/>
+      <line x1="160" y1="215" x2="193" y2="170" stroke="#334155" marker-end="url(#a7)"/>
+      <line x1="260" y1="106" x2="260" y2="128" stroke="#334155" marker-end="url(#a7)"/>
+      <line x1="160" y1="250" x2="193" y2="250" stroke="#334155" marker-end="url(#a7)"/>
+      <line x1="325" y1="163" x2="358" y2="163" stroke="#334155" marker-end="url(#a7)"/>
+      <line x1="430" y1="128" x2="430" y2="108" stroke="#334155" marker-end="url(#a7)"/>
+      <line x1="325" y1="253" x2="358" y2="253" stroke="#334155" marker-end="url(#a7)"/>
+      <path d="M430 220 L430 198" stroke="#334155" fill="none" marker-end="url(#a7)"/><text x="436" y="212" font-size="8.5">getQuiz()</text>
+      <line x1="500" y1="73" x2="533" y2="110" stroke="#334155" marker-end="url(#a7)"/>
+      <line x1="500" y1="163" x2="533" y2="125" stroke="#334155" marker-end="url(#a7)"/>
+    </g>
+  </svg>
+  <figcaption>Figure 7.1: From typed source files to static pages. The quiz bank takes a detour through Postgres.</figcaption>
+  </figure>
+
+  <h3>The Concept schema (abridged)</h3>
+<pre><code>Concept = z.object({
+  id:   /^[a-z-]+-\d{2}$/          // "rag-07"
+  area: AreaId, number: 1..20, slug, name,
+  tier: "base" | "production",     // 01-10 vs 11-20
+  official: string,                 // verbatim, never reworded
+  kid?: string (≤220),              // "Explain like I'm 8"
+  engineering?: { text, code?, pitfalls? (≤4), docsUrl? },
+  demo?: string, illustration?: string,
+  readMore: ReadingLink[] (≤4, https only),
+  related: string[] (≤4), projects: string[], keywords: string[],
+})</code></pre>
+  <div class="callout warn"><p><b>Design note:</b> the quiz bank is derived <i>deterministically</i> from typed content, yet it is written to Postgres and read back during prerender. That adds a database dependency to the build, a seeding step with an advisory lock, and a runtime round trip in <code>/api/review/questions</code>, for data that never changes between deploys. Computing <code>buildQuizSeedRows(concepts)</code> at build time and serving it as static JSON per concept would be simpler and faster (see Section 18).</p></div>
+</section>
+
+<!-- ============================== 8 STATE & SYNC ============================== -->
+<section>
+  <h2>8. Client state and offline-first sync</h2>
+  <p>All learner state lives in <b>Zustand</b> stores persisted to <b>localStorage</b>. Every store uses <code>skipHydration: true</code> and is rehydrated by <code>&lt;SettingsEffect/&gt;</code> after mount, so the server HTML and the first client render match (no hydration errors).</p>
+  <table>
+    <tr><th>Store</th><th>localStorage key</th><th>Holds</th><th>Sync style</th></tr>
+    <tr><td><code>useProgress</code></td><td><code>roadmap-progress</code></td><td>ticked concepts, prerequisites</td><td><span class="sev med">fire-and-forget</span> PATCH/PUT/DELETE</td></tr>
+    <tr><td><code>useLearning</code></td><td><code>aier-learning-v1</code></td><td>quiz records, activity days, placement</td><td><span class="sev ok">op queue</span> <code>/api/learning</code></td></tr>
+    <tr><td><code>useBuildSteps</code></td><td>(own key)</td><td>build-project step checkmarks</td><td><span class="sev ok">op queue</span> <code>/api/build-steps</code></td></tr>
+    <tr><td><code>useSettings</code></td><td>(own key)</td><td>theme, simple mode, reduce motion</td><td>local only</td></tr>
+    <tr><td><code>useAuth</code></td><td>not persisted</td><td>current user</td><td><code>/api/auth/me</code></td></tr>
+  </table>
+
+  <h3>8.1 The operation-queue sync engine</h3>
+  <p>The newer stores record each change as an operation <code>{id, kind: set|delete|clear, key, value}</code> in a <code>pending</code> array that is persisted along with the data. <code>op-sender.ts</code> sends the queue in order, one PATCH per op, debounced 300 ms; on failure it backs off 10 s. On load, the client fetches the server copy and <i>replays</i> its unconfirmed ops on top.</p>
+  <figure>
+  <svg viewBox="0 0 680 350" font-family="Inter">
+    <defs><marker id="a8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+    <g font-size="10" font-weight="600" text-anchor="middle">
+      <rect x="10" y="8" width="110" height="28" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="65" y="26">UI (TopicQuiz)</text>
+      <rect x="150" y="8" width="120" height="28" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="210" y="26">useLearning</text>
+      <rect x="300" y="8" width="110" height="28" rx="6" fill="#ecfdf5" stroke="#059669"/><text x="355" y="26">localStorage</text>
+      <rect x="440" y="8" width="100" height="28" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="490" y="26">op-sender</text>
+      <rect x="570" y="8" width="100" height="28" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="620" y="26">/api/learning</text>
+    </g>
+    <g stroke="#94a3b8" stroke-dasharray="3 3"><line x1="65" y1="36" x2="65" y2="340"/><line x1="210" y1="36" x2="210" y2="340"/><line x1="355" y1="36" x2="355" y2="340"/><line x1="490" y1="36" x2="490" y2="340"/><line x1="620" y1="36" x2="620" y2="340"/></g>
+    <g font-size="9.2">
+      <line x1="65" y1="58" x2="208" y2="58" stroke="#334155" marker-end="url(#a8)"/><text x="137" y="53" text-anchor="middle">recordQuiz(id, 4, 5)</text>
+      <rect x="204" y="64" width="12" height="40" fill="#c7d2fe"/>
+      <text x="222" y="76">applyQuizResult → box, dueAt</text>
+      <text x="222" y="90">enqueue({set, "quiz:rag-07"})</text>
+      <line x1="216" y1="110" x2="353" y2="110" stroke="#334155" marker-end="url(#a8)"/><text x="285" y="105" text-anchor="middle">persist {quiz, pending}</text>
+      <line x1="216" y1="128" x2="488" y2="128" stroke="#334155" stroke-dasharray="4 3" marker-end="url(#a8)"/><text x="400" y="123" text-anchor="middle">schedule() (300 ms debounce)</text>
+      <line x1="490" y1="150" x2="618" y2="150" stroke="#334155" marker-end="url(#a8)"/><text x="555" y="145" text-anchor="middle">PATCH {op}</text>
+      <text x="612" y="168" text-anchor="end">validOp() + Zod</text><text x="612" y="181" text-anchor="end">applyLearningOp()</text>
+      <line x1="618" y1="194" x2="492" y2="194" stroke="#334155" stroke-dasharray="4 3" marker-end="url(#a8)"/><text x="555" y="189" text-anchor="middle">{synced: true}</text>
+      <line x1="490" y1="214" x2="212" y2="214" stroke="#334155" marker-end="url(#a8)"/><text x="350" y="209" text-anchor="middle">removeConfirmed(ids)</text>
+      <rect x="20" y="232" width="640" height="104" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="30" y="250" font-weight="700" font-size="10">On next page load (or another device):</text>
+      <line x1="210" y1="268" x2="618" y2="268" stroke="#334155" marker-end="url(#a8)"/><text x="415" y="263" text-anchor="middle">GET → server copy S</text>
+      <line x1="618" y1="290" x2="212" y2="290" stroke="#334155" stroke-dasharray="4 3" marker-end="url(#a8)"/><text x="415" y="285" text-anchor="middle">{quiz, activity, placement, synced}</text>
+      <text x="30" y="312">state = applyOps(S, pending)   → server wins; unsent local changes are replayed on top, in order.</text>
+      <text x="30" y="327">A 400 from the server drops the op (it would block the queue forever); other failures keep it for retry.</text>
+    </g>
+  </svg>
+  <figcaption>Figure 8.1: Sequence diagram of a quiz result flowing through the op queue.</figcaption>
+  </figure>
+  <div class="callout bad"><p><b>Inconsistency:</b> <code>useProgress</code> (the most important store, the concept ticks) predates this engine. It sends a fire-and-forget fetch per change (<code>progress.ts:21</code>) and on load does <i>"if the server has anything, replace local completely"</i> (<code>progress.ts:46-49</code>). Ticks made while offline or during a failed request are silently overwritten on the next sync. Moving it onto the op queue would fix this and remove a second code path.</p></div>
+</section>
+
+<!-- ============================== 9 AUTH ============================== -->
+<section>
+  <h2>9. Authentication and sessions</h2>
+  <p>Authentication is custom-built and kept small: email + password, server-side sessions, an httpOnly cookie. Nothing is stored in JWTs.</p>
+  <figure>
+  <svg viewBox="0 0 680 330" font-family="Inter">
+    <defs><marker id="a9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+    <g font-size="10" font-weight="600" text-anchor="middle">
+      <rect x="10" y="8" width="130" height="28" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="75" y="26">Browser</text>
+      <rect x="250" y="8" width="170" height="28" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="335" y="26">POST /api/auth/login</text>
+      <rect x="530" y="8" width="140" height="28" rx="6" fill="#ecfdf5" stroke="#059669"/><text x="600" y="26">Postgres</text>
+    </g>
+    <g stroke="#94a3b8" stroke-dasharray="3 3"><line x1="75" y1="36" x2="75" y2="320"/><line x1="335" y1="36" x2="335" y2="320"/><line x1="600" y1="36" x2="600" y2="320"/></g>
+    <g font-size="9.2">
+      <line x1="75" y1="58" x2="333" y2="58" stroke="#334155" marker-end="url(#a9)"/><text x="204" y="52" text-anchor="middle">{email, password, progress: local ticks}</text>
+      <text x="343" y="76">Zod: email, password ≤128</text>
+      <line x1="335" y1="92" x2="598" y2="92" stroke="#334155" marker-end="url(#a9)"/><text x="466" y="87" text-anchor="middle">SELECT user by lower(email)</text>
+      <text x="343" y="112">scrypt(password, salt, 64) + timingSafeEqual</text>
+      <line x1="335" y1="130" x2="598" y2="130" stroke="#334155" marker-end="url(#a9)"/><text x="466" y="125" text-anchor="middle">mergeProgress (ON CONFLICT DO NOTHING)</text>
+      <text x="343" y="150">token = randomBytes(32).hex</text>
+      <line x1="335" y1="166" x2="598" y2="166" stroke="#334155" marker-end="url(#a9)"/><text x="466" y="161" text-anchor="middle">INSERT sessions(sha256(token), expires +30d)</text>
+      <line x1="333" y1="192" x2="77" y2="192" stroke="#334155" stroke-dasharray="4 3" marker-end="url(#a9)"/><text x="204" y="186" text-anchor="middle">Set-Cookie: roadmap-session=token</text>
+      <text x="85" y="208" fill="#475569">httpOnly · SameSite=Lax · Secure on HTTPS · 30 days</text>
+      <rect x="20" y="226" width="640" height="94" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="30" y="244" font-weight="700" font-size="10">Every authenticated API call:</text>
+      <text x="30" y="262">getSessionUser(req) → sha256(cookie) → SELECT … FROM sessions JOIN users WHERE token_hash = $1 AND expires_at &gt; NOW()</text>
+      <text x="30" y="280">✔ a stolen database dump does not reveal usable session tokens (only their hashes)</text>
+      <text x="30" y="296">✔ logout deletes the session row (real server-side revocation, unlike stateless JWTs)</text>
+      <text x="30" y="312">✘ no rate limit · ✘ no "sign out everywhere" · ✘ expired rows never purged · ✘ no password reset or email verification</text>
+    </g>
+  </svg>
+  <figcaption>Figure 9.1: Login sequence and the per-request session check.</figcaption>
+  </figure>
+  <h3>Assessment</h3>
+  <div class="grid2">
+    <div class="callout good"><p><b>Done well</b></p><ul><li>scrypt with a per-user 16-byte salt; constant-time compare.</li><li>Only SHA-256 hashes of session tokens are stored.</li><li>Cookie flags set correctly; <code>Secure</code> follows <code>x-forwarded-proto</code>.</li><li>Inputs validated with Zod; email normalised to lower case.</li><li>Local progress is merged into the account on first sign-in.</li></ul></div>
+    <div class="callout bad"><p><b>Gaps</b></p><ul><li>No throttling, so brute force and credential stuffing are possible.</li><li>Minimum password length is 6 (<code>register/route.ts:11</code>).</li><li>Register tells you whether an email exists (409); login is faster for unknown emails, so accounts can be enumerated.</li><li>No CSRF origin check (SameSite=Lax mitigates most cases).</li><li>No password reset, no email verification, no OAuth, no account deletion.</li></ul></div>
+  </div>
+</section>
+
+<!-- ============================== 10 DATA MODEL ============================== -->
+<section>
+  <h2>10. Data model (Postgres)</h2>
+  <p>Twelve tables. All per-user tables are keyed by <code>(user_id, natural key)</code>, which makes every write an idempotent upsert. JSONB is used for small documents that are only read whole (quiz record, placement).</p>
+  <figure>
+  <svg viewBox="0 0 680 420" font-family="Inter">
+    <defs><marker id="a10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+    <g font-size="9">
+      <!-- users -->
+      <rect x="260" y="10" width="160" height="118" rx="6" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/><rect x="260" y="10" width="160" height="20" rx="6" fill="#4f46e5"/><text x="340" y="24" text-anchor="middle" fill="#fff" font-weight="700" font-size="10">users</text>
+      <text x="268" y="44">🔑 id TEXT (usr_…)</text><text x="268" y="58">email TEXT UNIQUE</text><text x="268" y="72">name, password_hash</text><text x="268" y="86">handle (unique lower())</text><text x="268" y="100">profile_public, show_name</text><text x="268" y="114">created_at</text>
+      <!-- sessions -->
+      <rect x="10" y="10" width="160" height="80" rx="6" fill="#fff" stroke="#4f46e5"/><rect x="10" y="10" width="160" height="20" rx="6" fill="#6366f1"/><text x="90" y="24" text-anchor="middle" fill="#fff" font-weight="700" font-size="10">sessions</text>
+      <text x="18" y="44">🔑 token_hash TEXT</text><text x="18" y="58">user_id → users CASCADE</text><text x="18" y="72">expires_at, created_at</text>
+      <!-- user_placement -->
+      <rect x="510" y="10" width="160" height="66" rx="6" fill="#fff" stroke="#4f46e5"/><rect x="510" y="10" width="160" height="20" rx="6" fill="#6366f1"/><text x="590" y="24" text-anchor="middle" fill="#fff" font-weight="700" font-size="10">user_placement</text>
+      <text x="518" y="44">🔑 user_id → users</text><text x="518" y="58">data JSONB, updated_at</text>
+      <!-- quiz_results -->
+      <rect x="510" y="100" width="160" height="80" rx="6" fill="#fff" stroke="#4f46e5"/><rect x="510" y="100" width="160" height="20" rx="6" fill="#6366f1"/><text x="590" y="114" text-anchor="middle" fill="#fff" font-weight="700" font-size="10">quiz_results</text>
+      <text x="518" y="134">🔑 user_id, concept_id</text><text x="518" y="148">record JSONB (box, dueAt…)</text><text x="518" y="162">updated_at</text>
+      <!-- activity_days -->
+      <rect x="510" y="200" width="160" height="56" rx="6" fill="#fff" stroke="#4f46e5"/><rect x="510" y="200" width="160" height="20" rx="6" fill="#6366f1"/><text x="590" y="214" text-anchor="middle" fill="#fff" font-weight="700" font-size="10">activity_days</text>
+      <text x="518" y="234">🔑 user_id, day DATE</text>
+      <!-- user_build_projects -->
+      <rect x="10" y="120" width="170" height="108" rx="6" fill="#fff" stroke="#4f46e5"/><rect x="10" y="120" width="170" height="20" rx="6" fill="#6366f1"/><text x="95" y="134" text-anchor="middle" fill="#fff" font-weight="700" font-size="10">user_build_projects</text>
+      <text x="18" y="154">🔑 user_id, area</text><text x="18" y="168">repo_url, demo_url</text><text x="18" y="182">status CHECK(in_progress|</text><text x="26" y="196">completed)</text><text x="18" y="210">created/updated/completed_at</text>
+      <!-- build_step_progress -->
+      <rect x="10" y="250" width="170" height="66" rx="6" fill="#fff" stroke="#4f46e5"/><rect x="10" y="250" width="170" height="20" rx="6" fill="#6366f1"/><text x="95" y="264" text-anchor="middle" fill="#fff" font-weight="700" font-size="10">build_step_progress</text>
+      <text x="18" y="284">🔑 user_id, step_key</text><text x="18" y="298">done_at</text>
+      <!-- concept_progress -->
+      <rect x="220" y="200" width="170" height="70" rx="6" fill="#fff" stroke="#d97706" stroke-width="1.5"/><rect x="220" y="200" width="170" height="20" rx="6" fill="#d97706"/><text x="305" y="214" text-anchor="middle" fill="#fff" font-weight="700" font-size="10">concept_progress</text>
+      <text x="228" y="234">🔑 profile_id, concept_id</text><text x="228" y="248">used_at</text><text x="228" y="262" fill="#b45309">no FK to users!</text>
+      <rect x="220" y="285" width="170" height="70" rx="6" fill="#fff" stroke="#d97706" stroke-width="1.5"/><rect x="220" y="285" width="170" height="20" rx="6" fill="#d97706"/><text x="305" y="299" text-anchor="middle" fill="#fff" font-weight="700" font-size="10">prereq_progress</text>
+      <text x="228" y="319">🔑 profile_id, prereq_id</text><text x="228" y="333">completed, updated_at</text><text x="228" y="347" fill="#b45309">no FK to users!</text>
+      <!-- quiz bank -->
+      <rect x="430" y="290" width="110" height="66" rx="6" fill="#fff" stroke="#059669"/><rect x="430" y="290" width="110" height="20" rx="6" fill="#059669"/><text x="485" y="304" text-anchor="middle" fill="#fff" font-weight="700" font-size="10">quiz_sets</text>
+      <text x="436" y="324">🔑 id BIGSERIAL</text><text x="436" y="338">concept_id, set_index</text>
+      <rect x="560" y="290" width="110" height="120" rx="6" fill="#fff" stroke="#059669"/><rect x="560" y="290" width="110" height="20" rx="6" fill="#059669"/><text x="615" y="304" text-anchor="middle" fill="#fff" font-weight="700" font-size="10">quiz_questions</text>
+      <text x="566" y="324">🔑 id BIGSERIAL</text><text x="566" y="338">set_id → quiz_sets</text><text x="566" y="352">question_index</text><text x="566" y="366">prompt, options JSONB</text><text x="566" y="380">correct_answer 0..3</text><text x="566" y="394">explanation</text>
+      <rect x="430" y="376" width="110" height="34" rx="6" fill="#fff" stroke="#059669"/><text x="485" y="390" text-anchor="middle" font-weight="700">quiz_meta</text><text x="485" y="403" text-anchor="middle">seed_version</text>
+    </g>
+    <g stroke="#334155" fill="none">
+      <line x1="258" y1="50" x2="172" y2="50" marker-end="url(#a10)"/>
+      <line x1="420" y1="40" x2="508" y2="40" marker-end="url(#a10)"/>
+      <line x1="420" y1="100" x2="508" y2="140" marker-end="url(#a10)"/>
+      <path d="M420 120 Q480 200 508 225" marker-end="url(#a10)"/>
+      <line x1="260" y1="110" x2="182" y2="160" marker-end="url(#a10)"/>
+      <path d="M270 128 Q200 240 182 280" marker-end="url(#a10)"/>
+      <line x1="320" y1="128" x2="310" y2="198" stroke-dasharray="4 3" stroke="#d97706" marker-end="url(#a10)"/>
+      <line x1="540" y1="323" x2="558" y2="323" marker-end="url(#a10)"/>
+    </g>
+    <text x="330" y="170" font-size="8.6" fill="#b45309">profile_id = users.id (convention only)</text>
+  </svg>
+  <figcaption>Figure 10.1: Entity–relationship diagram. Blue: per-user tables with FK + ON DELETE CASCADE. Orange: legacy tables without an FK. Green: quiz bank.</figcaption>
+  </figure>
+  <h3>Observations</h3>
+  <ul>
+    <li><b>Good:</b> composite primary keys make writes idempotent; <code>ON DELETE CASCADE</code> cleans up child rows; a <code>CHECK</code> constraint enforces status values; a case-insensitive unique index on handle, with the race condition handled in code (<code>db.ts:546</code>).</li>
+    <li><b>Legacy tables:</b> <code>concept_progress</code>/<code>prereq_progress</code> use a free-text <code>profile_id</code> (from an earlier anonymous-profile design), so deleting a user leaves their ticks behind.</li>
+    <li><b>Schema in two places:</b> the same DDL appears in <code>lib/db.ts:32-144</code> and <code>scripts/migrate.mjs</code>. Changes can drift. Neither version is tracked, so it is not clear which <code>ALTER</code>s have run.</li>
+    <li><b>Non-atomic replace:</b> <code>replaceProgressInDb</code> (<code>db.ts:304</code>) runs DELETE then INSERT as separate HTTP calls. A failure in between wipes the user's progress. Wrap it in <code>sql.transaction([...])</code>, as the quiz seeder already does.</li>
+    <li><b>Missing housekeeping:</b> no index on <code>sessions(user_id)</code> and no purge of expired sessions.</li>
+  </ul>
+</section>
+
+<!-- ============================== 11 API ============================== -->
+<section>
+  <h2>11. API reference</h2>
+  <p>All handlers are in <code>src/app/api/</code>, use <code>dynamic = "force-dynamic"</code>, validate input with Zod and delegate SQL to <code>lib/db.ts</code>. Signed-out calls to sync endpoints return <code>{synced:false}</code> with status 200, so the client can tell "not signed in" apart from "error".</p>
+  <table>
+    <tr><th style="width:27%">Endpoint</th><th style="width:9%">Auth</th><th>Purpose / payload</th></tr>
+    <tr><td><code>POST /api/auth/register</code></td><td>none</td><td><code>{name, email, password, progress?}</code> → creates user + session; merges local ticks.</td></tr>
+    <tr><td><code>POST /api/auth/login</code></td><td>none</td><td><code>{email, password, progress?}</code> → session cookie, server progress snapshot.</td></tr>
+    <tr><td><code>POST /api/auth/logout</code></td><td>cookie</td><td>Deletes session row, clears cookie.</td></tr>
+    <tr><td><code>GET /api/auth/me</code></td><td>cookie</td><td>Current user or <code>null</code>.</td></tr>
+    <tr><td><code>GET|PATCH|PUT|DELETE /api/progress</code></td><td>cookie <b>or <code>?profile=</code></b></td><td>Concept and prereq ticks: PATCH one, PUT replace all, DELETE reset. <span class="sev high">IDOR</span> see 16.1.</td></tr>
+    <tr><td><code>GET|PATCH /api/learning</code></td><td>cookie</td><td>Op-queue endpoint: keys <code>quiz:&lt;id&gt;</code>, <code>day:&lt;date&gt;</code>, <code>placement</code>, or clear. Values re-validated (<code>validOp</code>).</td></tr>
+    <tr><td><code>GET|PATCH /api/build-steps</code></td><td>cookie</td><td>Op-queue endpoint; key regex <code>area:(setup|impl|test|commit):n</code>.</td></tr>
+    <tr><td><code>GET|PUT|DELETE /api/build-projects</code></td><td>cookie (401)</td><td>Learner's repo per area; URLs normalised and validated; GET adds last push from GitHub.</td></tr>
+    <tr><td><code>PATCH /api/profile</code></td><td>cookie (401)</td><td>Handle + visibility; 409 <code>HANDLE_TAKEN</code>.</td></tr>
+    <tr><td><code>GET /api/review/questions?concepts=a,b</code></td><td>public</td><td>Up to 16 quizzes; <code>Cache-Control: public, max-age=3600</code>.</td></tr>
+    <tr><td><code>GET /api/health</code></td><td>public</td><td>DB name, time, Neon branch. Returns the raw error message on failure.</td></tr>
+  </table>
+  <h3>Conventions worth keeping</h3>
+  <ul>
+    <li>Discriminated-union Zod schemas for ops (<code>set | delete | clear</code>) make illegal payloads unrepresentable.</li>
+    <li>The server re-validates semantic rules (concept id pattern, date format, quiz record shape), not only types.</li>
+    <li>Error codes as strings (<code>INVALID_REPO_URL</code>, <code>HANDLE_TAKEN</code>) let the UI translate messages.</li>
+  </ul>
+  <h3>Conventions to change</h3>
+  <ul>
+    <li>Every <code>catch</code> returns <code>error.message</code> to the client with status 500, which can leak SQL or driver details. Log server-side and return a generic code.</li>
+    <li>A signed-in page load makes 4 sequential calls (<code>me → progress → build-steps → learning</code>), each with its own session query. A single <code>GET /api/bootstrap</code> would cut this to one.</li>
+    <li>No request-size limits on <code>progress</code> records in <code>PUT</code>/<code>login</code> (<code>z.record</code> has no max entries).</li>
+  </ul>
+</section>
+
+<!-- ============================== 12 DEMOS ============================== -->
+<section>
+  <h2>12. Interactive demo system</h2>
+  <p>159 demos (13,221 lines) would make a heavy bundle if loaded together. The design uses <b>two levels of lazy loading</b>, so a page downloads only the registry for its area and the code for the demo it shows.</p>
+  <figure>
+  <svg viewBox="0 0 680 250" font-family="Inter">
+    <defs><marker id="a12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+    <g font-size="10">
+      <rect x="10" y="90" width="130" height="64" rx="8" fill="#ecfdf5" stroke="#059669"/><text x="75" y="110" text-anchor="middle" font-weight="700">Concept content</text><text x="75" y="126" text-anchor="middle" font-size="9">demo: "HnswDemo"</text><text x="75" y="140" text-anchor="middle" font-size="9">area: "rag"</text>
+      <rect x="170" y="90" width="140" height="64" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="240" y="110" text-anchor="middle" font-weight="700">&lt;DemoSlot&gt;</text><text x="240" y="126" text-anchor="middle" font-size="9">React.lazy + Suspense</text><text x="240" y="140" text-anchor="middle" font-size="9">cache per area/name</text>
+      <rect x="345" y="20" width="150" height="54" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="420" y="40" text-anchor="middle" font-weight="700">Level 1: area registry</text><text x="420" y="56" text-anchor="middle" font-size="9">import("./rag/registry")</text>
+      <rect x="345" y="170" width="150" height="54" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="420" y="190" text-anchor="middle" font-weight="700">Level 2: demo chunk</text><text x="420" y="206" text-anchor="middle" font-size="9">loaders["HnswDemo"]()</text>
+      <rect x="530" y="20" width="140" height="54" rx="8" fill="#f8fafc" stroke="#94a3b8"/><text x="600" y="40" text-anchor="middle" font-size="9">{ CosineDemo: () =&gt; import(),</text><text x="600" y="54" text-anchor="middle" font-size="9">HnswDemo: () =&gt; import(), … }</text>
+      <rect x="530" y="170" width="140" height="54" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/><text x="600" y="190" text-anchor="middle" font-weight="700">&lt;DemoFrame&gt;</text><text x="600" y="206" text-anchor="middle" font-size="9">reset, keyboard, reduced motion</text>
+      <line x1="140" y1="122" x2="168" y2="122" stroke="#334155" marker-end="url(#a12)"/>
+      <path d="M310 110 L340 60" stroke="#334155" fill="none" marker-end="url(#a12)"/><text x="292" y="78" font-size="9">1st use</text>
+      <line x1="495" y1="47" x2="528" y2="47" stroke="#334155"/>
+      <path d="M420 74 L420 168" stroke="#334155" fill="none" marker-end="url(#a12)"/><text x="426" y="124" font-size="9">resolve loader</text>
+      <line x1="495" y1="197" x2="528" y2="197" stroke="#334155" marker-end="url(#a12)"/>
+      <text x="10" y="186" font-size="9" fill="#475569">Unknown area or key →</text><text x="10" y="200" font-size="9" fill="#475569">&lt;MissingDemo&gt; (never crashes)</text>
+      <text x="10" y="222" font-size="9" fill="#475569">tests/demos.test.ts checks every</text><text x="10" y="236" font-size="9" fill="#475569">content demo key is registered.</text>
+    </g>
+  </svg>
+  <figcaption>Figure 12.1: Two-level code splitting for demos.</figcaption>
+  </figure>
+  <p>Each demo follows the contract in <code>PLAN.md</code>: wrapped in <code>DemoFrame</code>, 320 px tall, a Reset button, keyboard support and a step mode when reduced motion is on. Demos are self-contained simulations (no network or model calls), so they are deterministic and free to run.</p>
+  <div class="callout"><p><b>Observation:</b> every demo is a <i>simulation</i>. For an AI-engineering audience, a few "live" demos (real tokenizer via <code>tiktoken</code>/WASM, real embeddings via transformers.js in the browser, a real BM25 over the site's own text) would add credibility without a server. See Section 17.</p></div>
+</section>
+
+<!-- ============================== 13 LEARNING ENGINE ============================== -->
+<section>
+  <h2>13. Learning engine: quizzes, review, placement</h2>
+  <h3>13.1 Spaced review (Leitner boxes)</h3>
+  <figure>
+  <svg viewBox="0 0 680 190" font-family="Inter">
+    <defs><marker id="a13" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+    <g font-size="10">
+      <circle cx="60" cy="90" r="34" fill="#f8fafc" stroke="#64748b"/><text x="60" y="87" text-anchor="middle" font-weight="600">new</text><text x="60" y="101" text-anchor="middle" font-size="9">no record</text>
+      <circle cx="240" cy="90" r="40" fill="#fee2e2" stroke="#dc2626"/><text x="240" y="86" text-anchor="middle" font-weight="700">Box 1</text><text x="240" y="101" text-anchor="middle" font-size="9">due in 1 day</text>
+      <circle cx="420" cy="90" r="40" fill="#fef3c7" stroke="#d97706"/><text x="420" y="86" text-anchor="middle" font-weight="700">Box 2</text><text x="420" y="101" text-anchor="middle" font-size="9">due in 7 days</text>
+      <circle cx="600" cy="90" r="40" fill="#dcfce7" stroke="#059669"/><text x="600" y="86" text-anchor="middle" font-weight="700">Box 3</text><text x="600" y="101" text-anchor="middle" font-size="9">due in 30 days</text>
+      <line x1="94" y1="80" x2="198" y2="80" stroke="#334155" marker-end="url(#a13)"/><text x="146" y="73" text-anchor="middle" font-size="9">quiz &lt; 5/5</text>
+      <path d="M80 62 Q240 -10 384 66" fill="none" stroke="#334155" marker-end="url(#a13)"/><text x="240" y="25" text-anchor="middle" font-size="9">quiz 5/5</text>
+      <line x1="280" y1="90" x2="378" y2="90" stroke="#059669" marker-end="url(#a13)"/><text x="330" y="84" text-anchor="middle" font-size="9">correct</text>
+      <line x1="460" y1="90" x2="558" y2="90" stroke="#059669" marker-end="url(#a13)"/><text x="510" y="84" text-anchor="middle" font-size="9">correct</text>
+      <path d="M600 130 Q600 175 420 172 Q260 170 244 132" fill="none" stroke="#dc2626" marker-end="url(#a13)"/><text x="430" y="166" text-anchor="middle" font-size="9" fill="#dc2626">wrong (from any box) → back to box 1</text>
+      <path d="M420 130 Q380 150 262 128" fill="none" stroke="#dc2626" marker-end="url(#a13)"/>
+      <path d="M630 60 Q680 40 640 80" fill="none" stroke="#059669" marker-end="url(#a13)"/>
+    </g>
+  </svg>
+  <figcaption>Figure 13.1: Review state machine (<code>lib/review.ts</code>). Retaking a quiz before it is due updates the score but never shortens the wait.</figcaption>
+  </figure>
+  <p>The logic is pure, fully unit-tested and stored as a small JSONB record per concept. It is simple and easy to reason about. The limitation is that three fixed intervals do not adapt to how hard an item is for a learner; an SM-2 or FSRS scheduler would increase retention for the same effort.</p>
+
+  <h3>13.2 Topic quizzes: how they are generated</h3>
+  <p><code>lib/quiz-seed.ts</code> builds 3 sets × 5 questions for each concept from its content fields. Distractors are drawn deterministically from other concepts.</p>
+  <table>
+    <tr><th>Question template (examples)</th><th>What it actually tests</th></tr>
+    <tr><td>"What is X?" → choose the official one-liner</td><td>Recognising a definition <span class="sev ok">useful</span></td></tr>
+    <tr><td>"Which simple explanation fits X?"</td><td>Recognising a definition <span class="sev ok">useful</span></td></tr>
+    <tr><td>"Which area of the roadmap does X belong to?" (asked twice)</td><td>Site navigation <span class="sev med">weak</span></td></tr>
+    <tr><td>"In which part of the area is X?" (base / production)</td><td>Site structure <span class="sev med">weak</span></td></tr>
+    <tr><td>"When should you tick X as done?"</td><td>Same answer for all 160 concepts <span class="sev high">no value</span></td></tr>
+    <tr><td>"How do you know X is working?" → "Measure it on representative test cases"</td><td>Same answer for all 160 <span class="sev high">no value</span></td></tr>
+    <tr><td>"Which statement about X is true?" vs "X guarantees correct answers…"</td><td>Absurd distractors <span class="sev med">weak</span></td></tr>
+  </table>
+  <p>Roughly half of the 15 questions per concept test knowledge of the roadmap or generic common sense, not the concept itself. Only <code>llm-03</code> and <code>llm-04</code> have hand-written sets. Because review draws from these sets, this limits the value of the whole review feature. The hand-written llm-04 quiz (plan in <code>docs/superpowers/</code>) is the right model; generating drafts with an LLM from each deep dive and reviewing them by hand would scale it.</p>
+  <div class="callout warn"><p><b>Also:</b> <code>correctAnswer</code> is shipped to the browser inside the page data. That is fine for self-study, but it means any score could be faked, so quiz results cannot back a certificate or leaderboard until grading moves server-side.</p></div>
+
+  <h3>13.3 Placement, weekly goal and continue</h3>
+  <p><code>placement.ts</code> turns the 16-question start check into a suggested starting point; <code>weekly-goal.ts</code> counts active days in the current week; <code>continue.ts</code> picks the next concept for the "Continue" button. All three are pure functions with tests.</p>
+</section>
+
+<!-- ============================== 14 CI ============================== -->
+<section>
+  <h2>14. Quality pipeline: tests and CI/CD</h2>
+  <figure>
+  <svg viewBox="0 0 680 200" font-family="Inter">
+    <defs><marker id="a14" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+    <g font-size="10" text-anchor="middle">
+      <text x="10" y="18" text-anchor="start" font-weight="700" fill="#312e81" font-size="11">ci.yml: on push to main and every PR</text>
+      <rect x="10" y="30" width="80" height="50" rx="7" fill="#f8fafc" stroke="#64748b"/><text x="50" y="52" font-weight="600">install</text><text x="50" y="66" font-size="8.5">npm install</text>
+      <rect x="105" y="30" width="90" height="50" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="150" y="52" font-weight="600">vitest</text><text x="150" y="66" font-size="8.5">181 tests</text>
+      <rect x="210" y="30" width="90" height="50" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="255" y="52" font-weight="600">check:kid</text><text x="255" y="66" font-size="8.5">jargon lint</text>
+      <rect x="315" y="30" width="80" height="50" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="355" y="52" font-weight="600">eslint</text><text x="355" y="66" font-size="8.5">next rules</text>
+      <rect x="410" y="30" width="90" height="50" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="455" y="52" font-weight="600">next build</text><text x="455" y="66" font-size="8.5">338 pages</text>
+      <rect x="515" y="30" width="80" height="50" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="555" y="52" font-weight="600">tsc</text><text x="555" y="66" font-size="8.5">--noEmit</text>
+      <rect x="610" y="30" width="60" height="50" rx="7" fill="#f8fafc" stroke="#64748b" stroke-dasharray="4 3"/><text x="640" y="52" font-weight="600">Vercel</text><text x="640" y="66" font-size="8.5">deploy</text>
+      <line x1="90" y1="55" x2="103" y2="55" stroke="#334155" marker-end="url(#a14)"/><line x1="195" y1="55" x2="208" y2="55" stroke="#334155" marker-end="url(#a14)"/><line x1="300" y1="55" x2="313" y2="55" stroke="#334155" marker-end="url(#a14)"/><line x1="395" y1="55" x2="408" y2="55" stroke="#334155" marker-end="url(#a14)"/><line x1="500" y1="55" x2="513" y2="55" stroke="#334155" marker-end="url(#a14)"/><line x1="595" y1="55" x2="608" y2="55" stroke="#334155" stroke-dasharray="4 3" marker-end="url(#a14)"/>
+      <text x="10" y="112" text-anchor="start" font-weight="700" fill="#312e81" font-size="11">links.yml: Mondays 05:17 UTC</text>
+      <rect x="10" y="122" width="150" height="46" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="85" y="142" font-weight="600">check-links.mjs</text><text x="85" y="156" font-size="8.5">all reading + extras URLs</text>
+      <rect x="190" y="122" width="220" height="46" rx="7" fill="#f8fafc" stroke="#64748b" stroke-dasharray="4 3"/><text x="300" y="142" font-weight="600">GitHub issue "broken-links"</text><text x="300" y="156" font-size="8.5">opened / updated / auto-closed</text>
+      <line x1="160" y1="145" x2="188" y2="145" stroke="#334155" marker-end="url(#a14)"/>
+      <rect x="440" y="104" width="230" height="86" rx="7" fill="#fff7ed" stroke="#ea580c"/><text x="555" y="122" font-weight="700">Missing gates (TODO in PLAN.md)</text>
+      <text x="450" y="140" text-anchor="start" font-size="9">• Playwright E2E smoke tests</text><text x="450" y="154" text-anchor="start" font-size="9">• Lighthouse CI budgets</text><text x="450" y="168" text-anchor="start" font-size="9">• Bundle size ≤ 180 kB (fails today)</text><text x="450" y="182" text-anchor="start" font-size="9">• API + DB integration tests</text>
+    </g>
+  </svg>
+  <figcaption>Figure 14.1: CI/CD pipeline as configured in <code>.github/workflows/</code>.</figcaption>
+  </figure>
+  <h3>Test suite</h3>
+  <table>
+    <tr><th>Category</th><th>Files</th><th>What they guarantee</th></tr>
+    <tr><td>Content invariants</td><td>content, deep-dives, extras, demos, i18n, build-project, build-project-code</td><td>160 concepts; ids, related links and demo keys resolve; German keys match; every Python block parses; "N passed" claims are consistent.</td></tr>
+    <tr><td>Sync engine</td><td>pending-sync, op-sender, learning-store, build-steps-store</td><td>Queue ordering, replay, failure handling, sign-out clearing.</td></tr>
+    <tr><td>Learning logic</td><td>review, review-session, quiz-run, quiz-seed, placement, weekly-goal, continue, activity-graph</td><td>Scheduling and scoring rules.</td></tr>
+    <tr><td>Validation</td><td>project-repo (36 tests), profile (16)</td><td>URL normalisation, handle rules.</td></tr>
+    <tr><td>UI</td><td>header, theme-classes, relative-days</td><td>Small render and logic checks.</td></tr>
+  </table>
+  <p><b>Gaps:</b> nothing exercises the API routes, SQL or the auth flow; there is no browser test of the main journey; <code>progress.test.ts</code> has a single test for the most important store. CI runs <code>npm install</code> with a comment saying no lockfile exists, but <code>package-lock.json</code> is committed: switch to <code>npm ci</code> with <code>cache: npm</code> for reproducible, faster builds.</p>
+</section>
+
+<!-- ============================== 15 EVALUATION GOOD ============================== -->
+<section>
+  <h2>15. Evaluation: what is up to the mark</h2>
+  <div class="grid2">
+    <div>
+      <h3>Features</h3>
+      <ul>
+        <li>Complete coverage: all 160 concepts have both explanation layers, a deep dive, a demo and reading links. That is rare for a project at this stage.</li>
+        <li>Learning-science features (spaced review, placement, weekly goal, activity graph) go beyond a static course site.</li>
+        <li>"Build a Project" guides with real tests turn reading into doing, which matches the roadmap's rule to tick only after using a concept.</li>
+        <li>Thoughtful accessibility: reduce-motion toggle that stops all autonomous motion, keyboard-operable demos, simple mode.</li>
+        <li>Works without an account; the account adds value without being a gate.</li>
+      </ul>
+      <h3>Code</h3>
+      <ul>
+        <li>Strict TypeScript, zero lint or type errors, consistent naming.</li>
+        <li>Business rules are pure functions with tests; components stay thin.</li>
+        <li>Comments explain <i>why</i> (e.g. hydration, the 400-drop rule in <code>op-sender.ts</code>).</li>
+        <li>No SQL injection surface: every query uses tagged templates.</li>
+        <li>Conventional commits, PLAN.md, CONTENT-GUIDE.md and design specs show a disciplined process.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>System design</h3>
+      <ul>
+        <li>Static-first architecture fits the workload (read-heavy, rarely changing content). It scales almost for free.</li>
+        <li>Offline-first op-log sync is the right model for a personal-progress app and is implemented carefully.</li>
+        <li>Per-area demo registries keep 13k lines of demo code out of the initial bundle.</li>
+        <li>Graceful degradation without a database.</li>
+        <li>i18n designed in from the routing layer, with SEO alternates and a fallback content overlay.</li>
+        <li>Idempotent upserts and composite keys make the API safe to retry.</li>
+      </ul>
+      <h3>Measured results</h3>
+      <table>
+        <tr><th>Check</th><th>Result</th></tr>
+        <tr><td><code>vitest run</code></td><td><span class="sev ok">PASS</span> 181 / 181 in 2.8 s</td></tr>
+        <tr><td><code>eslint .</code></td><td><span class="sev ok">PASS</span> 0 problems</td></tr>
+        <tr><td><code>tsc --noEmit</code></td><td><span class="sev ok">PASS</span></td></tr>
+        <tr><td><code>check:kid</code></td><td><span class="sev ok">PASS</span> 160 lines, 0 warnings</td></tr>
+        <tr><td><code>next build</code></td><td><span class="sev ok">PASS</span> 338 static pages</td></tr>
+        <tr><td>First-load JS budget 180 kB</td><td><span class="sev med">OVER</span> 195–218 kB on main routes</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 16 ISSUES ============================== -->
+<section>
+  <h2>16. Issues found, ranked by severity</h2>
+  <h3>16.1 Security</h3>
+  <table>
+    <tr><th style="width:9%">Sev.</th><th style="width:30%">Issue</th><th>Where / fix</th></tr>
+    <tr><td><span class="sev high">HIGH</span></td><td><b>Unauthenticated access to any progress profile.</b> Without a session, <code>?profile=&lt;id&gt;</code> is accepted for GET, PATCH, PUT and DELETE. The regex allows <code>usr_…</code>, so with a user's id anyone can read, overwrite or wipe their ticks. It also allows unlimited anonymous writes into the database.</td><td><code>src/app/api/progress/route.ts:33-43</code>. The client never sends <code>profile=</code>, so delete the fallback and return <code>{synced:false}</code> when there is no session.</td></tr>
+    <tr><td><span class="sev high">HIGH</span></td><td><b>No rate limiting</b> on login and register. Allows online password guessing, credential stuffing and sign-up spam.</td><td>Add per-IP and per-email limits (e.g. Upstash Ratelimit or a Postgres counter table), with exponential backoff after failures.</td></tr>
+    <tr><td><span class="sev med">MED</span></td><td><b>Weak password policy</b>: 6 characters minimum, no breached-password check.</td><td><code>register/route.ts:11</code>. Use ≥ 10 characters and an HIBP k-anonymity check.</td></tr>
+    <tr><td><span class="sev med">MED</span></td><td><b>No security headers</b>: CSP, HSTS, X-Content-Type-Options, frame-ancestors and Referrer-Policy are all missing.</td><td>Add <code>headers()</code> in <code>next.config.ts</code>. Shiki HTML via <code>dangerouslySetInnerHTML</code> is from trusted content, but a CSP is cheap defence in depth.</td></tr>
+    <tr><td><span class="sev med">MED</span></td><td><b>Internal errors returned to clients</b> (<code>error.message</code> in every route, including <code>/api/health</code>).</td><td>Log the detail; return <code>{error: "INTERNAL"}</code>.</td></tr>
+    <tr><td><span class="sev low">LOW</span></td><td>Account enumeration through the register 409 response and login timing (no scrypt when the email is unknown, <code>auth.ts:113</code>).</td><td>Run a dummy scrypt when the user is not found; use a neutral message.</td></tr>
+    <tr><td><span class="sev low">LOW</span></td><td>No CSRF origin check on cookie-authenticated mutations.</td><td>SameSite=Lax covers most cases; add an <code>Origin</code> header check in one shared helper.</td></tr>
+    <tr><td><span class="sev low">LOW</span></td><td>Sessions are never purged, there is no "sign out everywhere", and the session is not rotated on privilege change.</td><td>Daily cleanup (Vercel Cron) plus an endpoint to delete all of a user's sessions.</td></tr>
+  </table>
+
+  <h3>16.2 Correctness and data integrity</h3>
+  <table>
+    <tr><th style="width:9%">Sev.</th><th style="width:30%">Issue</th><th>Where / fix</th></tr>
+    <tr><td><span class="sev med">MED</span></td><td>Progress ticks can be lost: fire-and-forget sync plus "server replaces local if it has anything".</td><td><code>src/lib/progress.ts:21-58</code>. Port to <code>createOpSender</code> + <code>applyOps</code>, like <code>learning-store.ts</code>.</td></tr>
+    <tr><td><span class="sev med">MED</span></td><td><code>replaceProgressInDb</code> is not atomic: DELETE and INSERT are separate HTTP calls.</td><td><code>src/lib/db.ts:304</code>. Use <code>sql.transaction([...])</code>.</td></tr>
+    <tr><td><span class="sev low">LOW</span></td><td>Legacy tables have no FK, so a deleted user leaves orphan progress rows.</td><td>Migrate <code>profile_id</code> → <code>user_id REFERENCES users ON DELETE CASCADE</code>.</td></tr>
+    <tr><td><span class="sev low">LOW</span></td><td>Unbounded <code>progress</code> payloads in login, register and PUT.</td><td>Cap at 160 concepts and known prereq ids; reject unknown ids.</td></tr>
+  </table>
+
+  <h3>16.3 Architecture and maintainability</h3>
+  <table>
+    <tr><th style="width:9%">Sev.</th><th style="width:30%">Issue</th><th>Where / fix</th></tr>
+    <tr><td><span class="sev med">MED</span></td><td>Schema defined twice and applied at runtime (about 16 DDL statements on every cold start), with no migration history.</td><td><code>db.ts:32-144</code>, <code>scripts/migrate.mjs</code>. Adopt Drizzle or plain numbered SQL migrations run in the build step only.</td></tr>
+    <tr><td><span class="sev med">MED</span></td><td>Static quiz bank kept in Postgres: build depends on the DB, and seeding, locking and runtime reads are all needed for constant data.</td><td>Generate per-concept JSON at build; drop the quiz tables.</td></tr>
+    <tr><td><span class="sev med">MED</span></td><td>Page weight: search index inlined in every page; first-load JS over budget.</td><td>Lazy-load the index on first ⌘K (a static <code>/search-index.&lt;locale&gt;.json</code>); add a bundle budget check in CI.</td></tr>
+    <tr><td><span class="sev low">LOW</span></td><td>Four sequential bootstrap requests for signed-in users.</td><td>Single <code>/api/bootstrap</code> returning user + all stores.</td></tr>
+    <tr><td><span class="sev low">LOW</span></td><td>Server-only modules (<code>db.ts</code>, <code>auth.ts</code>) are not guarded.</td><td><code>import "server-only"</code> at the top of each.</td></tr>
+    <tr><td><span class="sev low">LOW</span></td><td>Large components: <code>ConceptBuildProject.tsx</code> (626 lines), <code>ConceptBody.tsx</code> (486), <code>Header.tsx</code> (392).</td><td>Split into sub-components when next touched.</td></tr>
+    <tr><td><span class="sev low">LOW</span></td><td>Docs drift: README "Status" still says only LLM 01–05 have demos; CI comment says no lockfile; PLAN.md references the removed <code>realWorld</code> layer.</td><td>Update docs.</td></tr>
+    <tr><td><span class="sev low">LOW</span></td><td>No observability: no error tracking, structured logs, analytics or uptime alerts.</td><td>Sentry (or similar) + Vercel Analytics + an uptime check on <code>/api/health</code>.</td></tr>
+  </table>
+</section>
+
+<!-- ============================== 17 MISSING FEATURES ============================== -->
+<section>
+  <h2>17. Best features that are missing</h2>
+  <p>Ranked by value to learners, weighed against effort. The first three are what would make this stand out from other roadmap sites.</p>
+  <table>
+    <tr><th style="width:4%">#</th><th style="width:27%">Feature</th><th>Why it matters</th><th style="width:10%">Effort</th></tr>
+    <tr><td>1</td><td><b>AI tutor: "Ask about this concept"</b></td><td>A RAG assistant grounded in the site's own concepts, deep dives and build guides, with citations to concept pages. Answers follow-up questions, explains code, and quizzes on demand. It also demonstrates RAG, evals, guardrails and cost control, which is what the site teaches.</td><td>M</td></tr>
+    <tr><td>2</td><td><b>In-browser code runner</b> (Pyodide / WebContainers)</td><td>Run the engineering samples and Build-a-Project test steps in the page. Turns "read code" into "run and modify code", and allows auto-graded exercises.</td><td>M</td></tr>
+    <tr><td>3</td><td><b>Real concept-level quizzes and exercises</b></td><td>Scenario, code-reading and debugging questions per concept (LLM-drafted from deep dives, reviewed by a human). Makes the review feature truly useful. Grade server-side to enable credentials.</td><td>M–L</td></tr>
+    <tr><td>4</td><td><b>GitHub sign-in + verified project progress</b></td><td>OAuth with GitHub (learners already link repos). Read CI status, test results and commits per Build-a-Project stage to mark stages "verified". Much stronger portfolio signal than a self-ticked box.</td><td>M</td></tr>
+    <tr><td>5</td><td><b>Account lifecycle</b>: password reset, email verification, delete account, data export</td><td>Basic expectations. The site serves German users, and GDPR requires erasure and access rights.</td><td>S–M</td></tr>
+    <tr><td>6</td><td><b>Shareable certificates and OG cards</b></td><td>Per-area completion card (PNG via <code>next/og</code>) for LinkedIn. Already a TODO in PLAN.md. Drives organic growth.</td><td>S</td></tr>
+    <tr><td>7</td><td><b>Reminders and digests</b></td><td>Email or web-push when reviews are due, plus a weekly goal summary. Spaced repetition only works if people come back.</td><td>S–M</td></tr>
+    <tr><td>8</td><td><b>Notes, bookmarks and highlights</b> per concept</td><td>Personal knowledge capture; syncs through the existing op-queue engine with no new design.</td><td>S</td></tr>
+    <tr><td>9</td><td><b>Adaptive scheduler (FSRS)</b> and a personalised path</td><td>Use placement + quiz history to order concepts and set review intervals per item.</td><td>M</td></tr>
+    <tr><td>10</td><td><b>Live, real-model demos</b></td><td>Real tokenizer, in-browser embeddings (transformers.js), BM25 over site content; optional "bring your own API key" for LLM demos.</td><td>M</td></tr>
+    <tr><td>11</td><td><b>Community layer</b>: per-concept discussion, cohorts, study groups</td><td>Peer help and accountability; could reuse GitHub Discussions via Giscus to avoid moderation infrastructure.</td><td>S (Giscus)</td></tr>
+    <tr><td>12</td><td><b>Content freshness system</b></td><td>"Last reviewed" date per concept, changelog, model-name lint (AI changes fast), and a per-concept feedback button.</td><td>S</td></tr>
+    <tr><td>13</td><td><b>PWA / offline reading</b></td><td>The state is already offline-first; a service worker caching the static pages would make the whole site work on a train.</td><td>S</td></tr>
+    <tr><td>14</td><td><b>Finish localisation</b> (demos, quizzes, deep dives) + more languages</td><td>German pages still show English demos, quizzes and deep dives.</td><td>L</td></tr>
+    <tr><td>15</td><td><b>Product analytics + learner insights</b></td><td>Privacy-friendly funnel: where do learners drop off, which demos are used, which quiz questions everyone misses.</td><td>S</td></tr>
+  </table>
+
+  <h3>17.1 Design sketch: the AI tutor</h3>
+  <figure>
+  <svg viewBox="0 0 680 290" font-family="Inter">
+    <defs><marker id="a17" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+    <g font-size="10">
+      <text x="10" y="16" font-weight="700" fill="#9a3412" font-size="10.5">INDEX AT BUILD TIME</text>
+      <rect x="10" y="26" width="140" height="50" rx="8" fill="#ecfdf5" stroke="#059669"/><text x="80" y="46" text-anchor="middle" font-weight="600">content/*.ts</text><text x="80" y="62" text-anchor="middle" font-size="9">concepts, deep dives, guides</text>
+      <rect x="175" y="26" width="140" height="50" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="245" y="46" text-anchor="middle" font-weight="600">Chunk + embed</text><text x="245" y="62" text-anchor="middle" font-size="9">by section, with concept id</text>
+      <rect x="340" y="26" width="160" height="50" rx="8" fill="#ecfdf5" stroke="#059669"/><text x="420" y="46" text-anchor="middle" font-weight="600">Neon + pgvector</text><text x="420" y="62" text-anchor="middle" font-size="9">HNSW + tsvector (hybrid)</text>
+      <line x1="150" y1="51" x2="173" y2="51" stroke="#334155" marker-end="url(#a17)"/><line x1="315" y1="51" x2="338" y2="51" stroke="#334155" marker-end="url(#a17)"/>
+      <rect x="525" y="26" width="145" height="50" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="597" y="46" text-anchor="middle" font-weight="600">Golden Q&amp;A set</text><text x="597" y="62" text-anchor="middle" font-size="9">~200 questions for evals</text>
+
+      <text x="10" y="106" font-weight="700" fill="#9a3412" font-size="10.5">ANSWER AT REQUEST TIME</text>
+      <rect x="10" y="116" width="120" height="70" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="70" y="136" text-anchor="middle" font-weight="600">Tutor panel</text><text x="70" y="152" text-anchor="middle" font-size="9">on concept page</text><text x="70" y="166" text-anchor="middle" font-size="9">context: concept id,</text><text x="70" y="178" text-anchor="middle" font-size="9">quiz misses</text>
+      <rect x="155" y="116" width="135" height="70" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="222" y="134" text-anchor="middle" font-weight="600">POST /api/tutor</text><text x="222" y="150" text-anchor="middle" font-size="9">auth + rate limit +</text><text x="222" y="163" text-anchor="middle" font-size="9">token budget / user</text><text x="222" y="176" text-anchor="middle" font-size="9">input guardrail</text>
+      <rect x="315" y="116" width="120" height="70" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="375" y="134" text-anchor="middle" font-weight="600">Retrieve</text><text x="375" y="150" text-anchor="middle" font-size="9">hybrid search, boost</text><text x="375" y="163" text-anchor="middle" font-size="9">current concept,</text><text x="375" y="176" text-anchor="middle" font-size="9">rerank top 6</text>
+      <rect x="460" y="116" width="100" height="70" rx="8" fill="#f8fafc" stroke="#64748b" stroke-dasharray="4 3"/><text x="510" y="140" text-anchor="middle" font-weight="600">LLM API</text><text x="510" y="156" text-anchor="middle" font-size="9">small model,</text><text x="510" y="169" text-anchor="middle" font-size="9">prompt caching</text>
+      <rect x="585" y="116" width="85" height="70" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="627" y="136" text-anchor="middle" font-weight="600">SSE stream</text><text x="627" y="152" text-anchor="middle" font-size="9">answer +</text><text x="627" y="165" text-anchor="middle" font-size="9">[concept]</text><text x="627" y="178" text-anchor="middle" font-size="9">citations</text>
+      <line x1="130" y1="151" x2="153" y2="151" stroke="#334155" marker-end="url(#a17)"/><line x1="290" y1="151" x2="313" y2="151" stroke="#334155" marker-end="url(#a17)"/><line x1="435" y1="151" x2="458" y2="151" stroke="#334155" marker-end="url(#a17)"/><line x1="560" y1="151" x2="583" y2="151" stroke="#334155" marker-end="url(#a17)"/>
+      <line x1="390" y1="78" x2="380" y2="114" stroke="#334155" stroke-dasharray="4 3" marker-end="url(#a17)"/>
+
+      <text x="10" y="216" font-weight="700" fill="#9a3412" font-size="10.5">QUALITY LOOP</text>
+      <rect x="10" y="226" width="200" height="54" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="110" y="245" text-anchor="middle" font-weight="600">Traces (Langfuse / OTel)</text><text x="110" y="262" text-anchor="middle" font-size="9">latency, cost, retrieved chunks</text>
+      <rect x="235" y="226" width="200" height="54" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="335" y="245" text-anchor="middle" font-weight="600">👍 / 👎 + comment</text><text x="335" y="262" text-anchor="middle" font-size="9">feeds the golden set</text>
+      <rect x="460" y="226" width="210" height="54" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="565" y="245" text-anchor="middle" font-weight="600">CI eval gate</text><text x="565" y="262" text-anchor="middle" font-size="9">faithfulness, context recall, refusals</text>
+      <line x1="210" y1="253" x2="233" y2="253" stroke="#334155" marker-end="url(#a17)"/><line x1="435" y1="253" x2="458" y2="253" stroke="#334155" marker-end="url(#a17)"/>
+      <path d="M627 188 L627 205 L110 205 L110 224" fill="none" stroke="#334155" stroke-dasharray="4 3" marker-end="url(#a17)"/>
+    </g>
+  </svg>
+  <figcaption>Figure 17.1: Proposed AI tutor. It reuses Neon (adds the pgvector extension) and the existing auth. Every box maps to a concept the site already teaches.</figcaption>
+  </figure>
+  <p><b>Guardrails to include from day one:</b> signed-in users only; per-user daily token budget; reject prompts unrelated to AI engineering; never put user-supplied text into the system prompt; log retrieved chunk ids for every answer so citations can be audited; CI eval gate on a golden set before any prompt or model change ships.</p>
+</section>
+
+<!-- ============================== 18 TARGET ============================== -->
+<section>
+  <h2>18. Target architecture and roadmap</h2>
+  <figure>
+  <svg viewBox="0 0 680 340" font-family="Inter">
+    <defs><marker id="a18" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+    <g font-size="9.6">
+      <rect x="10" y="10" width="190" height="320" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+      <text x="105" y="30" text-anchor="middle" font-weight="700" font-size="11">Browser</text>
+      <rect x="22" y="42" width="166" height="44" rx="6" fill="#fff" stroke="#a5b4fc"/><text x="105" y="60" text-anchor="middle" font-weight="600">All stores on op queue</text><text x="105" y="74" text-anchor="middle" font-size="8.6">progress, learning, steps, notes</text>
+      <rect x="22" y="94" width="166" height="38" rx="6" fill="#fff7ed" stroke="#ea580c"/><text x="105" y="111" text-anchor="middle" font-weight="600">Search index on demand</text><text x="105" y="124" text-anchor="middle" font-size="8.6">/search-index.en.json</text>
+      <rect x="22" y="140" width="166" height="38" rx="6" fill="#fff7ed" stroke="#ea580c"/><text x="105" y="157" text-anchor="middle" font-weight="600">Static quiz JSON</text><text x="105" y="170" text-anchor="middle" font-size="8.6">/quiz/&lt;id&gt;.json (CDN)</text>
+      <rect x="22" y="186" width="166" height="38" rx="6" fill="#fff7ed" stroke="#ea580c"/><text x="105" y="203" text-anchor="middle" font-weight="600">Pyodide runner</text><text x="105" y="216" text-anchor="middle" font-size="8.6">web worker, lazy</text>
+      <rect x="22" y="232" width="166" height="38" rx="6" fill="#fff7ed" stroke="#ea580c"/><text x="105" y="249" text-anchor="middle" font-weight="600">Service worker (PWA)</text><text x="105" y="262" text-anchor="middle" font-size="8.6">offline pages</text>
+      <rect x="22" y="278" width="166" height="38" rx="6" fill="#fff7ed" stroke="#ea580c"/><text x="105" y="295" text-anchor="middle" font-weight="600">Tutor panel (SSE)</text>
+
+      <rect x="240" y="10" width="220" height="320" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+      <text x="350" y="30" text-anchor="middle" font-weight="700" font-size="11">Next.js on Vercel</text>
+      <rect x="252" y="42" width="196" height="44" rx="6" fill="#fff7ed" stroke="#ea580c"/><text x="350" y="60" text-anchor="middle" font-weight="600">Middleware</text><text x="350" y="74" text-anchor="middle" font-size="8.6">locale + security headers + origin check</text>
+      <rect x="252" y="94" width="196" height="44" rx="6" fill="#fff7ed" stroke="#ea580c"/><text x="350" y="112" text-anchor="middle" font-weight="600">withApi() wrapper</text><text x="350" y="126" text-anchor="middle" font-size="8.6">session · rate limit · Zod · error map · log</text>
+      <rect x="252" y="146" width="196" height="38" rx="6" fill="#fff" stroke="#a5b4fc"/><text x="350" y="163" text-anchor="middle" font-weight="600">/api/bootstrap</text><text x="350" y="176" text-anchor="middle" font-size="8.6">user + all stores in 1 call</text>
+      <rect x="252" y="192" width="196" height="38" rx="6" fill="#fff7ed" stroke="#ea580c"/><text x="350" y="209" text-anchor="middle" font-weight="600">Auth: + GitHub OAuth</text><text x="350" y="222" text-anchor="middle" font-size="8.6">reset · verify · delete · export</text>
+      <rect x="252" y="238" width="196" height="38" rx="6" fill="#fff7ed" stroke="#ea580c"/><text x="350" y="255" text-anchor="middle" font-weight="600">/api/tutor + /api/grade</text><text x="350" y="268" text-anchor="middle" font-size="8.6">server-side quiz grading</text>
+      <rect x="252" y="284" width="196" height="38" rx="6" fill="#fff7ed" stroke="#ea580c"/><text x="350" y="301" text-anchor="middle" font-weight="600">Vercel Cron</text><text x="350" y="314" text-anchor="middle" font-size="8.6">purge sessions · review reminders</text>
+
+      <rect x="500" y="10" width="170" height="150" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+      <text x="585" y="30" text-anchor="middle" font-weight="700" font-size="11">Neon Postgres</text>
+      <text x="512" y="52">• versioned migrations</text><text x="512" y="68">  (build step only)</text><text x="512" y="86">• user_id FKs everywhere</text><text x="512" y="104">• rate_limits, notes</text><text x="512" y="122">• pgvector: doc_chunks</text><text x="512" y="140">• quiz tables removed</text>
+      <rect x="500" y="175" width="170" height="70" rx="10" fill="#f8fafc" stroke="#64748b" stroke-dasharray="4 3"/>
+      <text x="585" y="195" text-anchor="middle" font-weight="700">External</text><text x="512" y="213">GitHub OAuth + Checks API</text><text x="512" y="229">LLM + embeddings API · email</text>
+      <rect x="500" y="260" width="170" height="70" rx="10" fill="#f8fafc" stroke="#64748b" stroke-dasharray="4 3"/>
+      <text x="585" y="280" text-anchor="middle" font-weight="700">Observability</text><text x="512" y="298">Sentry · Vercel Analytics</text><text x="512" y="314">Langfuse traces · uptime</text>
+      <line x1="200" y1="160" x2="238" y2="165" stroke="#334155" marker-end="url(#a18)"/>
+      <line x1="460" y1="120" x2="498" y2="90" stroke="#334155" marker-end="url(#a18)"/>
+      <line x1="460" y1="215" x2="498" y2="210" stroke="#334155" marker-end="url(#a18)"/>
+      <line x1="460" y1="300" x2="498" y2="295" stroke="#334155" stroke-dasharray="4 3" marker-end="url(#a18)"/>
+    </g>
+  </svg>
+  <figcaption>Figure 18.1: Target architecture. Orange marks new or changed parts. Nothing here requires leaving Next.js, Vercel or Neon.</figcaption>
+  </figure>
+
+  <h3>Suggested sequence</h3>
+  <table>
+    <tr><th style="width:16%">Phase</th><th>Work</th><th style="width:20%">Outcome</th></tr>
+    <tr><td><b>Now</b><br><span class="small">1–2 weeks</span></td><td>Remove <code>?profile=</code>; rate-limit auth; password ≥ 10; security headers; generic errors; transaction in <code>replaceProgressInDb</code>; <code>npm ci</code> in CI; <code>server-only</code> guards; docs refresh.</td><td>No known security holes; safe to promote publicly.</td></tr>
+    <tr><td><b>Next</b><br><span class="small">2–4 weeks</span></td><td>Port <code>useProgress</code> to the op queue; <code>/api/bootstrap</code>; numbered migrations; static quiz JSON; lazy search index; Playwright smoke tests; bundle budget; Sentry; password reset + delete account; OG share cards.</td><td>No data loss, lighter pages, GDPR basics, regression safety.</td></tr>
+    <tr><td><b>Later</b><br><span class="small">1–3 months</span></td><td>Hand-reviewed concept quizzes (start with base concepts); AI tutor with eval gate; Pyodide runner + auto-graded exercises; GitHub OAuth + verified stages; FSRS; reminders; notes; Giscus discussions; PWA.</td><td>Distinctive learning product.</td></tr>
+  </table>
+
+  <h3>Example: the shared API wrapper</h3>
+<pre><code>// src/lib/api.ts: one place for auth, limits, validation and error mapping
+export function withApi&lt;T extends z.ZodTypeAny&gt;(opts: { auth: boolean; body?: T; limit?: Limit },
+  handler: (ctx: { user: SessionUser | null; body: z.infer&lt;T&gt;; req: NextRequest }) =&gt; Promise&lt;Response&gt;) {
+  return async (req: NextRequest) =&gt; {
+    try {
+      if (!sameOrigin(req)) return json({ error: "FORBIDDEN" }, 403);
+      if (opts.limit &amp;&amp; !(await rateLimit(req, opts.limit))) return json({ error: "RATE_LIMITED" }, 429);
+      const user = await getSessionUser(req);
+      if (opts.auth &amp;&amp; !user) return json({ synced: false }, 200);
+      const body = opts.body ? opts.body.safeParse(await req.json().catch(() =&gt; null)) : { success: true, data: undefined };
+      if (!body.success) return json({ error: "INVALID_PAYLOAD" }, 400);
+      return await handler({ user, body: body.data, req });
+    } catch (err) {
+      log.error({ err, path: req.nextUrl.pathname });   // detail stays on the server
+      return json({ error: "INTERNAL" }, 500);
+    }
+  };
+}</code></pre>
+  <p class="small" style="margin-top:16pt">Generated from a full read of commit a624084. Measurements come from local runs of <code>vitest</code>, <code>eslint</code>, <code>tsc</code>, <code>check:kid</code> and <code>next build</code> (no <code>DATABASE_URL</code>, so quizzes were not prerendered; page sizes exclude quiz data).</p>
+
+</section>
+
+<!-- ============================== APPENDIX ============================== -->
+<section>
+  <h2>Appendix A: file map and glossary</h2>
+  <h3>Where to find things</h3>
+  <table>
+    <tr><th style="width:38%">Path</th><th>Responsibility</th></tr>
+    <tr><td><code>src/middleware.ts</code></td><td>Locale rewrite (en unprefixed) / redirect (/en → /) / pass-through (/de).</td></tr>
+    <tr><td><code>src/app/[locale]/layout.tsx</code></td><td>HTML shell, fonts, Header (with search items), SettingsEffect, Footer.</td></tr>
+    <tr><td><code>src/app/[locale]/[area]/[slug]/page.tsx</code></td><td>Concept page: view model, quiz, deep dive, build stage, interview.</td></tr>
+    <tr><td><code>src/app/api/**/route.ts</code></td><td>11 JSON endpoints (Section 11).</td></tr>
+    <tr><td><code>src/content/schema.ts</code></td><td>Zod schemas: Concept, Area, Project, Phase, Quiz, ReadingLink.</td></tr>
+    <tr><td><code>src/content/index.ts</code>, <code>localized.ts</code></td><td>Parse and validate all content; per-locale overlay and lookup helpers.</td></tr>
+    <tr><td><code>src/lib/db.ts</code></td><td>Every SQL statement; DDL bootstrap; quiz row → Quiz mapping.</td></tr>
+    <tr><td><code>src/lib/auth.ts</code> / <code>auth-client.ts</code></td><td>Server: hashing, sessions, cookies. Client: useAuth store, sign-in flows.</td></tr>
+    <tr><td><code>src/lib/pending-sync.ts</code>, <code>op-sender.ts</code></td><td>Offline-first op queue: enqueue, replay, ordered flush with retry.</td></tr>
+    <tr><td><code>src/lib/progress.ts</code>, <code>learning-store.ts</code>, <code>build-steps-store.ts</code></td><td>Persisted Zustand stores.</td></tr>
+    <tr><td><code>src/lib/quiz-seed.ts</code>, <code>quizzes.ts</code></td><td>Quiz generation and DB seeding (versioned, advisory-locked).</td></tr>
+    <tr><td><code>src/lib/review.ts</code>, <code>placement.ts</code>, <code>weekly-goal.ts</code></td><td>Learning rules (pure functions).</td></tr>
+    <tr><td><code>src/lib/views.ts</code></td><td>Server-side view models and Shiki highlighting.</td></tr>
+    <tr><td><code>src/components/demos/index.tsx</code></td><td>Two-level lazy demo loader; <code>&lt;DemoSlot&gt;</code>.</td></tr>
+    <tr><td><code>scripts/check-kid-text.mjs</code>, <code>check-links.mjs</code>, <code>migrate.mjs</code></td><td>Plain-language lint, link checker, schema creation.</td></tr>
+    <tr><td><code>.github/workflows/ci.yml</code>, <code>links.yml</code></td><td>CI gates; weekly broken-link issue.</td></tr>
+  </table>
+
+  <h3>Glossary</h3>
+  <table>
+    <tr><th style="width:22%">Term</th><th>Meaning in this codebase</th></tr>
+    <tr><td>SSG / ISR</td><td>Static Site Generation (HTML built at deploy) / Incremental Static Regeneration (rebuilt in the background after <i>n</i> seconds, here 1 hour).</td></tr>
+    <tr><td>RSC payload</td><td>Serialised React Server Component tree sent with each page; props of client components (like <code>searchItems</code>) end up in it.</td></tr>
+    <tr><td>Op / pending queue</td><td>A recorded change (<code>set</code>, <code>delete</code>, <code>clear</code>) waiting for server confirmation.</td></tr>
+    <tr><td>Server wins + replay</td><td>Load the server copy, then re-apply local unconfirmed ops on top of it.</td></tr>
+    <tr><td>Base / production tier</td><td>Concepts 01–10 / 11–20 of each area.</td></tr>
+    <tr><td>Leitner box</td><td>Review bucket with a fixed interval (1, 7, 30 days).</td></tr>
+    <tr><td>IDOR</td><td>Insecure Direct Object Reference: accessing someone else's data by changing an identifier in the request.</td></tr>
+    <tr><td>Advisory lock</td><td>Postgres application-level lock (<code>pg_advisory_xact_lock</code>) used so parallel build workers do not seed at the same time.</td></tr>
+  </table>
+</section>
+
+</body>
+</html>
