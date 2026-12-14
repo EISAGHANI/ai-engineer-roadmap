@@ -15,13 +15,28 @@ interface ModalProps {
   children: React.ReactNode;
   className?: string;
   labelledBy?: string;
+  /** Element to focus when the modal opens. Falls back to the first focusable element. */
+  initialFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
+/**
+ * Decide which element receives focus when a modal opens: the preferred element if it
+ * lives inside the panel, otherwise the first focusable element, otherwise the panel itself.
+ */
+export function pickInitialFocus<T extends { contains(other: unknown): boolean }>(
+  panel: T | null,
+  preferred: T | null | undefined,
+  firstFocusable: T | null | undefined,
+): T | null {
+  if (preferred && panel?.contains(preferred)) return preferred;
+  return firstFocusable ?? panel;
+}
+
 /** Accessible modal: focus trap, Esc to close, scroll lock, click on backdrop closes. */
-export function Modal({ open, onClose, title, children, className }: ModalProps) {
+export function Modal({ open, onClose, title, children, className, initialFocusRef }: ModalProps) {
   const t = useT();
   const panelRef = React.useRef<HTMLDivElement>(null);
   const lastActive = React.useRef<Element | null>(null);
@@ -35,8 +50,9 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const t = window.setTimeout(() => {
-      const first = panelRef.current?.querySelector<HTMLElement>(FOCUSABLE);
-      (first ?? panelRef.current)?.focus();
+      const panel = panelRef.current;
+      const first = panel?.querySelector<HTMLElement>(FOCUSABLE);
+      pickInitialFocus<HTMLElement>(panel, initialFocusRef?.current, first)?.focus();
     }, 10);
 
     function onKey(e: KeyboardEvent) {
@@ -65,7 +81,7 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
       document.body.style.overflow = prevOverflow;
       (lastActive.current as HTMLElement | null)?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open, onClose, initialFocusRef]);
 
   if (!mounted) return null;
 
