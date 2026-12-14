@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { attachSessionCookie, createSession, createUserAccount } from "@/lib/auth";
 import { getProgressFromDb, mergeProgressInDb } from "@/lib/db";
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/password";
 import { REGISTER_PER_IP, consume, ipOf, rateLimitKey, tooManyAttemptsMessage } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +10,10 @@ export const dynamic = "force-dynamic";
 const registerSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(80),
   email: z.string().trim().email("Enter a valid email address").max(160),
-  password: z.string().min(6, "Password must be at least 6 characters").max(128),
+  password: z
+    .string()
+    .min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters`)
+    .max(PASSWORD_MAX_LENGTH),
   progress: z
     .object({
       used: z.record(z.string().min(1).max(200), z.string()).default({}),

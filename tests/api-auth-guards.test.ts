@@ -126,3 +126,25 @@ describe("/api/auth/register rate limit", () => {
     expect(auth.createUserAccount).not.toHaveBeenCalled();
   });
 });
+
+describe("password minimum", () => {
+  it("rejects a 9-character password at sign-up", async () => {
+    const res = await register.POST(req("/api/auth/register", "POST", { name: "Ada", email: "a@b.co", password: "123456789" }));
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toBe("Password must be at least 10 characters");
+    expect(auth.createUserAccount).not.toHaveBeenCalled();
+  });
+
+  it("accepts a 10-character password at sign-up", async () => {
+    auth.createUserAccount.mockResolvedValue(user);
+    const res = await register.POST(req("/api/auth/register", "POST", { name: "Ada", email: "a@b.co", password: "1234567890" }));
+    expect(res.status).toBe(200);
+  });
+
+  it("still lets accounts with older, shorter passwords sign in", async () => {
+    auth.authenticateUser.mockResolvedValue(user);
+    const res = await login.POST(req("/api/auth/login", "POST", { email: "ada@example.com", password: "abc123" }));
+    expect(res.status).toBe(200);
+    expect(auth.authenticateUser).toHaveBeenCalledWith({ email: "ada@example.com", password: "abc123" });
+  });
+});
