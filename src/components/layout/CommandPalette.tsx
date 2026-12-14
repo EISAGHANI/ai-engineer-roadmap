@@ -20,6 +20,7 @@ export function CommandPalette({ items, areaNames, open, onClose }: CommandPalet
   const t = useT();
   const lp = useLocalePath();
   const index = React.useMemo(() => createIndex(items), [items]);
+  const inputRef = React.useRef<HTMLInputElement>(null);
   const [query, setQuery] = React.useState("");
   const [active, setActive] = React.useState(0);
   const results = React.useMemo(() => search(index, query), [index, query]);
@@ -52,11 +53,17 @@ export function CommandPalette({ items, areaNames, open, onClose }: CommandPalet
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={t.palette.title} className="max-w-xl">
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={t.palette.title}
+      className="max-w-xl"
+      initialFocusRef={inputRef}
+    >
       <div className="relative">
         <Search className="pointer-events-none absolute top-3 left-3 h-5 w-5 text-muted" aria-hidden="true" />
         <input
-          autoFocus
+          ref={inputRef}
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
