@@ -30,16 +30,14 @@ const putSchema = z.object({
   prereqs: z.record(z.string().min(1).max(200), z.boolean()),
 });
 
+/**
+ * Progress is only ever read or written for the signed-in user. There is deliberately no
+ * fallback to an id from the request (an old `?profile=` parameter allowed anyone to read,
+ * replace or delete any profile's progress).
+ */
 async function resolveProfileId(req: NextRequest): Promise<string | null> {
   const user = await getSessionUser(req);
-  if (user) return user.id;
-
-  const fromQuery = req.nextUrl.searchParams.get("profile")?.trim();
-  if (fromQuery && /^[a-zA-Z0-9_-]{1,64}$/.test(fromQuery)) {
-    return fromQuery;
-  }
-
-  return null;
+  return user?.id ?? null;
 }
 
 export async function GET(req: NextRequest) {

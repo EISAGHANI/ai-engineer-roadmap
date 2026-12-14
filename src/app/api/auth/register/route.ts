@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { attachSessionCookie, createSession, createUserAccount } from "@/lib/auth";
 import { getProgressFromDb, mergeProgressInDb } from "@/lib/db";
+import { REGISTER_PER_IP, consume, ipOf, rateLimitKey, tooManyAttemptsMessage } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,14 @@ const registerSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    const limit = await consume(rateLimitKey("register-ip", ipOf(req)), REGISTER_PER_IP);
+    if (!limit.ok) {
+      return NextResponse.json(
+        { error: tooManyAttemptsMessage(limit.retryAfter) },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfter) } },
+      );
+    }
+
     const body = await req.json();
     const parsed = registerSchema.safeParse(body);
     if (!parsed.success) {

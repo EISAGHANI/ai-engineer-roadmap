@@ -154,6 +154,14 @@ await sql`
   )
 `;
 
+await sql`
+  CREATE TABLE IF NOT EXISTS rate_limits (
+    key TEXT PRIMARY KEY,
+    window_start TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    count INTEGER NOT NULL DEFAULT 0
+  )
+`;
+
 // Topic quizzes are seeded by the app itself (src/lib/quizzes.ts) the first time a quiz is
 // loaded, so every deployment gets the current question set without a manual step.
-console.log("Migration complete: progress, auth, project and quiz tables are ready. Quizzes are seeded by the app.");
+console.log("Migration complete: progress, auth, project, quiz and rate-limit tables are ready. Quizzes are seeded by the app.");
