@@ -514,7 +514,7 @@ const de: Messages = {
     namePlaceholder: "Dein Name",
     email: "E-Mail",
     password: "Passwort",
-    passwordPlaceholder: "Mindestens 6 Zeichen",
+    passwordPlaceholder: "Mindestens 10 Zeichen",
     creating: "Wird erstellt…",
     signingIn: "Anmeldung läuft…",
     createSubmit: "Erstellen & Fortschritt speichern",

@@ -512,7 +512,7 @@ const en = {
     namePlaceholder: "Your name",
     email: "Email",
     password: "Password",
-    passwordPlaceholder: "At least 6 characters",
+    passwordPlaceholder: "At least 10 characters",
     creating: "Creating…",
     signingIn: "Signing in…",
     createSubmit: "Create & save progress",

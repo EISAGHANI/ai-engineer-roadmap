@@ -5,6 +5,7 @@ import { Cloud, LogIn, LogOut, UserPlus, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/lib/auth-client";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/password";
 import { useT } from "@/i18n/client";
 import { ProfileSettings } from "./ProfileSettings";
 
@@ -158,10 +159,12 @@ export function AccountCard() {
               <input
                 type="password"
                 required
-                minLength={6}
+                minLength={mode === "register" ? PASSWORD_MIN_LENGTH : undefined}
+                maxLength={PASSWORD_MAX_LENGTH}
+                autoComplete={mode === "register" ? "new-password" : "current-password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={t.passwordPlaceholder}
+                placeholder={mode === "register" ? t.passwordPlaceholder : undefined}
                 className="w-full rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none"
               />
             </label>

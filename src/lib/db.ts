@@ -135,6 +135,13 @@ export async function ensureProgressTables(): Promise<void> {
           UNIQUE (set_id, question_index)
         )
       `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS rate_limits (
+          key TEXT PRIMARY KEY,
+          window_start TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          count INTEGER NOT NULL DEFAULT 0
+        )
+      `;
     })().catch((err) => {
       schemaReady = null;
       throw err;
